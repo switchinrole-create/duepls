@@ -144,3 +144,16 @@ test('trust: about page, honest Autopilot wording, verified-date strip, kit clai
   assert.match(home, /Rates checked \d{4}-\d{2}-\d{2} against official/);
   assert.doesNotMatch(home + read('uk/late-payment-letter/index.html'), /every country/);
 });
+
+test('share cards and real-number hooks', () => {
+  build();
+  const read = (f) => readFileSync(new URL(`../dist/${f}`, import.meta.url), 'utf8');
+  for (const f of ['index.html', 'de/index.html', 'rates/index.html']) {
+    assert.match(read(f), /<meta property="og:image" content="https:\/\/[^"]+og\.png">/, f);
+    assert.match(read(f), /twitter:card" content="summary_large_image/, f);
+  }
+  assert.match(read('de/index.html'), /a €2,500\.00 invoice paid 45 days late in Germany = €\d+\.\d\d extra/);
+  assert.match(read('index.html'), /<p class="lede">[^<]*45 days late in Germany = €\d/);
+  assert.match(read('uk/index.html'), /late in the UK = £/);
+  assert.doesNotMatch(read('index.html'), /Most freelancers never/);
+});

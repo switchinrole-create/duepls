@@ -1,4 +1,4 @@
-# STATE (2026-11-28, after cycle 37)
+# STATE (2026-11-28, after cycle 38)
 **Business:** DuePls: free statutory late-payment tools for freelancers and small businesses (UK + 9 EU jurisdictions), plus "Does your client pay on time?" pages for 6,300+ large UK companies.
 **Live:** https://switchinrole-create.github.io/duepls/ (~6,345 URLs; CI deploys on push, refreshes the UK register weekly, pings IndexNow on push).
 **Revenue:** $0. Ways to take money: the $9 Late Payment Kit (https://switcheroo23.gumroad.com/l/jadcue) and the Autopilot ($6/mo) waitlist on Tally.
@@ -6,7 +6,7 @@
 **Kill threshold:** day 60 (27 Jan 2027) with fewer than 3 kit sales and fewer than 10 signups → pivot.
 
 ## Assets
-Calculator · 3-tone letters · .ics schedule · 10 country pages + 10 letter pages · /rates/ table, rates.json, llms.txt · embed widget · /payers/ search plus one page per company (UK payment-practices register, OGL v3.0) · kit generator. Implausible register values (outside 1–180 days) are flagged. Tests: 47.
+Calculator · 3-tone letters · .ics schedule · 10 country pages + 10 letter pages · /rates/ table, rates.json, llms.txt · embed widget · /payers/ search plus one page per company (UK payment-practices register, OGL v3.0) · kit generator. Implausible register values (outside 1–180 days) are flagged. Tests: 48.
 
 ## Collect step
 /next-steps/ chooser: EU Small Claims, European Payment Order, national procedures (UK MCOL, DE Mahnverfahren, FR injonction de payer and others), Brexit and Denmark exceptions. Linked from the calculator and letter pages.
@@ -26,7 +26,7 @@ Letter pages in German (DE, AT), French, Spanish, Italian and Dutch, with hrefla
 Session moved to the personal environment "duepls" (allows check-payment-practices.service.gov.uk and switchinrole-create.github.io), approved by the owner.
 
 ## Trust
-/about/ (methodology, independent, AI-assisted, open source) · trust line on calculators · kit: contents, free sample, refund terms · Autopilot clearly marked as not available. Owner to-do (optional): re-upload the 22-page kit PDF so AT and BE are included.
+/about/ (methodology, independent, AI-assisted, open source) · trust line on calculators · kit: contents, free sample, refund terms · Autopilot clearly marked as not available. Real-number hooks in headlines; share cards (og.png) on every page. Owner to-do (optional): re-upload the 22-page kit PDF so AT and BE are included.
 
 ## Legal and safety
 /legal/ page (privacy, terms, sources, corrections via GitHub issues) · strict CSP on all pages · figures framed as "as reported" · implausible values flagged. Owner to-do: Korean income tax on Gumroad income once sales start.

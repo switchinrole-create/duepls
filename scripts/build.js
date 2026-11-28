@@ -3,7 +3,7 @@
 // Usage: SITE_URL=https://example.com/ PAYERS_CSV=/tmp/payers.csv node scripts/build.js
 import { readFileSync, writeFileSync, mkdirSync, cpSync, rmSync, existsSync } from 'node:fs';
 import { JURISDICTIONS, rateFormula, RATES_CHECKED } from '../src/jurisdictions.js';
-import { statutoryRateOn, buildLetter, TONE_NAMES } from '../src/core.js';
+import { statutoryRateOn, buildLetter, TONE_NAMES, calculate, formatMoney } from '../src/core.js';
 import { KIT_URL, INDEXNOW_KEY } from '../src/config.js';
 import { ratesData, ratesTable, llmsTxt } from './rates.js';
 import { loadCompanies, companyBody, displayName, ATTRIBUTION, SOURCE_URL, earnsBadge, badgeSvg, badgeSection, reportStats, reportBody, BADGE_RULE, directoryKey, similarPayers } from './payers.js';
@@ -23,6 +23,18 @@ const today = new Date().toISOString().slice(0, 10);
 const FILL_CTA = '<p><a class="btn primary" href="../">Fill in your figures automatically →</a></p>';
 const rateToday = (j) => statutoryRateOn(j, today);
 
+/** True, current example for headlines: what a 45-days-late invoice earns in interest + compensation. */
+function hookExample(j, amount) {
+  try {
+    const due = new Date(Date.parse(`${today}T00:00:00Z`) - 45 * 86_400_000).toISOString().slice(0, 10);
+    const r = calculate({ amount, dueDate: due, asOf: today, jurisdiction: j });
+    const m = (n) => formatMoney(n, j.currency);
+    return `Example: a ${m(amount)} invoice paid 45 days late in ${({ uk: 'the UK', nl: 'the Netherlands', eu: 'the EU' })[Object.keys(JURISDICTIONS).find((k) => JURISDICTIONS[k] === j)] ?? j.name} = ${m(r.interest + r.compensation)} extra you can legally claim.`;
+  } catch {
+    return '';
+  }
+}
+
 /** Writes `html` to dist/<relPath> (e.g. "uk/index.html"), creating folders as needed. */
 function writePage(relPath, html) {
   const file = new URL(relPath, OUT);
@@ -40,15 +52,15 @@ function countryCopy(code, j) {
     title: `Late Payment Interest Calculator: ${j.name} | DuePls`,
     description: `Work out statutory late-payment interest and compensation under ${j.law}, then send a reminder letter that cites the law. Free.`,
     h1: `Late payment interest calculator: ${j.name}`,
-    lede: `When a business client pays late, ${j.law} gives you interest plus fixed compensation of ${comp}.${rateText} Work out what you're owed, then send a reminder that cites the law.`,
+    lede: `When a business client pays late, ${j.law} gives you interest plus fixed compensation of ${comp}.${rateText} ${hookExample(j, j.currency === 'GBP' ? 2000 : 2500)} Work out your number, then send a reminder that cites the law.`,
   };
 }
 
 const GLOBAL = {
   title: 'DuePls · Late Payment Interest Calculator for Freelancers',
   description: 'Free late payment interest calculator for freelancers in the UK and EU. Work out statutory interest and fixed compensation, then generate a reminder letter that cites the law.',
-  h1: 'Late client? Work out exactly what they owe you.',
-  lede: 'In the UK and EU the law lets you add interest and fixed compensation when a business client pays late, whether or not your contract mentions it. Work out the amount here, then send a reminder that cites the law.',
+  h1: 'Late client? You\'re owed more than the invoice.',
+  lede: 'In the UK and EU the law adds interest and fixed compensation to every late business invoice, even if your contract says nothing about it. Find your number in one minute, then send a reminder that cites the law.',
 };
 
 function faqFor(code, j) {
@@ -75,7 +87,7 @@ function faqHtml(items) {
 
 function fill(tpl, vars, raw) {
   raw = { head: '', ...raw }; // optional slots
-  vars = { lang: 'en', ...vars };
+  vars = { lang: 'en', ogimage: `${SITE_URL}og.png`, ...vars };
   return tpl.replace(/\{\{(\w+)\}\}/g, (_, k) => {
     if (k in raw) return raw[k];
     if (!(k in vars)) throw new Error(`Missing template var: ${k}`);
@@ -239,7 +251,7 @@ function buildPayers(csvText) {
     title: `How long do UK companies take to pay suppliers? Search ${companies.length.toLocaleString('en')} | DuePls`,
     description: `Search the payment times ${companies.length.toLocaleString('en')} large UK companies reported to the government: average days to pay, invoices paid late and payment terms.`,
     h1: 'Does your client pay on time?',
-    intro: `Large UK companies must report how fast they pay suppliers. Search ${companies.length.toLocaleString('en')} of them before you take on work, or check what you can claim if one pays you late.`,
+    intro: `Large UK companies must report how fast they pay suppliers. The median takes ${stats.median} days, and only ${stats.within30}% pay within 30 days on average. Search ${companies.length.toLocaleString('en')} of them before you take on work, or check what you can claim if one pays you late.`,
     canonical: `${SITE_URL}payers/`, base: '../', crumb: 'UK company payment times',
   }, {
     letters: `<p><a class="btn primary" href="report/">Read the ${month} payment times report →</a></p>
@@ -274,8 +286,9 @@ export function build({ payersCsv = process.env.PAYERS_CSV } = {}) {
   rmSync(OUT, { recursive: true, force: true });
   mkdirSync(OUT, { recursive: true });
   cpSync(new URL('../src/', import.meta.url), new URL('src/', OUT), { recursive: true });
-  writeFileSync(new URL('index.html', OUT), render(GLOBAL, { country: 'uk', base: '', path: '', faq: faqFor() }));
+  writeFileSync(new URL('index.html', OUT), render({ ...GLOBAL, lede: `${GLOBAL.lede} ${hookExample(JURISDICTIONS.de, 2500)}` }, { country: 'uk', base: '', path: '', faq: faqFor() }));
   cpSync(new URL('../site/style.css', import.meta.url), new URL('style.css', OUT));
+  cpSync(new URL('../site/og.png', import.meta.url), new URL('og.png', OUT));
   writePage('embed/index.html', readSite('embed.html'));
   const urls = [SITE_URL];
   for (const [code, j] of Object.entries(JURISDICTIONS)) {

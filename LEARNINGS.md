@@ -25,3 +25,4 @@
 - Localisation is distribution: the same verified data in the searcher's language opens query families English pages can never rank for. Pair language versions with hreflang so each country sees the right one.
 - Serve the whole job, not one step: the user's goal is getting paid, not calculating interest. Mapping the full journey (calculate → remind → escalate → collect) showed the missing step where users dropped off.
 - Conversion starts with honesty: remove anything a sceptical buyer could catch as untrue (present-tense copy for unbuilt features, overstated coverage). Then show the product (free sample), the process (sources, tests, verification date) and the exit (refund terms).
+- The strongest honest hook is a specific, true number for the reader ('€2,500 paid 45 days late = €72.42 extra'). Specific and true beats vague and hyped, and it can't backfire.
