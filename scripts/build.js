@@ -9,6 +9,8 @@ import { ratesData, ratesTable, llmsTxt } from './rates.js';
 import { loadCompanies, companyBody, displayName, ATTRIBUTION, SOURCE_URL, earnsBadge, badgeSvg, badgeSection, reportStats, reportBody, BADGE_RULE, directoryKey, similarPayers } from './payers.js';
 import { legalBody } from './legal.js';
 import { LOCAL_LETTERS } from './i18n.js';
+import { breadcrumbJsonLd, datasetJsonLd, faqJsonLd } from './jsonld.js';
+import { nextStepsBody } from './next-steps-page.js';
 
 const SITE_URL = (process.env.SITE_URL || 'https://switchinrole-create.github.io/duepls/').replace(/\/?$/, '/');
 const OUT = new URL('../dist/', import.meta.url);
@@ -68,34 +70,6 @@ function faqFor(code, j) {
 
 function faqHtml(items) {
   return `<h2>Frequently asked questions</h2>\n${items.map(([q, a]) => `  <h3>${esc(q)}</h3>\n  <p>${esc(a)}</p>`).join('\n')}`;
-}
-
-/** schema.org BreadcrumbList: [[name, absoluteUrl], ...]. */
-function breadcrumbJsonLd(items) {
-  const data = {
-    '@context': 'https://schema.org', '@type': 'BreadcrumbList',
-    itemListElement: items.map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item })),
-  };
-  return `<script type="application/ld+json">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>`;
-}
-
-/** schema.org Dataset markup so Google Dataset Search can list our open data. */
-function datasetJsonLd({ name, description, url, license, files, temporalCoverage }) {
-  const data = {
-    '@context': 'https://schema.org', '@type': 'Dataset', name, description, url, license,
-    isAccessibleForFree: true, creator: { '@type': 'Organization', name: 'DuePls', url: SITE_URL },
-    spatialCoverage: 'United Kingdom', temporalCoverage, dateModified: today,
-    distribution: files.map(([contentUrl, encodingFormat]) => ({ '@type': 'DataDownload', contentUrl, encodingFormat })),
-  };
-  return `<script type="application/ld+json">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>`;
-}
-
-function faqJsonLd(items) {
-  const data = {
-    '@context': 'https://schema.org', '@type': 'FAQPage',
-    mainEntity: items.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
-  };
-  return `<script type="application/ld+json">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>`;
 }
 
 function fill(tpl, vars, raw) {
@@ -179,7 +153,7 @@ function ratesPage(data) {
       name: 'Statutory late payment interest rates, UK and EU',
       description: `Statutory interest rates and fixed compensation for late business-to-business payments in ${data.jurisdictions.length} jurisdictions, with legal basis and official source for each.`,
       url: `${SITE_URL}rates/`, license: 'https://creativecommons.org/licenses/by/4.0/',
-      files: [[`${SITE_URL}rates.json`, 'application/json']], temporalCoverage: today.slice(0, 4),
+      files: [[`${SITE_URL}rates.json`, 'application/json']], temporalCoverage: today.slice(0, 4), siteUrl: SITE_URL, today,
     }).replace('"spatialCoverage":"United Kingdom"', '"spatialCoverage":"United Kingdom and European Union"'),
   });
 }
@@ -255,7 +229,7 @@ function buildPayers(csvText) {
       name: 'UK large company supplier payment times (latest report per company)',
       description: `Latest reported average time to pay suppliers, share of invoices paid within 30 days, after 60 days and outside agreed terms, for ${companies.length.toLocaleString('en')} large UK companies. Derived from the UK Government payment practices register; implausible values flagged.`,
       url: `${SITE_URL}payers/report/`, license: 'https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/',
-      files: [[`${SITE_URL}payers/payers.csv`, 'text/csv']], temporalCoverage: `${since}/${today}`,
+      files: [[`${SITE_URL}payers/payers.csv`, 'text/csv']], temporalCoverage: `${since}/${today}`, siteUrl: SITE_URL, today,
     }),
   }));
   urls.push(`${SITE_URL}payers/report/`);
@@ -323,18 +297,7 @@ export function build({ payersCsv = process.env.PAYERS_CSV } = {}) {
     intro: 'Most late invoices are paid after a firm reminder. If yours isn\'t, there are official procedures, including cheap EU-wide ones most freelancers never hear about. Answer four questions to see which fit.',
     canonical: `${SITE_URL}next-steps/`, base: '../', crumb: 'next steps',
   }, {
-    letters: `<section class="card"><div class="grid">
-      <div><label for="you">Where you are based</label><select id="you">${opts([['other', 'Outside the EU and UK']])}</select></div>
-      <div><label for="client">Where the client is based</label><select id="client">${opts([['dk', 'Denmark'], ['other', 'Outside the EU and UK']])}</select></div>
-      <div><label for="amount">Amount owed (€ or £)</label><input id="amount" type="number" min="0" step="1" value="2500"></div>
-    </div>
-    <p><label style="display:inline"><input id="disputed" type="checkbox" style="width:auto"> The client disputes the invoice</label></p></section>
-  <div id="result" aria-live="polite"></div>
-  <h2>The two EU-wide procedures</h2>
-  <p><b>European Small Claims Procedure:</b> cross-border claims up to €5,000, done in writing with standard forms, usually without a hearing. It works for disputed claims too. Not available in Denmark.</p>
-  <p><b>European Payment Order:</b> undisputed cross-border money claims of any amount. If the client does not object within 30 days of being served, the order can be enforced in other EU countries. Not available in Denmark.</p>
-  <p class="small">Since Brexit these procedures do not apply between the UK and EU countries. This page is general information, not legal advice; court fees and rules vary by country.</p>
-  <script type="module" src="../src/next-steps.js"></script>`,
+    letters: nextStepsBody(opts),
     nav: '', kit: kitCard(), cta: '',
   }));
   urls.push(`${SITE_URL}next-steps/`);
