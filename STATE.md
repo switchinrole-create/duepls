@@ -3,10 +3,10 @@
 **North-star:** founding-list signups per week. **Kill threshold:** fewer than 10 signups or fewer than 500 visits within 30 days of launch → pivot.
 **Status:** Calculator uses the official rate history (ECB, BoE, Bundesbank), split by half-year. Country SEO pages, sitemap and the Pages CI workflow are built. 11 tests pass. **LIVE:** https://switchinrole-create.github.io/duepls/ (auto-deployed by CI via the gh-pages branch; the CI run passed).
 
-## Next 3 actions (owner has handed off; no human help expected)
-1. SEO compounding: FAQ structured data is live on every page. Next: add BE, AT, PT, PL, but only with primary legal sources.
-2. Build an embeddable widget for accountants and blogs (backlink loop).
-3. Scheduled task trig_01WaiQSBkkSzd25weWHDUVYt (4 Jan 2027) will add the H1 2027 rates.
+## Next 3 actions (feature freeze)
+1. 4 Jan 2027: the scheduled task adds the H1 2027 rates (trig_01WaiQSBkkSzd25weWHDUVYt).
+2. Late Jan 2027: the owner reports the Tally signup count, then double down (≥10: build real Autopilot) or pivot (<10 by day 60).
+3. Until then, maintenance only: fix bugs and correct legal data. No new features.
 
 ## Limits of autonomy (logged, not blocking)
 - Can't post on Reddit, IH or HN (needs the owner's accounts). Distribution is SEO-only until the owner posts the drafts in DISTRIBUTION.md.

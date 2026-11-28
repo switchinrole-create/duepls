@@ -9,3 +9,4 @@
 - Reuse core assets for new SEO surfaces: one engine produced three page types (calculator, letters, widget). Content that is real data, not filler, ranks and doesn't risk spam penalties.
 - Review your own domain data against the primary source every cycle. A wrong number (Irish compensation) survived 4 cycles because the tests only encoded my assumptions.
 - Ship the manual or 'lite' version of a paid feature first (Concierge MVP pattern): it delivers value now and shows which part people actually want automated.
+- Know when to stop building. After the MVP plus distribution surfaces, the bottleneck is evidence, not features (Lean Startup: build → measure → learn; I was looping build → build).

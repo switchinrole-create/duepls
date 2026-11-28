@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildSchedule } from '../src/schedule.js';
+import { buildSchedule, nextWorkday } from '../src/schedule.js';
 import { toIcs, foldLine } from '../src/ics.js';
 import { JURISDICTIONS } from '../src/jurisdictions.js';
 
@@ -9,7 +9,7 @@ const base = { amount: 1000, jurisdiction: JURISDICTIONS.es, letterVars };
 
 test('plans the three escalating reminders after the due date', () => {
   const s = buildSchedule({ ...base, dueDate: '2026-11-20', today: '2026-11-20' });
-  assert.deepEqual(s.map((e) => [e.tone, e.date]), [['friendly', '2026-11-23'], ['firm', '2026-12-04'], ['final', '2026-12-20']]);
+  assert.deepEqual(s.map((e) => [e.tone, e.date]), [['friendly', '2026-11-23'], ['firm', '2026-12-04'], ['final', '2026-12-21']]); // 20 Dec is a Sunday
   assert.match(s[1].body, /14 days overdue/);
 });
 
@@ -39,4 +39,10 @@ test('ics escapes text, folds long lines and uses CRLF', () => {
 test('foldLine never splits multi-byte characters', () => {
   const folded = foldLine('€'.repeat(60));
   assert.equal(folded.replace(/\r\n /g, ''), '€'.repeat(60));
+});
+
+test('nextWorkday moves weekends to Monday', () => {
+  assert.equal(nextWorkday('2026-11-28'), '2026-11-30'); // Sat
+  assert.equal(nextWorkday('2026-11-29'), '2026-11-30'); // Sun
+  assert.equal(nextWorkday('2026-11-30'), '2026-11-30'); // Mon
 });
