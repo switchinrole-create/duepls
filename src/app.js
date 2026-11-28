@@ -5,6 +5,8 @@ import { toIcs } from './ics.js';
 
 // Waitlist/payment URL. Empty = hide the button (never link to a fake address).
 const PRO_URL = 'https://tally.so/r/EqWN5B';
+// Paid PDF kit checkout URL. Empty = section hidden.
+const KIT_URL = '';
 
 const $ = (id) => document.getElementById(id);
 const fmtDate = (s) => new Date(`${s}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
@@ -20,6 +22,7 @@ function init() {
   $('due').value = localIsoDate(new Date(Date.now() - 45 * 86_400_000));
   $('tones').innerHTML = TONE_NAMES
     .map((t) => `<button type="button" data-tone="${t}">${t[0].toUpperCase() + t.slice(1)}</button>`).join('');
+  if (KIT_URL) { $('kitLink').href = KIT_URL; $('kitSection').hidden = false; }
   if (PRO_URL) { $('proLink').href = PRO_URL; $('proLink').hidden = false; $('proSoon').hidden = true; }
 
   $('jur').addEventListener('change', render);
