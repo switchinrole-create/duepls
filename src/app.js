@@ -1,5 +1,7 @@
 import { calculate, buildLetter, formatMoney, localIsoDate, TONE_NAMES } from './core.js';
 import { JURISDICTIONS, REFERENCE_RATES, RATES_CHECKED } from './jurisdictions.js';
+import { buildSchedule } from './schedule.js';
+import { toIcs } from './ics.js';
 
 // Waitlist/payment URL. Empty = hide the button (never link to a fake address).
 const PRO_URL = 'https://tally.so/r/EqWN5B';
@@ -21,6 +23,7 @@ function init() {
   if (PRO_URL) { $('proLink').href = PRO_URL; $('proLink').hidden = false; $('proSoon').hidden = true; }
 
   $('jur').addEventListener('change', render);
+  $('schedule').addEventListener('click', downloadSchedule);
   document.querySelectorAll('input').forEach((el) => el.addEventListener('input', render));
   $('tones').addEventListener('click', (e) => {
     if (e.target.dataset.tone) { tone = e.target.dataset.tone; render(); }
@@ -31,6 +34,40 @@ function init() {
     setTimeout(() => { $('copy').textContent = 'Copy letter'; }, 1500);
   });
   render();
+}
+
+function letterVars(j, r, asOf) {
+  const m = (n) => formatMoney(n, j.currency);
+  return {
+    client: $('client').value, inv: $('inv').value, me: $('me').value,
+    amount: m(Number($('amount').value)), due: fmtDate($('due').value), asOf: fmtDate(asOf),
+    days: r.days, law: j.law, rate: r.currentRate.toFixed(2), daily: m(r.dailyInterest),
+    interest: m(r.interest), comp: m(r.compensation), total: m(r.total),
+  };
+}
+
+function downloadSchedule() {
+  const j = JURISDICTIONS[$('jur').value];
+  try {
+    const plan = buildSchedule({
+      amount: $('amount').value, dueDate: $('due').value, today: localIsoDate(), jurisdiction: j,
+      letterVars: (r, asOf) => letterVars(j, r, asOf),
+    });
+    const inv = $('inv').value || 'invoice';
+    const events = plan.map((e) => ({
+      uid: `${inv}-${e.tone}-${e.date}@duepls`.replace(/[^\w@.-]/g, '-'),
+      date: e.date,
+      summary: `Send ${e.tone} reminder: ${inv} (${$('client').value})`,
+      description: `Copy into an email to your client. Figures as of ${fmtDate(e.asOf)}; recalculate on the day at ${location.href}\n\nSubject: ${e.subject}\n\n${e.body}`,
+    }));
+    const url = URL.createObjectURL(new Blob([toIcs(events)], { type: 'text/calendar' }));
+    const a = Object.assign(document.createElement('a'), { href: url, download: `duepls-${inv}.ics` });
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    $('scheduleNote').textContent = `${events.length} reminder${events.length > 1 ? 's' : ''} saved: ${plan.map((e) => `${e.tone} on ${fmtDate(e.date)}`).join(', ')}.`;
+  } catch (e) {
+    $('scheduleNote').textContent = e.message;
+  }
 }
 
 function render() {
@@ -61,12 +98,7 @@ function render() {
     <p class="small">Legal basis: ${esc(j.law)}</p>`;
 
   document.querySelectorAll('#tones button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.tone === tone)));
-  const letter = buildLetter(tone, {
-    client: $('client').value, inv: $('inv').value, me: $('me').value,
-    amount: m(Number($('amount').value)), due: fmtDate($('due').value), asOf: fmtDate($('asof').value),
-    days: r.days, law: j.law, rate: r.currentRate.toFixed(2), daily: m(r.dailyInterest),
-    interest: m(r.interest), comp: m(r.compensation), total: m(r.total),
-  });
+  const letter = buildLetter(tone, letterVars(j, r, $('asof').value));
   $('letter').value = `Subject: ${letter.subject}\n\n${letter.body}`;
   $('mail').href = `mailto:?subject=${encodeURIComponent(letter.subject)}&body=${encodeURIComponent(letter.body)}`;
 }
