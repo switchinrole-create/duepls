@@ -4,8 +4,9 @@ import { readFileSync } from 'node:fs';
 import { build } from '../scripts/build.js';
 import { JURISDICTIONS } from '../src/jurisdictions.js';
 
-test('build emits a page per jurisdiction with no unfilled placeholders', () => {
-  assert.equal(build(), Object.keys(JURISDICTIONS).length * 2 + 3); // + home + rates + legal
+test('build emits a page per jurisdiction with no unfilled placeholders', async () => {
+  const { LOCAL_LETTERS } = await import('../scripts/i18n.js');
+  assert.equal(build(), Object.keys(JURISDICTIONS).length * 2 + 3 + Object.keys(LOCAL_LETTERS).length); // + home + rates + legal + local letters
   for (const code of ['', ...Object.keys(JURISDICTIONS).map((c) => `${c}/`)]) {
     const html = readFileSync(new URL(`../dist/${code}index.html`, import.meta.url), 'utf8');
     assert.doesNotMatch(html, /\{\{\w+\}\}/, code);
@@ -106,4 +107,18 @@ test('rates page carries Dataset structured data pointing at rates.json', () => 
   const ds = ld.find((d) => d['@type'] === 'Dataset');
   assert.ok(ds.distribution[0].contentUrl.endsWith('rates.json'));
   assert.match(ds.license, /creativecommons/);
+});
+
+test('local-language letter pages: right lang, local rate format, three letters, hreflang both ways', async () => {
+  build();
+  const read = (f) => readFileSync(new URL(`../dist/${f}`, import.meta.url), 'utf8');
+  const deHtml = read('de/mahnung-vorlage/index.html');
+  assert.match(deHtml, /<html lang="de">/);
+  assert.match(deHtml, /10,52 % pro Jahr/);
+  assert.equal(deHtml.match(/<pre class="letter">/g).length, 3);
+  assert.doesNotMatch(deHtml, /\{rate\}|\{\{\w+\}\}/);
+  assert.match(deHtml, /hreflang="en" href="[^"]+de\/late-payment-letter\/"/);
+  assert.match(read('de/late-payment-letter/index.html'), /hreflang="de" href="[^"]+de\/mahnung-vorlage\/"/);
+  assert.match(read('fr/lettre-de-relance/index.html'), /12,40 % par an/);
+  assert.match(read('at/mahnung-vorlage/index.html'), /10,73 %/);
 });

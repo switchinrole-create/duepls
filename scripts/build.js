@@ -8,6 +8,7 @@ import { KIT_URL, INDEXNOW_KEY } from '../src/config.js';
 import { ratesData, ratesTable, llmsTxt } from './rates.js';
 import { loadCompanies, companyBody, displayName, ATTRIBUTION, SOURCE_URL, earnsBadge, badgeSvg, badgeSection, reportStats, reportBody, BADGE_RULE, directoryKey, similarPayers } from './payers.js';
 import { legalBody } from './legal.js';
+import { LOCAL_LETTERS } from './i18n.js';
 
 const SITE_URL = (process.env.SITE_URL || 'https://switchinrole-create.github.io/duepls/').replace(/\/?$/, '/');
 const OUT = new URL('../dist/', import.meta.url);
@@ -99,6 +100,7 @@ function faqJsonLd(items) {
 
 function fill(tpl, vars, raw) {
   raw = { head: '', ...raw }; // optional slots
+  vars = { lang: 'en', ...vars };
   return tpl.replace(/\{\{(\w+)\}\}/g, (_, k) => {
     if (k in raw) return raw[k];
     if (!(k in vars)) throw new Error(`Missing template var: ${k}`);
@@ -127,7 +129,33 @@ function letterPage(code, j) {
     intro: `Three escalating reminders for business clients who pay late. The firm and final letters cite ${j.law}. Copy one and replace the [brackets], or use the calculator to fill in the exact interest and compensation.`,
     canonical: `${SITE_URL}${code}/late-payment-letter/`, base: '../../', crumb: 'late payment letter templates',
   };
-  return fill(pageTemplate, vars2, { letters, nav, kit: kitCard(), cta: FILL_CTA });
+  const local = LOCAL_LETTERS[code];
+  const localLink = local ? `<p class="card">${esc(local.h1.split(':')[0])}? <a href="../${local.slug}/" hreflang="${local.lang}">${esc(local.title.split(':')[0])} →</a></p>` : '';
+  return fill(pageTemplate, vars2, {
+    letters: localLink + letters, nav, kit: kitCard(), cta: FILL_CTA,
+    head: local ? hreflangLinks(code, local) : '',
+  });
+}
+
+/** hreflang alternates between a country's English letter page and its local-language version. */
+function hreflangLinks(code, local) {
+  return `<link rel="alternate" hreflang="en" href="${SITE_URL}${code}/late-payment-letter/">\n<link rel="alternate" hreflang="${local.lang}" href="${SITE_URL}${code}/${local.slug}/">`;
+}
+
+/** Local-language letter page (e.g. /de/mahnung-vorlage/). */
+function localLetterPage(code, j, L) {
+  const r = statutoryRateOn(j, today);
+  const rate = r === null ? '[…]' : r.toLocaleString(L.locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const withRate = (s) => s.replaceAll('{rate}', rate);
+  const letters = L.letters.map(([name, subject, body], i) => `<section class="card"><h2 style="margin-top:0">${i + 1}. ${esc(name)}</h2>`
+    + `<p class="small">${esc(L.when[i])}</p><pre class="letter">${esc(withRate(subject))}\n\n${esc(withRate(body))}</pre></section>`).join('\n  ');
+  return fill(pageTemplate, {
+    lang: L.lang, title: L.title, description: L.description, h1: L.h1, intro: withRate(L.intro),
+    canonical: `${SITE_URL}${code}/${L.slug}/`, base: '../../', crumb: L.h1.split(':')[0],
+  }, {
+    letters: `${letters}\n  <p class="small">${esc(L.disclaimer)}</p>`, nav: `<a href="../late-payment-letter/" hreflang="en">English version</a>`,
+    kit: '', cta: `<p><a class="btn primary" href="../">${esc(L.cta)}</a></p>`, head: hreflangLinks(code, L),
+  });
 }
 
 function kitCard() {
@@ -276,6 +304,10 @@ export function build({ payersCsv = process.env.PAYERS_CSV } = {}) {
   for (const [code, j] of Object.entries(JURISDICTIONS)) {
     writePage(`${code}/index.html`, render(countryCopy(code, j), { country: code, base: '../', path: `${code}/`, faq: faqFor(code, j) }));
     writePage(`${code}/late-payment-letter/index.html`, letterPage(code, j));
+    if (LOCAL_LETTERS[code]) {
+      writePage(`${code}/${LOCAL_LETTERS[code].slug}/index.html`, localLetterPage(code, j, LOCAL_LETTERS[code]));
+      urls.push(`${SITE_URL}${code}/${LOCAL_LETTERS[code].slug}/`);
+    }
     urls.push(`${SITE_URL}${code}/`, `${SITE_URL}${code}/late-payment-letter/`);
   }
   if (payersCsv && existsSync(payersCsv)) urls.push(...buildPayers(readFileSync(payersCsv, 'utf8')));
