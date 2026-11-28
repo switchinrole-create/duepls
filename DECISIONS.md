@@ -25,3 +25,4 @@
 | 2026-11-28 | Rewrote STATE.md | It had silently stopped updating after cycle 2 (string replace on a missing anchor) | Logs are written in full each time, not patched |
 | 2026-11-28 | Stop cycling; schedule the day-60 decision | Measurement shows zero indexing on launch day, so more building now can't be evaluated. Automated the DECIDE step for 27 Jan | Repeated prompts get maintenance only until then |
 | 2026-11-28 | Killed the e-invoicing checker as pivot candidate (64/100) | Crowded with funded vendors; conflicting official dates create liability; not recurring | Pre-validating the pivot now avoids a bad pivot on 27 Jan |
+| 2026-11-28 | Logged the client payment-speed lookup (72) as the top expansion candidate, not a pivot | It shares the DuePls audience; only large firms report, so standalone value is limited | Confirm the UK data licence before building |
