@@ -21,3 +21,4 @@
 - 'CI green' does not mean 'live'. Our workflow succeeded while GitHub's own Pages deployment failed. Always check the live URL for the change, not just the pipeline status.
 - Legal hardening for a data/info product: a privacy notice for anything that collects data, an explicit 'as reported, not verified' framing, a right-of-reply channel and capped liability. These turn most worst cases into a correction request instead of a claim.
 - Inbound growth comes from giving others something they want to share: a badge companies display (status) and a report journalists cite (news). Positive framing (praise good payers) spreads further and carries less legal risk than shaming bad ones.
+- Programmatic pages need internal links, not just a sitemap. Measure orphans with a link-graph check; a directory plus 'similar items' links fixes it and helps readers too.

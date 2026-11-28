@@ -6,7 +6,7 @@ import { JURISDICTIONS, rateFormula } from '../src/jurisdictions.js';
 import { statutoryRateOn, buildLetter, TONE_NAMES } from '../src/core.js';
 import { KIT_URL, INDEXNOW_KEY } from '../src/config.js';
 import { ratesData, ratesTable, llmsTxt } from './rates.js';
-import { loadCompanies, companyBody, displayName, ATTRIBUTION, SOURCE_URL, earnsBadge, badgeSvg, badgeSection, reportStats, reportBody, BADGE_RULE } from './payers.js';
+import { loadCompanies, companyBody, displayName, ATTRIBUTION, SOURCE_URL, earnsBadge, badgeSvg, badgeSection, reportStats, reportBody, BADGE_RULE, directoryKey, similarPayers } from './payers.js';
 import { legalBody } from './legal.js';
 
 const SITE_URL = (process.env.SITE_URL || 'https://switchinrole-create.github.io/duepls/').replace(/\/?$/, '/');
@@ -151,6 +151,11 @@ function buildPayers(csvText) {
   const since = new Date(Date.parse(today) - 548 * 86_400_000).toISOString().slice(0, 10); // ~18 months
   const companies = loadCompanies(csvText, { today, since });
   const urls = [`${SITE_URL}payers/`];
+  const byPlausibleDays = companies.filter((c) => c.plausible).sort((a, b) => a.reports[0].avgDays - b.reports[0].avgDays || a.name.localeCompare(b.name));
+  const similarHtml = (c) => {
+    const sim = similarPayers(byPlausibleDays, c);
+    return sim.length ? `<h2>Companies with similar payment times</h2><ul>${sim.map((s) => `<li><a href="../${s.number}/">${esc(displayName(s))}</a> · ${s.reports[0].avgDays} days</li>`).join('')}</ul>` : '';
+  };
   for (const c of companies) {
     const name = displayName(c);
     writePage(`payers/${c.number}/index.html`, fill(pageTemplate, {
@@ -162,13 +167,34 @@ function buildPayers(csvText) {
     }, {
       crumb: '<a href="../">UK company payment times</a>', kit: '', cta: '', nav: '<a href="../">Search all companies</a>',
       letters: (earnsBadge(c) ? badgeSection(c, esc, `${SITE_URL}payers/${c.number}/`) : '')
-        + companyBody(c, esc, { calculatorHref: '../../uk/', kitCard: kitCard() }),
+        + companyBody(c, esc, { calculatorHref: '../../uk/', kitCard: kitCard() }) + similarHtml(c),
     }));
     if (earnsBadge(c)) writePage(`payers/${c.number}/badge.svg`, badgeSvg(c));
     urls.push(`${SITE_URL}payers/${c.number}/`);
   }
   writePage('payers/index.json', JSON.stringify(companies.map((c) => [c.number, displayName(c), c.plausible ? c.reports[0].avgDays : null])));
   const byDays = companies.filter((c) => c.plausible).sort((a, b) => b.reports[0].avgDays - a.reports[0].avgDays);
+  const groups = new Map();
+  for (const c of companies) {
+    const k = directoryKey(c);
+    groups.set(k, [...(groups.get(k) ?? []), c]);
+  }
+  const keys = [...groups.keys()].sort((a, b) => (a === '0-9') - (b === '0-9') || a.localeCompare(b));
+  const azNav = (prefix) => keys.map((k) => `<a href="${prefix}${k.toLowerCase()}/">${k}</a>`).join(' · ');
+  for (const k of keys) {
+    const cs = groups.get(k);
+    writePage(`payers/browse/${k.toLowerCase()}/index.html`, fill(pageTemplate, {
+      title: `UK company payment times: ${k} (${cs.length} companies) | DuePls`,
+      description: `How fast ${cs.length} large UK companies starting with ${k} pay their suppliers, from their reports to the UK government.`,
+      h1: `Company payment times: ${k}`,
+      intro: `${cs.length} large UK companies, with the average days each reported taking to pay suppliers.`,
+      canonical: `${SITE_URL}payers/browse/${k.toLowerCase()}/`, base: '../../../',
+    }, {
+      crumb: '<a href="../../">UK company payment times</a>', kit: '', cta: '', nav: `Browse: ${azNav('../')}`,
+      letters: `<ul>${cs.map((c) => `<li><a href="../../${c.number}/">${esc(displayName(c))}</a> · ${c.plausible ? `${c.reports[0].avgDays} days` : 'see report'}</li>`).join('')}</ul>`,
+    }));
+    urls.push(`${SITE_URL}payers/browse/${k.toLowerCase()}/`);
+  }
   const csvCell = (v) => (v === null || v === undefined ? '' : /[",\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : String(v));
   const csvRows = companies.map((c) => {
     const r = c.reports[0];
@@ -203,6 +229,7 @@ function buildPayers(csvText) {
     canonical: `${SITE_URL}payers/`, base: '../', crumb: 'UK company payment times',
   }, {
     letters: `<p><a class="btn primary" href="report/">Read the ${month} payment times report →</a></p>
+  <p class="small">Browse all companies: ${azNav('browse/')}</p>
   <section class="card"><label for="q">Company name</label><input id="q" type="search" placeholder="e.g. Tesco" autocomplete="off"><ul id="results"></ul></section>
   <p class="small">✓ ${stats.badges.toLocaleString('en')} companies meet the "pays on time" standard (${BADGE_RULE}).</p>
   <h2>Slowest reported payers</h2>${list(byDays.slice(0, 25))}

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseCsv, loadCompanies, companyBody, displayName, earnsBadge, badgeSvg, reportStats } from '../scripts/payers.js';
+import { parseCsv, loadCompanies, companyBody, displayName, earnsBadge, badgeSvg, reportStats, directoryKey, similarPayers } from '../scripts/payers.js';
 
 const H = 'Report Id,Policy Regime,Financial period start date,Start date,End date,Filing date,Company,Company number,Average time to pay,% Invoices paid within 30 days,% Invoices paid later than 60 days,% Invoices not paid within agreed terms,Maximum contractual payment period,URL';
 const row = (id, start, end, name, num, avg, w30 = 50, o60 = 10, late = 20) =>
@@ -96,4 +96,17 @@ test('report stats: median, shares and movers between the two latest plausible r
   assert.equal(s.over60, 25);
   assert.deepEqual(s.improvers.map((m) => [m.c.number, m.change]), [['01234567', -30]]);
   assert.deepEqual(s.decliners.map((m) => [m.c.number, m.change]), [['07654321', 50]]);
+});
+
+test('directoryKey groups by first letter, skipping leading punctuation', () => {
+  assert.equal(directoryKey({ name: '.BIG YELLOW LTD' }), 'B');
+  assert.equal(directoryKey({ name: '3M UK PLC' }), '0-9');
+  assert.equal(directoryKey({ name: 'tesco plc' }), 'T');
+});
+
+test('similarPayers returns the nearest averages, never the company itself', () => {
+  const mk = (n, d) => ({ number: n, reports: [{ avgDays: d }] });
+  const list = [mk('a', 10), mk('b', 20), mk('c', 22), mk('d', 25), mk('e', 60)];
+  assert.deepEqual(similarPayers(list, list[2], 3).map((x) => x.number), ['b', 'd', 'a']);
+  assert.deepEqual(similarPayers(list, mk('z', 1)), []);
 });

@@ -191,3 +191,22 @@ export function reportBody(s, esc, month) {
   <h2>Biggest slowdowns</h2>${moverList(s.decliners)}
   <p class="small">${month} edition, refreshed weekly. Free to cite with a link to this page. Reported figures only, not verified; values outside 1–180 days are excluded as likely filing errors. ${ATTRIBUTION}</p>`;
 }
+
+/** Directory bucket for a company: its first letter A–Z, or "0-9" for anything else. */
+export function directoryKey(c) {
+  const first = c.name.replace(/^[^A-Za-z0-9]+/, '')[0]?.toUpperCase() ?? '';
+  return /[A-Z]/.test(first) ? first : '0-9';
+}
+
+/** Up to `n` companies whose latest plausible average is closest to this one's (excluding itself). */
+export function similarPayers(sortedPlausible, c, n = 5) {
+  const i = sortedPlausible.indexOf(c);
+  if (i < 0) return [];
+  const out = [];
+  for (let lo = i - 1, hi = i + 1; out.length < n && (lo >= 0 || hi < sortedPlausible.length);) {
+    const dLo = lo >= 0 ? c.reports[0].avgDays - sortedPlausible[lo].reports[0].avgDays : Infinity;
+    const dHi = hi < sortedPlausible.length ? sortedPlausible[hi].reports[0].avgDays - c.reports[0].avgDays : Infinity;
+    out.push(dLo <= dHi ? sortedPlausible[lo--] : sortedPlausible[hi++]);
+  }
+  return out;
+}

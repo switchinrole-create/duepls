@@ -68,6 +68,7 @@ test('payer pages are built from a register CSV and linked in the sitemap', asyn
   build({ payersCsv: `${dir}/r.csv` });
   const page = readFileSync(new URL('../dist/payers/01234567/index.html', import.meta.url), 'utf8');
   assert.match(page, /Does Acme LTD pay its suppliers on time\?/);
+  assert.match(readFileSync(new URL('../dist/payers/browse/a/index.html', import.meta.url), 'utf8'), /href="\.\.\/\.\.\/01234567\/"/);
   assert.doesNotMatch(page, /\{\{\w+\}\}/);
   assert.match(readFileSync(new URL('../dist/sitemap.xml', import.meta.url), 'utf8'), /payers\/01234567\//);
   const csv = readFileSync(new URL('../dist/payers/payers.csv', import.meta.url), 'utf8').trim().split('\n');
