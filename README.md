@@ -4,8 +4,9 @@
 
 When a business client pays late, UK and EU law gives you statutory interest plus fixed compensation (£40–£100 or €40), even if your contract doesn't mention it. DuePls works out the exact amount and drafts a reminder letter (friendly, firm or final) that cites the law.
 
-- **8 jurisdictions:** UK, Ireland, Germany, France, Netherlands, Spain, Italy, plus an EU default.
-- **Official rate history:** ECB, Bank of England and Bundesbank rates, applied per half-year. The UK uses one rate for the whole debt, fixed on the day it became overdue.
+- **10 jurisdictions:** UK, Ireland, Germany, Austria, Belgium, France, Netherlands, Spain, Italy, plus an EU default.
+- **Rates table and open data:** [/rates/](https://switchinrole-create.github.io/duepls/rates/) · [rates.json](https://switchinrole-create.github.io/duepls/rates.json) (free to reuse with a link back).
+- **Official rate history:** ECB, Bank of England, Bundesbank, OeNB and Belgian rates, applied per half-year. The UK uses one rate for the whole debt, fixed on the day it became overdue.
 - **Refuses to guess:** if a period's official rate isn't on file yet, you're asked to enter it.
 - **No tracking, no sign-up:** everything runs in your browser.
 

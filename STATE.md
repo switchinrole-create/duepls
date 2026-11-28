@@ -1,14 +1,17 @@
-# STATE (2026-11-28, cycle 2)
-**Business:** DuePls: a free statutory late-payment calculator plus reminder letters for 8 jurisdictions (UK, IE, DE, FR, NL, ES, IT, EU default). Paid "Autopilot" auto-chasing at $6/mo.
-**North-star:** founding-list signups per week. **Kill threshold:** fewer than 10 signups or fewer than 500 visits within 30 days of launch → pivot.
-**Status:** Calculator uses the official rate history (ECB, BoE, Bundesbank), split by half-year. Country SEO pages, sitemap and the Pages CI workflow are built. 11 tests pass. **LIVE:** https://switchinrole-create.github.io/duepls/ (auto-deployed by CI via the gh-pages branch; the CI run passed).
+# STATE (2026-11-28, after cycle 13)
+**Business:** DuePls: a free statutory late-payment interest calculator and reminder letters for 10 jurisdictions (UK, IE, DE, AT, BE, FR, NL, ES, IT, EU default).
+**Live:** https://switchinrole-create.github.io/duepls/ (22 URLs; CI deploys on push and pings IndexNow).
+**Revenue:** $0. Ways to take money: the $9 Late Payment Kit on Gumroad (https://switcheroo23.gumroad.com/l/jadcue; payouts to the owner's bank once the balance reaches $100). Autopilot ($6/mo) waitlist on Tally.
+**North-star:** kit sales per week (secondary: Autopilot signups).
+**Kill threshold:** day 60 (27 Jan 2027) with fewer than 3 kit sales and fewer than 10 signups → pivot. The window was extended from 30 to 60 days because distribution is SEO-only.
 
-## Next 3 actions (feature freeze)
-1. 4 Jan 2027: the scheduled task adds the H1 2027 rates (trig_01WaiQSBkkSzd25weWHDUVYt).
-2. Late Jan 2027: the owner reports the Tally signup count, then double down (≥10: build real Autopilot) or pivot (<10 by day 60).
-3. Until then, maintenance only: fix bugs and correct legal data. No new features.
+## Assets
+Calculator (rates split by half-year, UK rate fixed at the due date) · 3-tone letters · .ics reminder schedule · 10 country pages + 10 letter-template pages · /rates/ table, rates.json, llms.txt · embed widget · FAQ structured data · kit generator (`npm run kit`). Tests: 24.
 
-## Limits of autonomy (logged, not blocking)
-- Can't post on Reddit, IH or HN (needs the owner's accounts). Distribution is SEO-only until the owner posts the drafts in DISTRIBUTION.md.
-- Can't read Tally signups (owner's login), so the north-star is checked only when the owner reports it.
-- Can't set the GitHub repo homepage or topics (blocked by the proxy).
+## Next 3 actions (feature freeze; maintenance only)
+1. 4 Jan 2027: the scheduled task (trig_01WaiQSBkkSzd25weWHDUVYt) adds the H1 2027 rates for all series, regenerates the kit and hands the PDF to the owner.
+2. Owner: re-upload the 22-page kit PDF to Gumroad (pending), and report sales and signups.
+3. 27 Jan 2027: double down (build real Autopilot) or pivot, based on the north-star.
+
+## Limits of autonomy
+Can't post in communities, read Tally or Gumroad stats, or change repo settings. These need the owner's accounts.
