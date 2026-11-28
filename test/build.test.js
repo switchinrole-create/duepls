@@ -6,7 +6,7 @@ import { JURISDICTIONS } from '../src/jurisdictions.js';
 
 test('build emits a page per jurisdiction with no unfilled placeholders', async () => {
   const { LOCAL_LETTERS } = await import('../scripts/i18n.js');
-  assert.equal(build(), Object.keys(JURISDICTIONS).length * 2 + 3 + Object.keys(LOCAL_LETTERS).length); // + home + rates + legal + local letters
+  assert.equal(build(), Object.keys(JURISDICTIONS).length * 2 + 4 + Object.keys(LOCAL_LETTERS).length); // + home + rates + legal + next-steps + local letters
   for (const code of ['', ...Object.keys(JURISDICTIONS).map((c) => `${c}/`)]) {
     const html = readFileSync(new URL(`../dist/${code}index.html`, import.meta.url), 'utf8');
     assert.doesNotMatch(html, /\{\{\w+\}\}/, code);
@@ -121,4 +121,14 @@ test('local-language letter pages: right lang, local rate format, three letters,
   assert.match(read('de/late-payment-letter/index.html'), /hreflang="de" href="[^"]+de\/mahnung-vorlage\/"/);
   assert.match(read('fr/lettre-de-relance/index.html'), /12,40 % par an/);
   assert.match(read('at/mahnung-vorlage/index.html'), /10,73 %/);
+});
+
+test('next-steps page has the chooser and is linked from calculator and letter pages', () => {
+  build();
+  const read = (f) => readFileSync(new URL(`../dist/${f}`, import.meta.url), 'utf8');
+  const ns = read('next-steps/index.html');
+  assert.match(ns, /<select id="client">[\s\S]*value="dk"/);
+  assert.match(ns, /src="\.\.\/src\/next-steps\.js"/);
+  assert.match(read('uk/index.html'), /href="\.\.\/next-steps\/"/);
+  assert.match(read('de/late-payment-letter/index.html'), /href="\.\.\/\.\.\/next-steps\/"/);
 });

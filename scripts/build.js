@@ -129,10 +129,11 @@ function letterPage(code, j) {
     intro: `Three escalating reminders for business clients who pay late. The firm and final letters cite ${j.law}. Copy one and replace the [brackets], or use the calculator to fill in the exact interest and compensation.`,
     canonical: `${SITE_URL}${code}/late-payment-letter/`, base: '../../', crumb: 'late payment letter templates',
   };
+  const nextSteps = '<p class="card">Final notice ignored? <a href="../../next-steps/">Small claims and payment orders: what to do next →</a></p>';
   const local = LOCAL_LETTERS[code];
   const localLink = local ? `<p class="card">${esc(local.h1.split(':')[0])}? <a href="../${local.slug}/" hreflang="${local.lang}">${esc(local.title.split(':')[0])} →</a></p>` : '';
   return fill(pageTemplate, vars2, {
-    letters: localLink + letters, nav, kit: kitCard(), cta: FILL_CTA,
+    letters: localLink + letters + nextSteps, nav, kit: kitCard(), cta: FILL_CTA,
     head: local ? hreflangLinks(code, local) : '',
   });
 }
@@ -313,6 +314,30 @@ export function build({ payersCsv = process.env.PAYERS_CSV } = {}) {
   if (payersCsv && existsSync(payersCsv)) urls.push(...buildPayers(readFileSync(payersCsv, 'utf8')));
   const data = ratesData(today);
   writePage('rates/index.html', ratesPage(data));
+  const opts = (extra) => [...Object.entries(JURISDICTIONS).map(([c, x]) => [c, x.name]), ...extra]
+    .map(([v, label]) => `<option value="${v}">${esc(label)}</option>`).join('');
+  writePage('next-steps/index.html', fill(pageTemplate, {
+    title: 'Client still won\'t pay? Small claims and payment orders in the UK and EU | DuePls',
+    description: 'What to do when a business client ignores your final notice: European Small Claims (up to €5,000), the European Payment Order, and national procedures in the UK, Germany, France and more.',
+    h1: 'They still won\'t pay. What next?',
+    intro: 'Most late invoices are paid after a firm reminder. If yours isn\'t, there are official procedures, including cheap EU-wide ones most freelancers never hear about. Answer four questions to see which fit.',
+    canonical: `${SITE_URL}next-steps/`, base: '../', crumb: 'next steps',
+  }, {
+    letters: `<section class="card"><div class="grid">
+      <div><label for="you">Where you are based</label><select id="you">${opts([['other', 'Outside the EU and UK']])}</select></div>
+      <div><label for="client">Where the client is based</label><select id="client">${opts([['dk', 'Denmark'], ['other', 'Outside the EU and UK']])}</select></div>
+      <div><label for="amount">Amount owed (€ or £)</label><input id="amount" type="number" min="0" step="1" value="2500"></div>
+    </div>
+    <p><label style="display:inline"><input id="disputed" type="checkbox" style="width:auto"> The client disputes the invoice</label></p></section>
+  <div id="result" aria-live="polite"></div>
+  <h2>The two EU-wide procedures</h2>
+  <p><b>European Small Claims Procedure:</b> cross-border claims up to €5,000, done in writing with standard forms, usually without a hearing. It works for disputed claims too. Not available in Denmark.</p>
+  <p><b>European Payment Order:</b> undisputed cross-border money claims of any amount. If the client does not object within 30 days of being served, the order can be enforced in other EU countries. Not available in Denmark.</p>
+  <p class="small">Since Brexit these procedures do not apply between the UK and EU countries. This page is general information, not legal advice; court fees and rules vary by country.</p>
+  <script type="module" src="../src/next-steps.js"></script>`,
+    nav: '', kit: kitCard(), cta: '',
+  }));
+  urls.push(`${SITE_URL}next-steps/`);
   writePage('legal/index.html', fill(pageTemplate, {
     title: 'Privacy, terms and corrections | DuePls',
     description: 'How DuePls handles data (it collects none in the calculator), its terms of use, data sources and how to request a correction.',

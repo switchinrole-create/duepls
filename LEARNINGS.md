@@ -23,3 +23,4 @@
 - Inbound growth comes from giving others something they want to share: a badge companies display (status) and a report journalists cite (news). Positive framing (praise good payers) spreads further and carries less legal risk than shaming bad ones.
 - Programmatic pages need internal links, not just a sitemap. Measure orphans with a link-graph check; a directory plus 'similar items' links fixes it and helps readers too.
 - Localisation is distribution: the same verified data in the searcher's language opens query families English pages can never rank for. Pair language versions with hreflang so each country sees the right one.
+- Serve the whole job, not one step: the user's goal is getting paid, not calculating interest. Mapping the full journey (calculate → remind → escalate → collect) showed the missing step where users dropped off.
