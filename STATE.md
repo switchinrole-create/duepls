@@ -1,4 +1,4 @@
-# STATE (2026-11-28, after cycle 40)
+# STATE (2026-11-28, after cycle 41)
 **Business:** DuePls: free statutory late-payment tools for freelancers and small businesses (UK + 9 EU jurisdictions), plus "Does your client pay on time?" pages for 6,300+ large UK companies.
 **Live:** https://switchinrole-create.github.io/duepls/ (~6,345 URLs; CI deploys on push, refreshes the UK register weekly, pings IndexNow on push).
 **Revenue:** $0. Ways to take money: the $9 Late Payment Kit (https://switcheroo23.gumroad.com/l/jadcue) and the Autopilot ($6/mo) waitlist on Tally.
@@ -29,7 +29,7 @@ Letter pages in German (DE, AT), French, Spanish, Italian and Dutch, with hrefla
 Session moved to the personal environment "duepls" (allows check-payment-practices.service.gov.uk and switchinrole-create.github.io), approved by the owner.
 
 ## Trust
-/about/ (methodology, independent, AI-assisted, open source) · trust line on calculators · kit: contents, free sample, refund terms · Autopilot clearly marked as not available. Real-number hooks in headlines; share cards (og.png) on every page. Owner to-do (optional): re-upload the 22-page kit PDF so AT and BE are included.
+/about/ (methodology, independent, AI-assisted, open source) · trust line on calculators · kit: contents, free sample, refund terms · Autopilot clearly marked as not available. Real-number hooks in headlines; share cards (og.png) on every page. Owner to-do: upload the FINAL evergreen kit PDF once (no rates or dates inside, so no further re-uploads unless a law changes).
 
 ## Legal and safety
 /legal/ page (privacy, terms, sources, corrections via GitHub issues) · strict CSP on all pages · figures framed as "as reported" · implausible values flagged. Owner to-do: Korean income tax on Gumroad income once sales start.

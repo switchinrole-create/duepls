@@ -2,23 +2,25 @@
 // Usage: npm run kit   → kit/DuePls-Late-Payment-Kit.{html,pdf} (then upload the PDF to Gumroad).
 // Needs Playwright; set PLAYWRIGHT_PATH if it isn't resolvable (e.g. /opt/node-tools/node_modules/playwright/index.mjs).
 import { writeFileSync, mkdirSync } from 'node:fs';
-import { JURISDICTIONS, RATES_CHECKED, rateFormula } from '../src/jurisdictions.js';
-import { buildLetter, TONE_NAMES, statutoryRateOn } from '../src/core.js';
+import { JURISDICTIONS, rateFormula } from '../src/jurisdictions.js';
+import { buildLetter, TONE_NAMES } from '../src/core.js';
 const { chromium } = await import(process.env.PLAYWRIGHT_PATH || 'playwright');
 
 mkdirSync(new URL('../kit/', import.meta.url), { recursive: true });
 const out = new URL('../kit/DuePls-Late-Payment-Kit', import.meta.url).pathname;
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-const today = RATES_CHECKED;
+// Evergreen by design: no rates or dates that change every six months, so the PDF never needs re-uploading
+// for a rate update. Live figures come from the rates table on the site.
+const RATES_URL = 'https://switchinrole-create.github.io/duepls/rates/';
 
 const country = Object.entries(JURISDICTIONS).map(([code, j]) => {
-  const rate = statutoryRateOn(j, today)?.toFixed(2) ?? '[check the calculator]';
+  const rate = '[rate]';
   const vars = { client: '[Client name]', inv: '[Invoice number]', me: '[Your name]', amount: '[Invoice amount]', due: '[Due date]',
     asOf: '[Today]', days: '[X]', law: j.law, rate, daily: '[daily interest]', interest: '[interest]', comp: j.compensation.short.includes(',') ? `[${j.compensation.short}]` : j.compensation.short, total: '[total]' };
   const letters = TONE_NAMES.map((t) => { const l = buildLetter(t, vars); return `<div class="keep"><h3>${t[0].toUpperCase() + t.slice(1)} reminder</h3><pre>Subject: ${esc(l.subject)}\n\n${esc(l.body)}</pre></div>`; }).join('');
   const clause = `Payment terms. Invoices are payable within [30] days of the invoice date by bank transfer to the account shown on the invoice. If any amount is not paid by its due date, [Your business name] is entitled, without further notice, to statutory interest under ${j.law} and to fixed compensation for recovery costs of ${j.compensation.text}, in addition to any other reasonable recovery costs. [Your business name] may pause work on the project while any invoice is more than [14] days overdue.`;
   return `<section class="page"><h2>${esc(j.name)}</h2>
-    <p class="facts"><b>Law:</b> ${esc(j.law)}<br><b>Statutory rate (as of ${today}):</b> ${rate}% a year = ${esc(rateFormula(j))}${j.mode === 'fixed' ? ', fixed on the day the debt became overdue' : ', updated every 1 January and 1 July'}<br><b>Compensation:</b> ${esc(j.compensation.text)}${j.caveat ? `<br><b>Note:</b> ${esc(j.caveat)}` : ''}</p>
+    <p class="facts"><b>Law:</b> ${esc(j.law)}<br><b>Statutory rate:</b> ${esc(rateFormula(j))}${j.mode === 'fixed' ? ', fixed on the day the debt became overdue' : ', updated every 1 January and 1 July'}<br><b>Compensation:</b> ${esc(j.compensation.text)}${j.caveat ? `<br><b>Note:</b> ${esc(j.caveat)}` : ''}</p>
     <div class="keep"><h3>Contract clause (add to your terms before you start work)</h3><pre>${esc(clause)}</pre></div>${letters}</section>`;
 }).join('');
 
@@ -30,7 +32,7 @@ h3{font-size:12pt;margin:14pt 0 4pt}pre{white-space:pre-wrap;font:9.5pt/1.45 Men
 .cover{display:flex;flex-direction:column;justify-content:center;min-height:240mm}
 </style></head><body>
 <section class="cover"><h1>The Late Payment Kit</h1><p style="font-size:14pt">Get paid on time, and get paid interest when you're not.<br>${Object.values(JURISDICTIONS).map((j) => j.name.replace('Other EU country', 'rest of the EU')).join(' · ')}</p>
-<p class="small">By DuePls · rates verified ${today} against official sources · free calculator: https://switchinrole-create.github.io/duepls/</p></section>
+<p class="small">By DuePls · current rates, always up to date: ${RATES_URL} · free calculator: https://switchinrole-create.github.io/duepls/</p></section>
 <section class="page"><h2>How to use this kit</h2><ol>
 <li><b>Before the work starts:</b> paste the contract clause for your country into your terms or proposal. Clients who agree to it up front pay faster, and you never have to argue that interest applies.</li>
 <li><b>Day 0 (due date):</b> nothing has arrived? Check your bank, then check the invoice went to the right person (accounts payable, not only your contact).</li>
@@ -40,7 +42,7 @@ h3{font-size:12pt;margin:14pt 0 4pt}pre{white-space:pre-wrap;font:9.5pt/1.45 Men
 <li><b>After the final notice:</b> use your country's small-claims or payment-order procedure (for example, UK Money Claim Online, the German Mahnverfahren, or the EU-wide European Payment Order for cross-border debts). Get local advice for large amounts.</li>
 </ol>
 <h3>Rules that make it work</h3><ol><li>Statutory interest applies to <b>business-to-business</b> debts only, not consumers.</li><li>Use the invoice total <b>including VAT</b>.</li><li>Keep every reminder in writing, by email. It's your evidence.</li><li>Stay polite and factual; cite the law, don't threaten.</li></ol>
-<p class="small">General information, not legal advice. A rate agreed in your contract can replace the statutory rate. Check current rates with the free DuePls calculator before sending.</p></section>
+<p class="small">General information, not legal advice. A rate agreed in your contract can replace the statutory rate. For the [rate] and exact amounts, use the live rates table (${RATES_URL}) or the free calculator. They are updated every January and July, so this kit never goes out of date.</p></section>
 ${country}</body></html>`;
 
 writeFileSync(`${out}.html`, html);
