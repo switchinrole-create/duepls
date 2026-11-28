@@ -18,6 +18,19 @@ export const REFERENCE_RATES = {
     source: 'https://www.bankofengland.co.uk/monetary-policy/the-interest-rate-bank-rate',
     rows: [['2025-07-01', 4.25], ['2026-01-01', 3.75], ['2026-07-01', 3.75]],
   },
+  // OeNB Basiszinssatz (Anknüpfungszinssätze page: 1.53 % on 1 Jul 2026). Earlier periods not yet verified.
+  oenb: {
+    name: 'Basiszinssatz (Oesterreichische Nationalbank)',
+    source: 'https://www.oenb.at/Service/Zins--und-Wechselkurse/Anknuepfungszinssaetze.html',
+    rows: [['2026-01-01', 1.53], ['2026-07-01', 1.53]],
+  },
+  // Belgium publishes the full statutory rate (ECB + 8, rounded up to the next half point) in the Moniteur belge.
+  // 10.5 % for H2 2025, H1 2026 and H2 2026 (embuild.be, huissier-dessouroux.be; matches the formula).
+  be: {
+    name: 'Belgian statutory commercial rate',
+    source: 'https://e-justice.europa.eu/topics/taking-legal-action/where-and-how/interest-rates/be_fr',
+    rows: [['2025-07-01', 10.5], ['2026-01-01', 10.5], ['2026-07-01', 10.5]],
+  },
   // Basiszinssatz under § 247 BGB (Bundesbank: 1.52 % from 1 Jul 2026).
   bbk: {
     name: 'Basiszinssatz (Bundesbank)',
@@ -49,8 +62,16 @@ export const JURISDICTIONS = {
   },
   de: { ...eu('Germany', '§ 288 (2) and (5) BGB', 9), ref: 'bbk' },
   fr: eu('France', 'article L441-10 of the Code de commerce', 10),
+  at: { ...eu('Austria', '§ 456 and § 458 of the Unternehmensgesetzbuch (UGB)', 9.2), ref: 'oenb' },
+  be: {
+    ...eu('Belgium', 'the Law of 2 August 2002 on combating late payment in commercial transactions', 0), ref: 'be',
+    formula: 'ECB rate + 8 points, rounded up to the next half point, published in the Moniteur belge',
+  },
   nl: eu('Netherlands', 'article 6:119a of the Burgerlijk Wetboek'),
   es: eu('Spain', 'Ley 3/2004 on late payment in commercial transactions'),
   it: eu('Italy', 'Decreto Legislativo 231/2002'),
   eu: eu('Other EU country', 'Directive 2011/7/EU on combating late payment'),
 };
+
+/** Human-readable statutory formula, e.g. "ECB main refinancing rate + 8 points". */
+export const rateFormula = (j) => j.formula ?? `${REFERENCE_RATES[j.ref].name} + ${j.margin} points`;

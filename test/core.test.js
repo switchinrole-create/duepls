@@ -80,4 +80,11 @@ test('localIsoDate uses local calendar fields', () => {
   assert.equal(localIsoDate(new Date(2026, 0, 5, 23, 59)), '2026-01-05');
 });
 
+test('Austria H2 2026 = 10.73 % (OeNB 1.53 + 9.2); Belgium H2 2026 = 10.5 % (published rate)', () => {
+  const { at, be } = JURISDICTIONS;
+  assert.equal(calculate({ amount: 100, dueDate: '2026-08-01', asOf: '2026-11-28', jurisdiction: at }).currentRate, 10.73);
+  assert.equal(calculate({ amount: 100, dueDate: '2026-08-01', asOf: '2026-11-28', jurisdiction: be }).currentRate, 10.5);
+  assert.throws(() => calculate({ amount: 100, dueDate: '2025-09-01', asOf: '2025-10-01', jurisdiction: at }), /Enter the rate manually/);
+});
+
 function round2(n) { return Math.round(n * 100) / 100; }

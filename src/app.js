@@ -1,5 +1,5 @@
 import { calculate, buildLetter, formatMoney, localIsoDate, TONE_NAMES } from './core.js';
-import { JURISDICTIONS, REFERENCE_RATES, RATES_CHECKED } from './jurisdictions.js';
+import { JURISDICTIONS, REFERENCE_RATES, RATES_CHECKED, rateFormula } from './jurisdictions.js';
 import { buildSchedule } from './schedule.js';
 import { PRO_URL, KIT_URL } from './config.js';
 import { toIcs } from './ics.js';
@@ -74,7 +74,7 @@ function render() {
   const j = JURISDICTIONS[$('jur').value];
   const ref = REFERENCE_RATES[j.ref];
   const m = (n) => formatMoney(n, j.currency);
-  $('refNote').innerHTML = `Uses the official ${ref.name} for each period (table last checked ${RATES_CHECKED}) + ${j.margin} points. `
+  $('refNote').innerHTML = `Statutory rate = ${esc(rateFormula(j))}, using the official figure for each period (table last checked ${RATES_CHECKED}). `
     + `<a href="${ref.source}" target="_blank" rel="noopener">Official source</a>. Enter a rate only if your contract sets one.`;
   $('err').textContent = '';
 

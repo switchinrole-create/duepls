@@ -1,7 +1,7 @@
 // Builds static pages into dist/: a global page plus one SEO page per jurisdiction.
 // Usage: SITE_URL=https://example.com/ node scripts/build.js
 import { readFileSync, writeFileSync, mkdirSync, cpSync, rmSync } from 'node:fs';
-import { JURISDICTIONS, REFERENCE_RATES } from '../src/jurisdictions.js';
+import { JURISDICTIONS, rateFormula } from '../src/jurisdictions.js';
 import { referenceRateOn, buildLetter, TONE_NAMES } from '../src/core.js';
 import { KIT_URL, INDEXNOW_KEY } from '../src/config.js';
 
@@ -18,7 +18,7 @@ function countryCopy(code, j) {
   let rateText = '';
   try {
     const rate = (referenceRateOn(j.ref, today) + j.margin).toFixed(2);
-    rateText = ` The statutory rate today is ${rate}% a year (${REFERENCE_RATES[j.ref].name} + ${j.margin} points).`;
+    rateText = ` The statutory rate today is ${rate}% a year (${rateFormula(j)}).`;
   } catch { /* table not yet updated for this period: omit the figure rather than guess */ }
   const comp = j.compensation.text;
   return {
@@ -50,7 +50,7 @@ function faqFor(code, j) {
   const comp = `${j.compensation.text}, plus reasonable recovery costs above that`;
   return [
     [`Can I charge interest on a late invoice in ${place}?`, `Yes, if your client is a business. ${j.law} gives you statutory interest and fixed compensation automatically, even if your contract is silent. A rate agreed in the contract can replace the statutory one.`],
-    [`What is the late payment interest rate in ${place}?`, `For debts late today it is ${rate} a year: the ${REFERENCE_RATES[j.ref].name} plus ${j.margin} percentage points. ${j.mode === 'fixed' ? 'The rate in force on the day the debt became overdue applies for its whole life.' : 'The reference rate is updated every 1 January and 1 July, and each period uses its own rate.'}`],
+    [`What is the late payment interest rate in ${place}?`, `For debts late today it is ${rate} a year (${rateFormula(j)}). ${j.mode === 'fixed' ? 'The rate in force on the day the debt became overdue applies for its whole life.' : 'The reference rate is updated every 1 January and 1 July, and each period uses its own rate.'}`],
     [`How much compensation can I claim in ${place}?`, `${comp}.`],
   ];
 }
@@ -97,8 +97,8 @@ function letterPage(code, j) {
     intro: `Three escalating reminders for business clients who pay late. The firm and final letters cite ${j.law}. Copy one and replace the [brackets], or use the calculator to fill in the exact interest and compensation.`,
     canonical: `${SITE_URL}${code}/late-payment-letter/`, base: '../../',
   };
-  const kit = KIT_URL ? `<section class="card"><h2 style="margin-top:0">Want all 8 countries plus contract clauses?</h2>`
-    + `<p>The Late Payment Kit is an 18-page PDF with a clause that makes clients agree to late-payment interest before work starts, every reminder letter, and a day-by-day plan from the due date to small claims.</p>`
+  const kit = KIT_URL ? `<section class="card"><h2 style="margin-top:0">Want every country plus contract clauses?</h2>`
+    + `<p>The Late Payment Kit is a PDF with a clause that makes clients agree to late-payment interest before work starts, every reminder letter, and a day-by-day plan from the due date to small claims.</p>`
     + `<p><a class="btn primary" href="${esc(KIT_URL)}" target="_blank" rel="noopener">Get the kit: $9</a></p></section>` : '';
   return fill(letterTemplate, vars2, { letters, nav, kit });
 }
