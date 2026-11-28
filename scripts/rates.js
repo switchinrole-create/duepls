@@ -26,7 +26,7 @@ export function ratesTable(data, esc) {
     + `<td><b>${r.ratePercent === null ? '—' : `${r.ratePercent.toFixed(2)}%`}</b></td><td>${esc(r.formula)}</td>`
     + `<td>${esc(r.compensation)}</td><td>${esc(r.law)} · <a href="${esc(r.source)}" rel="noopener">source</a></td></tr>`).join('\n');
   return `<div class="card" style="overflow-x:auto"><table class="rates"><thead><tr><th>Country</th><th>Rate / year</th><th>How it's set</th><th>Fixed compensation</th><th>Law</th></tr></thead>\n<tbody>${rows}</tbody></table></div>
-  <p class="small">Data also available as <a href="../rates.json">rates.json</a> (free to reuse with a link back).</p>`;
+  <p class="small">Data also available as <a href="../rates.json">rates.json</a> (CC BY 4.0: free to reuse with a link back).</p>`;
 }
 
 export function llmsTxt(data, siteUrl) {

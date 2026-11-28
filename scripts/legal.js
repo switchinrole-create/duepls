@@ -16,7 +16,7 @@ export function legalBody(updated) {
   <p><b>No guarantee.</b> We verify rates against official sources and test our calculations, but laws and rates change and errors are possible. The service is provided "as is", without warranties of accuracy, completeness or fitness for a purpose.</p>
   <p><b>Liability.</b> To the extent the law allows, we are not liable for losses arising from use of the site. For paid products, our total liability is limited to the price you paid. Nothing here limits liability that cannot legally be limited, or your statutory consumer rights.</p>
   <p><b>Paid kit.</b> Sold by Gumroad as merchant of record under its terms. If the kit is defective or not as described, ask for a refund via the contact link and we will refund it.</p>
-  <p><b>Reuse.</b> The site's code is open source. Rate data (rates.json) may be reused with a link back.</p>
+  <p><b>Reuse.</b> The site's code is open source. Rate data (rates.json) is licensed under CC BY 4.0: reuse it freely with a link back. The company dataset (payers.csv) is derived from Open Government Licence v3.0 data and may be reused under that licence with the same attribution.</p>
 </section>
 <section class="card">
   <h2 style="margin-top:0">Data sources</h2>

@@ -70,6 +70,10 @@ test('payer pages are built from a register CSV and linked in the sitemap', asyn
   assert.match(page, /Does Acme LTD pay its suppliers on time\?/);
   assert.doesNotMatch(page, /\{\{\w+\}\}/);
   assert.match(readFileSync(new URL('../dist/sitemap.xml', import.meta.url), 'utf8'), /payers\/01234567\//);
+  const csv = readFileSync(new URL('../dist/payers/payers.csv', import.meta.url), 'utf8').trim().split('\n');
+  assert.equal(csv.length, 2);
+  assert.match(csv[1], /^01234567,ACME LTD,/);
+  assert.match(readFileSync(new URL('../dist/payers/report/index.html', import.meta.url), 'utf8'), /"@type":"Dataset"/);
   build({ payersCsv: '' }); // leave dist in the default state for other tests
 });
 
@@ -88,4 +92,13 @@ test('legal page exists, every page links to it and sends a strict CSP', () => {
     assert.match(read(f), /Content-Security-Policy" content="default-src 'self'; script-src 'self'/, f);
     if (f !== 'embed/index.html') assert.match(read(f), /legal\/">Privacy, terms and corrections/, f);
   }
+});
+
+test('rates page carries Dataset structured data pointing at rates.json', () => {
+  build();
+  const html = readFileSync(new URL('../dist/rates/index.html', import.meta.url), 'utf8');
+  const ld = [...html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/gs)].map((m) => JSON.parse(m[1]));
+  const ds = ld.find((d) => d['@type'] === 'Dataset');
+  assert.ok(ds.distribution[0].contentUrl.endsWith('rates.json'));
+  assert.match(ds.license, /creativecommons/);
 });

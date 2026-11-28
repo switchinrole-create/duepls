@@ -69,6 +69,17 @@ function faqHtml(items) {
   return `<h2>Frequently asked questions</h2>\n${items.map(([q, a]) => `  <h3>${esc(q)}</h3>\n  <p>${esc(a)}</p>`).join('\n')}`;
 }
 
+/** schema.org Dataset markup so Google Dataset Search can list our open data. */
+function datasetJsonLd({ name, description, url, license, files, temporalCoverage }) {
+  const data = {
+    '@context': 'https://schema.org', '@type': 'Dataset', name, description, url, license,
+    isAccessibleForFree: true, creator: { '@type': 'Organization', name: 'DuePls', url: SITE_URL },
+    spatialCoverage: 'United Kingdom', temporalCoverage, dateModified: today,
+    distribution: files.map(([contentUrl, encodingFormat]) => ({ '@type': 'DataDownload', contentUrl, encodingFormat })),
+  };
+  return `<script type="application/ld+json">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>`;
+}
+
 function faqJsonLd(items) {
   const data = {
     '@context': 'https://schema.org', '@type': 'FAQPage',
@@ -78,6 +89,7 @@ function faqJsonLd(items) {
 }
 
 function fill(tpl, vars, raw) {
+  raw = { head: '', ...raw }; // optional slots
   return tpl.replace(/\{\{(\w+)\}\}/g, (_, k) => {
     if (k in raw) return raw[k];
     if (!(k in vars)) throw new Error(`Missing template var: ${k}`);
@@ -123,7 +135,15 @@ function ratesPage(data) {
     h1: 'Late payment interest rates: UK & EU',
     intro: `Statutory interest you can charge business clients who pay late, as of ${today}. Each rate links to its official source; the table is checked every January and July.`,
     canonical: `${SITE_URL}rates/`, base: '../', crumb: 'rates table',
-  }, { letters: ratesTable(data, esc), nav, kit: kitCard(), cta: FILL_CTA });
+  }, {
+    letters: ratesTable(data, esc), nav, kit: kitCard(), cta: FILL_CTA,
+    head: datasetJsonLd({
+      name: 'Statutory late payment interest rates, UK and EU',
+      description: `Statutory interest rates and fixed compensation for late business-to-business payments in ${data.jurisdictions.length} jurisdictions, with legal basis and official source for each.`,
+      url: `${SITE_URL}rates/`, license: 'https://creativecommons.org/licenses/by/4.0/',
+      files: [[`${SITE_URL}rates.json`, 'application/json']], temporalCoverage: today.slice(0, 4),
+    }).replace('"spatialCoverage":"United Kingdom"', '"spatialCoverage":"United Kingdom and European Union"'),
+  });
 }
 
 /** Writes /payers/ pages from the UK register CSV; returns their URLs. */
@@ -149,6 +169,12 @@ function buildPayers(csvText) {
   }
   writePage('payers/index.json', JSON.stringify(companies.map((c) => [c.number, displayName(c), c.plausible ? c.reports[0].avgDays : null])));
   const byDays = companies.filter((c) => c.plausible).sort((a, b) => b.reports[0].avgDays - a.reports[0].avgDays);
+  const csvCell = (v) => (v === null || v === undefined ? '' : /[",\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : String(v));
+  const csvRows = companies.map((c) => {
+    const r = c.reports[0];
+    return [c.number, c.name, r.start, r.end, r.avgDays, r.within30, r.over60, r.lateVsTerms, r.maxTerms, c.plausible, earnsBadge(c), r.url].map(csvCell).join(',');
+  });
+  writePage('payers/payers.csv', `company_number,company_name,period_start,period_end,average_days_to_pay,pct_paid_within_30_days,pct_paid_after_60_days,pct_not_paid_within_terms,max_contractual_days,plausible_average,pays_on_time_badge,source_report_url\n${csvRows.join('\n')}\n`);
   const month = new Date(`${today}T00:00:00Z`).toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' });
   const stats = reportStats(companies);
   writePage('payers/report/index.html', fill(pageTemplate, {
@@ -157,7 +183,16 @@ function buildPayers(csvText) {
     h1: `UK payment times report: ${month}`,
     intro: `How quickly ${stats.count.toLocaleString('en')} large UK companies pay their suppliers, from their reports to the UK government, and who changed most since their previous report.`,
     canonical: `${SITE_URL}payers/report/`, base: '../../',
-  }, { crumb: '<a href="../">UK company payment times</a>', letters: reportBody(stats, esc, month), nav: '<a href="../">Search all companies</a>', kit: '', cta: '' }));
+  }, {
+    crumb: '<a href="../">UK company payment times</a>', nav: '<a href="../">Search all companies</a>', kit: '', cta: '',
+    letters: `${reportBody(stats, esc, month)}\n  <p><a class="btn" href="../payers.csv">Download the data (CSV, ${stats.count.toLocaleString('en')}+ companies)</a></p>`,
+    head: datasetJsonLd({
+      name: 'UK large company supplier payment times (latest report per company)',
+      description: `Latest reported average time to pay suppliers, share of invoices paid within 30 days, after 60 days and outside agreed terms, for ${companies.length.toLocaleString('en')} large UK companies. Derived from the UK Government payment practices register; implausible values flagged.`,
+      url: `${SITE_URL}payers/report/`, license: 'https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/',
+      files: [[`${SITE_URL}payers/payers.csv`, 'text/csv']], temporalCoverage: `${since}/${today}`,
+    }),
+  }));
   urls.push(`${SITE_URL}payers/report/`);
   const list = (cs) => `<ol>${cs.map((c) => `<li><a href="${c.number}/">${esc(displayName(c))}</a> · ${c.reports[0].avgDays} days</li>`).join('')}</ol>`;
   writePage('payers/index.html', fill(pageTemplate, {
