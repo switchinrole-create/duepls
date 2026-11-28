@@ -1,4 +1,4 @@
-# STATE (2026-11-28, after cycle 23)
+# STATE (2026-11-28, after cycle 24)
 **Business:** DuePls: free statutory late-payment tools for freelancers and small businesses (UK + 9 EU jurisdictions), plus "Does your client pay on time?" pages for 6,300+ large UK companies.
 **Live:** https://switchinrole-create.github.io/duepls/ (~6,345 URLs; CI deploys on push, refreshes the UK register weekly, pings IndexNow on push).
 **Revenue:** $0. Ways to take money: the $9 Late Payment Kit (https://switcheroo23.gumroad.com/l/jadcue) and the Autopilot ($6/mo) waitlist on Tally.
