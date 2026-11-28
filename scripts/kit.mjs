@@ -3,7 +3,7 @@
 // Needs Playwright; set PLAYWRIGHT_PATH if it isn't resolvable (e.g. /opt/node-tools/node_modules/playwright/index.mjs).
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { JURISDICTIONS, RATES_CHECKED, rateFormula } from '../src/jurisdictions.js';
-import { buildLetter, TONE_NAMES, referenceRateOn } from '../src/core.js';
+import { buildLetter, TONE_NAMES, statutoryRateOn } from '../src/core.js';
 const { chromium } = await import(process.env.PLAYWRIGHT_PATH || 'playwright');
 
 mkdirSync(new URL('../kit/', import.meta.url), { recursive: true });
@@ -12,7 +12,7 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 const today = RATES_CHECKED;
 
 const country = Object.entries(JURISDICTIONS).map(([code, j]) => {
-  const rate = (referenceRateOn(j.ref, today) + j.margin).toFixed(2);
+  const rate = statutoryRateOn(j, today)?.toFixed(2) ?? '[check the calculator]';
   const vars = { client: '[Client name]', inv: '[Invoice number]', me: '[Your name]', amount: '[Invoice amount]', due: '[Due date]',
     asOf: '[Today]', days: '[X]', law: j.law, rate, daily: '[daily interest]', interest: '[interest]', comp: j.compensation.short.includes(',') ? `[${j.compensation.short}]` : j.compensation.short, total: '[total]' };
   const letters = TONE_NAMES.map((t) => { const l = buildLetter(t, vars); return `<div class="keep"><h3>${t[0].toUpperCase() + t.slice(1)} reminder</h3><pre>Subject: ${esc(l.subject)}\n\n${esc(l.body)}</pre></div>`; }).join('');

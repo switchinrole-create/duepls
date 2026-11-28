@@ -1,6 +1,6 @@
 // Citable data outputs: a rates table page, open JSON data and llms.txt for AI assistants.
 import { JURISDICTIONS, REFERENCE_RATES, RATES_CHECKED, rateFormula } from '../src/jurisdictions.js';
-import { referenceRateOn } from '../src/core.js';
+import { statutoryRateOn } from '../src/core.js';
 
 /** One row per jurisdiction with today's statutory rate (null if no verified rate is on file). */
 export function ratesData(today) {
@@ -9,8 +9,7 @@ export function ratesData(today) {
     asOf: today,
     note: 'Statutory interest for late business-to-business payments. General information, not legal advice.',
     jurisdictions: Object.entries(JURISDICTIONS).map(([code, j]) => {
-      let rate = null;
-      try { rate = Math.round((referenceRateOn(j.ref, today) + j.margin) * 100) / 100; } catch { /* unverified period */ }
+      const rate = statutoryRateOn(j, today); // null for an unverified period
       return {
         code, name: j.name, currency: j.currency, law: j.law, ratePercent: rate,
         formula: rateFormula(j), rateFixedAtDueDate: j.mode === 'fixed',

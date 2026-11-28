@@ -34,6 +34,15 @@ export function referenceRateOn(refKey, day) {
   return row[1];
 }
 
+/** Statutory annual rate (%) for `jurisdiction` on `day`, or null if no verified reference rate is on file. */
+export function statutoryRateOn(jurisdiction, day) {
+  try {
+    return round2(referenceRateOn(jurisdiction.ref, day) + jurisdiction.margin);
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Statutory simple interest. Each late day earns principal × rate / 365.
  * `overrideRate` (optional) replaces the reference rate for every day.

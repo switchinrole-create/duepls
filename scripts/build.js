@@ -1,8 +1,9 @@
-// Builds static pages into dist/: a global page plus one SEO page per jurisdiction.
-// Usage: SITE_URL=https://example.com/ node scripts/build.js
+// Builds the static site into dist/: calculator pages per jurisdiction, letter templates, the rates table
+// and open data, and (when PAYERS_CSV points at the UK register export) one page per reporting company.
+// Usage: SITE_URL=https://example.com/ PAYERS_CSV=/tmp/payers.csv node scripts/build.js
 import { readFileSync, writeFileSync, mkdirSync, cpSync, rmSync, existsSync } from 'node:fs';
 import { JURISDICTIONS, rateFormula } from '../src/jurisdictions.js';
-import { referenceRateOn, buildLetter, TONE_NAMES } from '../src/core.js';
+import { statutoryRateOn, buildLetter, TONE_NAMES } from '../src/core.js';
 import { KIT_URL, INDEXNOW_KEY } from '../src/config.js';
 import { ratesData, ratesTable, llmsTxt } from './rates.js';
 import { loadCompanies, companyBody, displayName, ATTRIBUTION, SOURCE_URL } from './payers.js';
@@ -11,17 +12,24 @@ const SITE_URL = (process.env.SITE_URL || 'https://switchinrole-create.github.io
 const OUT = new URL('../dist/', import.meta.url);
 const readSite = (f) => readFileSync(new URL(`../site/${f}`, import.meta.url), 'utf8');
 const template = readSite('template.html');
-const letterTemplate = readSite('letter.html');
+const pageTemplate = readSite('page.html');
 const today = new Date().toISOString().slice(0, 10);
+
+const FILL_CTA = '<p><a class="btn primary" href="../">Fill in your figures automatically →</a></p>';
+const rateToday = (j) => statutoryRateOn(j, today);
+
+/** Writes `html` to dist/<relPath> (e.g. "uk/index.html"), creating folders as needed. */
+function writePage(relPath, html) {
+  const file = new URL(relPath, OUT);
+  mkdirSync(new URL('./', file), { recursive: true });
+  writeFileSync(file, html);
+}
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
 function countryCopy(code, j) {
-  let rateText = '';
-  try {
-    const rate = (referenceRateOn(j.ref, today) + j.margin).toFixed(2);
-    rateText = ` The statutory rate today is ${rate}% a year (${rateFormula(j)}).`;
-  } catch { /* table not yet updated for this period: omit the figure rather than guess */ }
+  const rate = rateToday(j); // null when the table isn't updated yet: omit the figure rather than guess
+  const rateText = rate === null ? '' : ` The statutory rate today is ${rate.toFixed(2)}% a year (${rateFormula(j)}).`;
   const comp = j.compensation.text;
   return {
     title: `Late Payment Interest Calculator: ${j.name} | DuePls`,
@@ -47,8 +55,7 @@ function faqFor(code, j) {
     ];
   }
   const place = { uk: 'the UK', nl: 'the Netherlands', eu: 'your EU country' }[code] ?? j.name;
-  let rate = 'the reference rate';
-  try { rate = `${(referenceRateOn(j.ref, today) + j.margin).toFixed(2)}%`; } catch { /* omit */ }
+  const rate = rateToday(j) === null ? 'the reference rate' : `${rateToday(j).toFixed(2)}%`;
   const comp = `${j.compensation.text}, plus reasonable recovery costs above that`;
   return [
     [`Can I charge interest on a late invoice in ${place}?`, `Yes, if your client is a business. ${j.law} gives you statutory interest and fixed compensation automatically, even if your contract is silent. A rate agreed in the contract can replace the statutory one.`],
@@ -78,8 +85,7 @@ function fill(tpl, vars, raw) {
 }
 
 function letterPage(code, j) {
-  let rate = '[rate]';
-  try { rate = (referenceRateOn(j.ref, today) + j.margin).toFixed(2); } catch { /* keep placeholder */ }
+  const rate = rateToday(j) === null ? '[rate]' : rateToday(j).toFixed(2);
   const vars = {
     client: '[Client name]', inv: '[Invoice number]', me: '[Your name]', amount: '[Invoice amount]',
     due: '[Due date]', asOf: '[Today\'s date]', days: '[X]', law: j.law, rate, daily: '[daily interest]',
@@ -99,7 +105,7 @@ function letterPage(code, j) {
     intro: `Three escalating reminders for business clients who pay late. The firm and final letters cite ${j.law}. Copy one and replace the [brackets], or use the calculator to fill in the exact interest and compensation.`,
     canonical: `${SITE_URL}${code}/late-payment-letter/`, base: '../../', crumb: 'late payment letter templates',
   };
-  return fill(letterTemplate, vars2, { letters, nav, kit: kitCard(), cta: '<p><a class="btn primary" href="../">Fill in your figures automatically →</a></p>' });
+  return fill(pageTemplate, vars2, { letters, nav, kit: kitCard(), cta: FILL_CTA });
 }
 
 function kitCard() {
@@ -110,26 +116,23 @@ function kitCard() {
 
 function ratesPage(data) {
   const nav = `Calculators by country: ${Object.entries(JURISDICTIONS).map(([c, x]) => `<a href="../${c}/">${esc(x.name)}</a>`).join(' · ')}`;
-  return fill(letterTemplate, {
+  return fill(pageTemplate, {
     title: `Late Payment Interest Rates ${today.slice(0, 4)}: UK & EU Table | DuePls`,
     description: `Statutory late-payment interest rates for business invoices in ${data.jurisdictions.length} countries, with the law, the formula and the fixed compensation. Verified against official sources.`,
     h1: 'Late payment interest rates: UK & EU',
     intro: `Statutory interest you can charge business clients who pay late, as of ${today}. Each rate links to its official source; the table is checked every January and July.`,
     canonical: `${SITE_URL}rates/`, base: '../', crumb: 'rates table',
-  }, { letters: ratesTable(data, esc), nav, kit: kitCard(), cta: '<p><a class="btn primary" href="../">Fill in your figures automatically →</a></p>' });
+  }, { letters: ratesTable(data, esc), nav, kit: kitCard(), cta: FILL_CTA });
 }
 
 /** Writes /payers/ pages from the UK register CSV; returns their URLs. */
 function buildPayers(csvText) {
   const since = new Date(Date.parse(today) - 548 * 86_400_000).toISOString().slice(0, 10); // ~18 months
   const companies = loadCompanies(csvText, { today, since });
-  const dir = new URL('payers/', OUT);
-  mkdirSync(dir, { recursive: true });
   const urls = [`${SITE_URL}payers/`];
   for (const c of companies) {
     const name = displayName(c);
-    mkdirSync(new URL(`${c.number}/`, dir), { recursive: true });
-    writeFileSync(new URL(`${c.number}/index.html`, dir), fill(letterTemplate, {
+    writePage(`payers/${c.number}/index.html`, fill(pageTemplate, {
       title: c.plausible ? `Does ${name} pay on time? ${c.reports[0].avgDays} days on average | DuePls` : `Does ${name} pay on time? Payment practices | DuePls`,
       description: `${name}: payment times reported to the UK government (${c.reports[0].end}). See invoices paid late, payment terms and history, then work out interest you're owed.`,
       h1: `Does ${name} pay its suppliers on time?`,
@@ -141,10 +144,10 @@ function buildPayers(csvText) {
     }));
     urls.push(`${SITE_URL}payers/${c.number}/`);
   }
-  writeFileSync(new URL('index.json', dir), JSON.stringify(companies.map((c) => [c.number, displayName(c), c.plausible ? c.reports[0].avgDays : null])));
+  writePage('payers/index.json', JSON.stringify(companies.map((c) => [c.number, displayName(c), c.plausible ? c.reports[0].avgDays : null])));
   const byDays = companies.filter((c) => c.plausible).sort((a, b) => b.reports[0].avgDays - a.reports[0].avgDays);
   const list = (cs) => `<ol>${cs.map((c) => `<li><a href="${c.number}/">${esc(displayName(c))}</a> · ${c.reports[0].avgDays} days</li>`).join('')}</ol>`;
-  writeFileSync(new URL('index.html', dir), fill(letterTemplate, {
+  writePage('payers/index.html', fill(pageTemplate, {
     title: `How long do UK companies take to pay suppliers? Search ${companies.length.toLocaleString('en')} | DuePls`,
     description: `Search the payment times ${companies.length.toLocaleString('en')} large UK companies reported to the government: average days to pay, invoices paid late and payment terms.`,
     h1: 'Does your client pay on time?',
@@ -176,20 +179,16 @@ export function build({ payersCsv = process.env.PAYERS_CSV } = {}) {
   cpSync(new URL('../src/', import.meta.url), new URL('src/', OUT), { recursive: true });
   writeFileSync(new URL('index.html', OUT), render(GLOBAL, { country: 'uk', base: '', path: '', faq: faqFor() }));
   cpSync(new URL('../site/style.css', import.meta.url), new URL('style.css', OUT));
-  mkdirSync(new URL('embed/', OUT), { recursive: true });
-  cpSync(new URL('../site/embed.html', import.meta.url), new URL('embed/index.html', OUT));
+  writePage('embed/index.html', readSite('embed.html'));
   const urls = [SITE_URL];
   for (const [code, j] of Object.entries(JURISDICTIONS)) {
-    mkdirSync(new URL(`${code}/`, OUT), { recursive: true });
-    writeFileSync(new URL(`${code}/index.html`, OUT), render(countryCopy(code, j), { country: code, base: '../', path: `${code}/`, faq: faqFor(code, j) }));
-    mkdirSync(new URL(`${code}/late-payment-letter/`, OUT), { recursive: true });
-    writeFileSync(new URL(`${code}/late-payment-letter/index.html`, OUT), letterPage(code, j));
+    writePage(`${code}/index.html`, render(countryCopy(code, j), { country: code, base: '../', path: `${code}/`, faq: faqFor(code, j) }));
+    writePage(`${code}/late-payment-letter/index.html`, letterPage(code, j));
     urls.push(`${SITE_URL}${code}/`, `${SITE_URL}${code}/late-payment-letter/`);
   }
   if (payersCsv && existsSync(payersCsv)) urls.push(...buildPayers(readFileSync(payersCsv, 'utf8')));
   const data = ratesData(today);
-  mkdirSync(new URL('rates/', OUT), { recursive: true });
-  writeFileSync(new URL('rates/index.html', OUT), ratesPage(data));
+  writePage('rates/index.html', ratesPage(data));
   writeFileSync(new URL('rates.json', OUT), `${JSON.stringify(data, null, 2)}\n`);
   writeFileSync(new URL('llms.txt', OUT), llmsTxt(data, SITE_URL));
   urls.push(`${SITE_URL}rates/`);

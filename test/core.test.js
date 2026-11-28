@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { calculate, daysLate, buildLetter, referenceRateOn, localIsoDate } from '../src/core.js';
+import { calculate, daysLate, buildLetter, referenceRateOn, localIsoDate, statutoryRateOn } from '../src/core.js';
 import { JURISDICTIONS } from '../src/jurisdictions.js';
 
 const { uk, ie, de, es, fr } = JURISDICTIONS;
@@ -85,6 +85,11 @@ test('Austria H2 2026 = 10.73 % (OeNB 1.53 + 9.2); Belgium H2 2026 = 10.5 % (pub
   assert.equal(calculate({ amount: 100, dueDate: '2026-08-01', asOf: '2026-11-28', jurisdiction: at }).currentRate, 10.73);
   assert.equal(calculate({ amount: 100, dueDate: '2026-08-01', asOf: '2026-11-28', jurisdiction: be }).currentRate, 10.5);
   assert.throws(() => calculate({ amount: 100, dueDate: '2025-09-01', asOf: '2025-10-01', jurisdiction: at }), /Enter the rate manually/);
+});
+
+test('statutoryRateOn returns the rate, or null when no verified rate is on file', () => {
+  assert.equal(statutoryRateOn(de, '2026-11-28'), 10.52);
+  assert.equal(statutoryRateOn(de, '2030-01-01'), null);
 });
 
 function round2(n) { return Math.round(n * 100) / 100; }
