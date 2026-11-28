@@ -9,3 +9,4 @@
 | 2026-11-28 | UK uses one fixed rate, EU rates change per half-year | UK Act fixes the rate when the debt becomes overdue; EU states apply each half-year's rate | Per-country quirks (BE rounding, AT) to be added later |
 | 2026-11-28 | Position: tool-agnostic and multi-country | UK is served (OSBC free calculator, FreeAgent InvoiceReminder free but FreeAgent-only, Chaser $259/mo); no cheap multi-country, invoice-tool-agnostic option found | EU freelancers are the wedge, not UK |
 | 2026-11-28 | Deploy via a gh-pages branch | The Pages settings API is blocked from this session; GitHub enabled Pages automatically from the branch | CI rebuilds on every push to main |
+| 2026-11-28 | Owner handed off; distribution is SEO-only | Owner cannot keep doing manual steps | Organic search takes 4–12 weeks; extend the kill window to 60 days because no community posting is happening |
