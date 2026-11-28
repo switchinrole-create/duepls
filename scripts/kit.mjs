@@ -18,7 +18,7 @@ const country = Object.entries(JURISDICTIONS).map(([code, j]) => {
   const letters = TONE_NAMES.map((t) => { const l = buildLetter(t, vars); return `<div class="keep"><h3>${t[0].toUpperCase() + t.slice(1)} reminder</h3><pre>Subject: ${esc(l.subject)}\n\n${esc(l.body)}</pre></div>`; }).join('');
   const clause = `Payment terms. Invoices are payable within [30] days of the invoice date by bank transfer to the account shown on the invoice. If any amount is not paid by its due date, [Your business name] is entitled, without further notice, to statutory interest under ${j.law} and to fixed compensation for recovery costs of ${j.compensation.text}, in addition to any other reasonable recovery costs. [Your business name] may pause work on the project while any invoice is more than [14] days overdue.`;
   return `<section class="page"><h2>${esc(j.name)}</h2>
-    <p class="facts"><b>Law:</b> ${esc(j.law)}<br><b>Statutory rate (as of ${today}):</b> ${rate}% a year = ${esc(rateFormula(j))}${j.mode === 'fixed' ? ', fixed on the day the debt became overdue' : ', updated every 1 January and 1 July'}<br><b>Compensation:</b> ${esc(j.compensation.text)}</p>
+    <p class="facts"><b>Law:</b> ${esc(j.law)}<br><b>Statutory rate (as of ${today}):</b> ${rate}% a year = ${esc(rateFormula(j))}${j.mode === 'fixed' ? ', fixed on the day the debt became overdue' : ', updated every 1 January and 1 July'}<br><b>Compensation:</b> ${esc(j.compensation.text)}${j.caveat ? `<br><b>Note:</b> ${esc(j.caveat)}` : ''}</p>
     <div class="keep"><h3>Contract clause (add to your terms before you start work)</h3><pre>${esc(clause)}</pre></div>${letters}</section>`;
 }).join('');
 

@@ -167,3 +167,13 @@ test('payment-terms page and WebApplication markup on calculators', () => {
   assert.equal(app.offers.price, '0');
   assert.match(read('index.html'), /href="payment-terms\/">Legal payment terms/);
 });
+
+test('EU default carries a national-rate caveat everywhere it appears', () => {
+  build();
+  const read = (f) => readFileSync(new URL(`../dist/${f}`, import.meta.url), 'utf8');
+  assert.match(read('eu/index.html'), /non-euro countries such as Poland/);
+  assert.match(read('rates/index.html'), /non-euro countries such as Poland/);
+  assert.match(JSON.parse(read('rates.json')).jurisdictions.find((r) => r.code === 'eu').caveat, /central bank/);
+  assert.match(read('llms.txt'), /EU default only/);
+  assert.doesNotMatch(read('de/index.html'), /non-euro countries/);
+});

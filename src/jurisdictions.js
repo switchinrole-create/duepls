@@ -75,7 +75,11 @@ export const JURISDICTIONS = {
   nl: eu('Netherlands', 'article 6:119a of the Burgerlijk Wetboek'),
   es: eu('Spain', 'Ley 3/2004 on late payment in commercial transactions'),
   it: eu('Italy', 'Decreto Legislativo 231/2002'),
-  eu: eu('Other EU country', 'Directive 2011/7/EU on combating late payment'),
+  eu: {
+    ...eu('Other EU country', 'Directive 2011/7/EU on combating late payment'),
+    // Only a default: national rates differ (non-euro states use their own central bank rate and currency).
+    caveat: "This uses the EU Directive's default (ECB rate + 8 points, in euros). Many countries set their own: non-euro countries such as Poland, Czechia, Sweden, Denmark, Hungary and Romania use their national central bank's rate and currency, and some euro countries differ too. Check your national statutory rate and enter it in the rate box.",
+  },
 };
 
 /** Human-readable statutory formula, e.g. "ECB main refinancing rate + 8 points". */

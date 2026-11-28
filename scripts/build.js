@@ -273,8 +273,10 @@ function render(copy, { country, base, path, faq }) {
     .map(([c, j]) => `<a href="${base}${c}/">${esc(j.name)}</a>`).join(' · ');
   const embed = `<iframe src="${SITE_URL}embed/?c=${country}" title="Late payment interest calculator" width="100%" height="230" style="border:1px solid #e4e4de;border-radius:8px" loading="lazy"></iframe>\n<p style="font-size:12px">Calculator by <a href="${SITE_URL}${path}">DuePls late payment interest calculator</a></p>`;
   const letterLink = path ? 'late-payment-letter/' : 'uk/late-payment-letter/';
-  const pending = JURISDICTIONS[country]?.pending;
-  const notice = pending && path ? `<p class="card small">${esc(pending.text)} <a href="${esc(pending.source)}" rel="noopener">House of Lords Library</a></p>` : '';
+  const { pending, caveat } = JURISDICTIONS[country] ?? {};
+  const notice = !path ? ''
+    : pending ? `<p class="card small">${esc(pending.text)} <a href="${esc(pending.source)}" rel="noopener">House of Lords Library</a></p>`
+    : caveat ? `<p class="card small">⚠️ ${esc(caveat)}</p>` : '';
   const appld = webAppJsonLd({ name: copy.h1, url: SITE_URL + path, description: copy.description });
   const raw = { nav, letterLink, notice, appld, faq: faqHtml(faq), jsonld: faqJsonLd(faq), embed: esc(embed) };
   return fill(template, { ...copy, country, base, canonical: SITE_URL + path, checked: RATES_CHECKED }, raw);

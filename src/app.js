@@ -75,7 +75,8 @@ function render() {
   const ref = REFERENCE_RATES[j.ref];
   const m = (n) => formatMoney(n, j.currency);
   $('refNote').innerHTML = `Statutory rate = ${esc(rateFormula(j))}, using the official figure for each period (table last checked ${RATES_CHECKED}). `
-    + `<a href="${ref.source}" target="_blank" rel="noopener">Official source</a>. Enter a rate only if your contract sets one.`;
+    + `<a href="${ref.source}" target="_blank" rel="noopener">Official source</a>. Enter a rate only if your contract sets one.`
+    + (j.caveat ? ` <b>⚠️ ${esc(j.caveat)}</b>` : '');
   $('err').textContent = '';
 
   let r;
