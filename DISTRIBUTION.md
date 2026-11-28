@@ -9,3 +9,7 @@ Rule: answer the question first, link only where allowed, disclose "I built this
 
 ## Draft reply (Reddit)
 > In the UK/EU you can legally add interest + fixed compensation to late B2B invoices even if your contract is silent (UK: base rate + 8% and £40–£100; most EU: ECB rate + 8 pts and €40). Mentioning it in a firm-but-polite email usually gets things moving. I built a free calculator that also drafts the letter: <link>. Not legal advice; check your contract first.
+
+## Outreach (cycle 26): no verified email addresses found, so no Gmail drafts were created
+Targets (contact via their sites): IPSE press office (ipse.co.uk, campaigning on late payment), ByteStart (late-payment guide), Simply Business knowledge base.
+Pitch (owner sends): "Free, non-commercial-first tool: statutory late-payment interest for the UK + 9 EU countries with official-source rates, plus payment-time pages for 6,000+ UK companies from the government register. Happy for you to link or embed it: https://switchinrole-create.github.io/duepls/"
