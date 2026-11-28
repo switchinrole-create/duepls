@@ -31,3 +31,13 @@ test('letter pages contain all three tones and no unfilled placeholders', () => 
     assert.equal(html.match(/<pre class="letter">/g).length, 3, code);
   }
 });
+
+test('IndexNow key file and payload cover every sitemap URL under the site root', async () => {
+  build();
+  const { INDEXNOW_KEY } = await import('../src/config.js');
+  const { payload } = await import('../scripts/indexnow.js');
+  assert.equal(readFileSync(new URL(`../dist/${INDEXNOW_KEY}.txt`, import.meta.url), 'utf8'), INDEXNOW_KEY);
+  const p = payload(readFileSync(new URL('../dist/sitemap.xml', import.meta.url), 'utf8'), INDEXNOW_KEY);
+  assert.equal(p.host, 'switchinrole-create.github.io');
+  assert.ok(p.urlList.every((u) => u.startsWith(p.keyLocation.replace(/[^/]+\.txt$/, ''))));
+});

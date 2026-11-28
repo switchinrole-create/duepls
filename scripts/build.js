@@ -3,7 +3,7 @@
 import { readFileSync, writeFileSync, mkdirSync, cpSync, rmSync } from 'node:fs';
 import { JURISDICTIONS, REFERENCE_RATES } from '../src/jurisdictions.js';
 import { referenceRateOn, buildLetter, TONE_NAMES } from '../src/core.js';
-import { KIT_URL } from '../src/config.js';
+import { KIT_URL, INDEXNOW_KEY } from '../src/config.js';
 
 const SITE_URL = (process.env.SITE_URL || 'https://switchinrole-create.github.io/duepls/').replace(/\/?$/, '/');
 const OUT = new URL('../dist/', import.meta.url);
@@ -130,6 +130,7 @@ export function build() {
   }
   writeFileSync(new URL('sitemap.xml', OUT), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${
     urls.map((u) => `  <url><loc>${u}</loc><lastmod>${today}</lastmod></url>`).join('\n')}\n</urlset>\n`);
+  writeFileSync(new URL(`${INDEXNOW_KEY}.txt`, OUT), INDEXNOW_KEY);
   writeFileSync(new URL('robots.txt', OUT), `User-agent: *\nAllow: /\nSitemap: ${SITE_URL}sitemap.xml\n`);
   return urls.length;
 }

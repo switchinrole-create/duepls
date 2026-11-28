@@ -18,3 +18,5 @@ jobs:
           git init -q -b gh-pages && git add -A
           git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -qm "Deploy ${GITHUB_SHA::7}"
           git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" gh-pages
+      - name: Notify search engines (IndexNow)
+        run: sleep 120 && node scripts/indexnow.js
