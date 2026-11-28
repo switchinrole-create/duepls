@@ -5,3 +5,6 @@
 | 2026-11-28 | Static site, no backend | Zero cost, zero personal data | Pro validated by signups before building the backend |
 | 2026-11-28 | Reference rates are editable defaults | Rates change every 6 months; search results conflicted | Users can verify via official links; honesty > convenience |
 | 2026-11-28 | Scope UK/IE/DE/FR/EU-default first | Clear statutory rules, English-searching freelancers | Add NL/ES/IT/AU next |
+| 2026-11-28 | Rate history table instead of a single editable default | Red team: the ECB default of 2.65 % was wrong (official H2 2026 rate is 2.40 %), and EU rates change each half-year | Accuracy is the moat; refuse rather than guess |
+| 2026-11-28 | UK uses one fixed rate, EU rates change per half-year | UK Act fixes the rate when the debt becomes overdue; EU states apply each half-year's rate | Per-country quirks (BE rounding, AT) to be added later |
+| 2026-11-28 | Position: tool-agnostic and multi-country | UK is served (OSBC free calculator, FreeAgent InvoiceReminder free but FreeAgent-only, Chaser $259/mo); no cheap multi-country, invoice-tool-agnostic option found | EU freelancers are the wedge, not UK |

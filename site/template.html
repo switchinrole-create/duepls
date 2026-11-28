@@ -3,8 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DuePls · Late Payment Interest Calculator</title>
-<meta name="description" content="Free late payment interest calculator for freelancers in the UK and EU. Work out statutory interest and fixed compensation, then generate a reminder letter that cites the law.">
+<title>{{title}}</title>
+<meta name="description" content="{{description}}">
+<link rel="canonical" href="{{canonical}}">
 <style>
 :root{--bg:#fafaf7;--fg:#1c1c1a;--muted:#6b6b66;--card:#fff;--line:#e4e4de;--accent:#0f766e;--accent-fg:#fff}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#141413;--fg:#ececea;--muted:#a3a39d;--card:#1e1e1c;--line:#33332f;--accent:#2dd4bf;--accent-fg:#062b27}}
@@ -27,10 +28,10 @@ button,.btn{display:inline-block;padding:10px 16px;border-radius:8px;border:1px 
 </style>
 </head>
 <body>
-<main>
+<main data-country="{{country}}">
   <p class="small">DuePls · for freelancers & small businesses</p>
-  <h1>Late client? Work out exactly what they owe you.</h1>
-  <p class="lede">In the UK and EU the law lets you add interest and fixed compensation when a business client pays late, whether or not your contract mentions it. Work out the amount here, then send a reminder that cites the law.</p>
+  <h1>{{h1}}</h1>
+  <p class="lede">{{lede}}</p>
 
   <section class="card" aria-label="Calculator">
     <div class="grid">
@@ -38,7 +39,7 @@ button,.btn{display:inline-block;padding:10px 16px;border-radius:8px;border:1px 
       <div><label for="amount">Invoice amount</label><input id="amount" type="number" min="0" step="0.01" value="2500"></div>
       <div><label for="due">Due date</label><input id="due" type="date"></div>
       <div><label for="asof">Calculate as of</label><input id="asof" type="date"></div>
-      <div><label for="ref" id="refLabel">Reference rate (%)</label><input id="ref" type="number" step="0.01"></div>
+      <div><label for="ref" id="refLabel">Reference rate override (%, optional)</label><input id="ref" type="number" step="0.01" placeholder="automatic"></div>
     </div>
     <p class="small" id="refNote"></p>
     <p class="err" id="err" role="alert"></p>
@@ -66,8 +67,9 @@ button,.btn{display:inline-block;padding:10px 16px;border-radius:8px;border:1px 
 
   <h2>How it's calculated</h2>
   <p>Interest = invoice amount × (reference rate + statutory margin) × days late ÷ 365. The reference rate is fixed for each six-month period. On top of the interest you can claim fixed compensation for each late invoice: £40, £70 or £100 in the UK depending on the invoice amount, and at least €40 in the EU.</p>
+  <p class="small">Calculators by country: {{nav}}</p>
   <p class="small">This is general information, not legal advice. The statutory rules apply to business-to-business debts, and a rate agreed in your contract may replace them. Check the reference rate against the official source linked above before you send anything.</p>
 </main>
-<script type="module" src="src/app.js"></script>
+<script type="module" src="{{base}}src/app.js"></script>
 </body>
 </html>

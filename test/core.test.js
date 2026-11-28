@@ -1,7 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { calculate, daysLate, buildLetter } from '../src/core.js';
+import { calculate, daysLate, buildLetter, referenceRateOn } from '../src/core.js';
 import { JURISDICTIONS } from '../src/jurisdictions.js';
+
+const { uk, ie, de, es } = JURISDICTIONS;
 
 test('daysLate counts calendar days and never goes negative', () => {
   assert.equal(daysLate('2026-01-01', '2026-01-26'), 25);
@@ -10,29 +12,54 @@ test('daysLate counts calendar days and never goes negative', () => {
 });
 
 test('matches Irish government worked example (€1,000, 10.4%, 25 days ≈ €7.12)', () => {
-  const r = calculate({ amount: 1000, dueDate: '2026-01-01', asOf: '2026-01-26', refRate: 2.4, jurisdiction: JURISDICTIONS.IE });
-  assert.equal(r.annualRate, 10.4);
+  const r = calculate({ amount: 1000, dueDate: '2026-01-01', asOf: '2026-01-26', overrideRate: 2.4, jurisdiction: ie });
+  assert.equal(r.currentRate, 10.4);
   assert.equal(r.interest, 7.12);
-  assert.equal(r.compensation, 40);
   assert.equal(r.total, 1047.12);
 });
 
-test('UK compensation bands', () => {
-  const c = JURISDICTIONS.UK.compensation;
-  assert.equal(c(999.99), 40);
-  assert.equal(c(1000), 70);
-  assert.equal(c(10000), 100);
+test('official reference rates: Spain H2 2026 = 10.40 %, Germany H2 2026 = 10.52 %, UK 2026 = 11.75 %', () => {
+  const asOf = '2026-11-28';
+  assert.equal(calculate({ amount: 100, dueDate: '2026-08-01', asOf, jurisdiction: es }).currentRate, 10.4);
+  assert.equal(calculate({ amount: 100, dueDate: '2026-08-01', asOf, jurisdiction: de }).currentRate, 10.52);
+  assert.equal(calculate({ amount: 100, dueDate: '2026-02-01', asOf, jurisdiction: uk }).currentRate, 11.75);
 });
 
-test('no compensation when not yet late', () => {
-  const r = calculate({ amount: 500, dueDate: '2026-05-01', asOf: '2026-05-01', refRate: 4, jurisdiction: JURISDICTIONS.UK });
+test('EU rate changes at the half-year boundary', () => {
+  const r = calculate({ amount: 10000, dueDate: '2026-06-20', asOf: '2026-07-10', jurisdiction: es });
+  assert.deepEqual(r.segments.map((s) => [s.from, s.days, s.annualRate]),
+    [['2026-06-21', 10, 10.15], ['2026-07-01', 10, 10.4]]);
+  assert.equal(r.interest, round2(10000 * 10.15 * 10 / 36500) + round2(10000 * 10.4 * 10 / 36500));
+});
+
+test('UK rate is fixed on the day the debt became overdue', () => {
+  const r = calculate({ amount: 1000, dueDate: '2025-12-15', asOf: '2026-02-15', jurisdiction: uk });
+  assert.equal(r.segments.length, 1);
+  assert.equal(r.currentRate, 12.25); // 4.25 base (30 Jun 2025) + 8
+});
+
+test('refuses to guess when no reference rate is on file', () => {
+  assert.throws(() => referenceRateOn('ecb', '2027-01-01'), /Enter the rate manually/);
+  assert.throws(() => referenceRateOn('ecb', '2024-01-01'), /Enter the rate manually/);
+  assert.doesNotThrow(() => calculate({ amount: 1, dueDate: '2027-01-01', asOf: '2027-02-01', overrideRate: 2, jurisdiction: ie }));
+});
+
+test('UK compensation bands', () => {
+  assert.equal(uk.compensation(999.99), 40);
+  assert.equal(uk.compensation(1000), 70);
+  assert.equal(uk.compensation(10000), 100);
+});
+
+test('no interest or compensation when not yet late', () => {
+  const r = calculate({ amount: 500, dueDate: '2026-05-01', asOf: '2026-05-01', jurisdiction: uk });
   assert.equal(r.days, 0);
   assert.equal(r.total, 500);
 });
 
 test('rejects bad input', () => {
-  assert.throws(() => calculate({ amount: 0, dueDate: '2026-01-01', asOf: '2026-02-01', refRate: 1, jurisdiction: JURISDICTIONS.EU }));
-  assert.throws(() => calculate({ amount: 10, dueDate: 'nope', asOf: '2026-02-01', refRate: 1, jurisdiction: JURISDICTIONS.EU }));
+  assert.throws(() => calculate({ amount: 0, dueDate: '2026-01-01', asOf: '2026-02-01', jurisdiction: ie }));
+  assert.throws(() => calculate({ amount: 10, dueDate: 'nope', asOf: '2026-02-01', jurisdiction: ie }));
+  assert.throws(() => calculate({ amount: 10, dueDate: '2026-01-01', asOf: '2026-02-01', overrideRate: 'x', jurisdiction: ie }));
 });
 
 test('letters fill every placeholder', () => {
@@ -43,3 +70,5 @@ test('letters fill every placeholder', () => {
     assert.doesNotMatch(subject + body, /\{\w+\}/, tone);
   }
 });
+
+function round2(n) { return Math.round(n * 100) / 100; }

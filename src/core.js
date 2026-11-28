@@ -1,32 +1,67 @@
 // Pure calculation logic (no DOM) so it is testable in Node.
+import { REFERENCE_RATES } from './jurisdictions.js';
+
 const DAY_MS = 86_400_000;
+const round2 = (n) => Math.round(n * 100) / 100;
 
 function toUtcDay(iso) {
   const [y, m, d] = String(iso).split('-').map(Number);
   if (!y || !m || !d) throw new Error(`Invalid date: ${iso}`);
   return Date.UTC(y, m - 1, d);
 }
+const toIso = (ms) => new Date(ms).toISOString().slice(0, 10);
 
 export function daysLate(dueDate, asOf) {
   return Math.max(0, Math.round((toUtcDay(asOf) - toUtcDay(dueDate)) / DAY_MS));
 }
 
-const round2 = (n) => Math.round(n * 100) / 100;
+/** Reference rate in force on `day`; throws if the table doesn't cover it. */
+export function referenceRateOn(refKey, day) {
+  const { rows, name } = REFERENCE_RATES[refKey];
+  const t = toUtcDay(day);
+  const row = rows.findLast(([from]) => toUtcDay(from) <= t);
+  const [y, m] = rows.at(-1)[0].split('-').map(Number);
+  const coveredUntil = Date.UTC(y, m - 1 + 6, 1); // each row covers six months
+  if (!row || t >= coveredUntil) {
+    throw new Error(`No ${name} on file for ${day}. Enter the rate manually.`);
+  }
+  return row[1];
+}
 
-/** Simple statutory interest: principal × annual rate × days / 365. */
-export function calculate({ amount, dueDate, asOf, refRate, jurisdiction }) {
+/**
+ * Statutory simple interest. Each late day earns principal × rate / 365.
+ * `overrideRate` (optional) replaces the reference rate for every day.
+ * Returns per-rate segments so the user can see exactly how it was built.
+ */
+export function calculate({ amount, dueDate, asOf, jurisdiction, overrideRate }) {
   const principal = Number(amount);
   if (!(principal > 0)) throw new Error('Amount must be positive');
-  const ref = Number(refRate);
-  if (!Number.isFinite(ref)) throw new Error('Reference rate must be a number');
+  const hasOverride = overrideRate !== undefined && overrideRate !== '';
+  if (hasOverride && !Number.isFinite(Number(overrideRate))) throw new Error('Rate must be a number');
 
   const days = daysLate(dueDate, asOf);
-  const annualRate = ref + jurisdiction.margin;
-  const dailyInterest = round2((principal * annualRate) / 100 / 365);
-  const interest = round2((principal * annualRate * days) / 100 / 365);
+  const firstLate = toIso(toUtcDay(dueDate) + DAY_MS);
+  const rateFor = (day) => {
+    if (hasOverride) return Number(overrideRate);
+    return referenceRateOn(jurisdiction.ref, jurisdiction.mode === 'fixed' ? firstLate : day);
+  };
+
+  const segments = [];
+  for (let i = 1; i <= days; i++) {
+    const day = toIso(toUtcDay(dueDate) + i * DAY_MS);
+    const annualRate = round2(rateFor(day) + jurisdiction.margin);
+    const last = segments.at(-1);
+    if (last && last.annualRate === annualRate) last.days++;
+    else segments.push({ from: day, days: 1, annualRate });
+  }
+  for (const s of segments) s.interest = round2((principal * s.annualRate * s.days) / 36500);
+
+  const currentRate = days > 0 ? segments.at(-1).annualRate : round2(rateFor(firstLate) + jurisdiction.margin);
+  const interest = round2(segments.reduce((sum, s) => sum + s.interest, 0));
   const compensation = days > 0 ? jurisdiction.compensation(principal) : 0;
   return {
-    days, annualRate, dailyInterest, interest, compensation,
+    days, segments, interest, compensation, currentRate,
+    dailyInterest: round2((principal * currentRate) / 36500),
     total: round2(principal + interest + compensation),
   };
 }
@@ -53,7 +88,7 @@ Thanks,
 
 Invoice {inv} for {amount} was due on {due} and remains unpaid ({days} days overdue).
 
-Under {law}, statutory interest of {rate}% per year ({daily} per day) is accruing on this debt, and I am entitled to fixed compensation of {comp}.
+Under {law}, statutory interest is accruing on this debt (currently {rate}% per year, {daily} per day), and I am entitled to fixed compensation of {comp}.
 
 As of {asOf}, the amount owed is {total} (principal {amount} + interest {interest} + compensation {comp}).
 
@@ -68,7 +103,7 @@ Regards,
 
 Despite previous reminders, invoice {inv} for {amount} (due {due}) remains unpaid after {days} days.
 
-Under {law}, the total now owed is {total}, made up of principal {amount}, statutory interest {interest} (at {rate}% per year, continuing at {daily} per day) and fixed compensation {comp}.
+Under {law}, the total now owed is {total}, made up of principal {amount}, statutory interest {interest} (currently {rate}% per year, continuing at {daily} per day) and fixed compensation {comp}.
 
 If full payment is not received within 7 days of this notice, I intend to pursue recovery through the appropriate channels without further notice.
 
