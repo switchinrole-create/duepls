@@ -1,4 +1,4 @@
-# STATE (2026-11-28, after cycle 33)
+# STATE (2026-11-28, after cycle 34)
 **Business:** DuePls: free statutory late-payment tools for freelancers and small businesses (UK + 9 EU jurisdictions), plus "Does your client pay on time?" pages for 6,300+ large UK companies.
 **Live:** https://switchinrole-create.github.io/duepls/ (~6,345 URLs; CI deploys on push, refreshes the UK register weekly, pings IndexNow on push).
 **Revenue:** $0. Ways to take money: the $9 Late Payment Kit (https://switcheroo23.gumroad.com/l/jadcue) and the Autopilot ($6/mo) waitlist on Tally.
@@ -17,7 +17,7 @@ Letter pages in German (DE, AT), French, Spanish, Italian and Dutch, with hrefla
 ## Next 3 actions
 1. Watch indexing of the /payers/ pages (the long-tail traffic bet). Measure on 27 Jan.
 2. 4 Jan 2027: the scheduled task updates rates, checks the UK Commercial Payments Bill and EU reform status, and regenerates the kit (trig_01WaiQSBkkSzd25weWHDUVYt).
-3. 27 Jan 2027: the scheduled decision task (trig_018bW5r7CbPEHfMghAyNRotQ): double down or pivot.
+3. 27 Jan 2027: the scheduled decision task (also checks impressions on the local-language pages to decide on localised calculators) (trig_018bW5r7CbPEHfMghAyNRotQ): double down or pivot.
 
 ## Environment
 Session moved to the personal environment "duepls" (allows check-payment-practices.service.gov.uk and switchinrole-create.github.io), approved by the owner.
