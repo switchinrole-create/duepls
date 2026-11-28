@@ -1,0 +1,40 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { parseCsv, loadCompanies, companyBody, displayName } from '../scripts/payers.js';
+
+const H = 'Report Id,Policy Regime,Financial period start date,Start date,End date,Filing date,Company,Company number,Average time to pay,% Invoices paid within 30 days,% Invoices paid later than 60 days,% Invoices not paid within agreed terms,Maximum contractual payment period,URL';
+const row = (id, start, end, name, num, avg, w30 = 50, o60 = 10, late = 20) =>
+  `${id},Regime-2,None,${start},${end},x,"${name}",${num},${avg},${w30},${o60},${late},60,https://example.gov/report/${id}`;
+
+test('parseCsv handles quotes, escaped quotes, commas and newlines in fields, BOM and CRLF', () => {
+  const rows = [...parseCsv('﻿a,b\r\n"x, ""y""","multi\nline"\r\n')];
+  assert.deepEqual(rows, [['a', 'b'], ['x, "y"', 'multi\nline']]);
+});
+
+test('loadCompanies keeps the latest valid reports and drops bad dates, blanks and stale filers', () => {
+  const csv = [H,
+    row(1, '2025-01-01', '2025-06-30', 'ACME <LTD>', '01234567', 40),
+    row(2, '2025-07-01', '2025-12-31', 'ACME <LTD>', '01234567', 30),
+    row(3, '2025-07-01', '3025-06-30', 'TYPO PLC', '07654321', 10), // impossible date
+    row(4, '2025-07-01', '2025-12-31', 'BLANK LTD', '11111111', ''),
+    row(5, '2020-01-01', '2020-06-30', 'OLD LTD', '22222222', 99), // stale
+    row(6, '2025-07-01', '2025-12-31', 'FAST LTD', 'SC123456', 10),
+  ].join('\n');
+  const cs = loadCompanies(csv, { today: '2026-11-28', since: '2025-06-01' });
+  assert.deepEqual(cs.map((c) => c.number), ['01234567', 'SC123456']);
+  const acme = cs[0];
+  assert.deepEqual(acme.reports.map((r) => r.avgDays), [30, 40]);
+  assert.equal(acme.fasterThanPct, 50); // FAST (10) is faster than ACME (30)
+  assert.equal(cs[1].fasterThanPct, 0);
+});
+
+test('company page escapes names and carries the OGL attribution and calculator link', () => {
+  const csv = [H, row(1, '2025-07-01', '2025-12-31', 'ACME <SCRIPT> LTD', '01234567', 45)].join('\n');
+  const [c] = loadCompanies(csv, { today: '2026-11-28', since: '2025-06-01' });
+  const esc = (s) => String(s).replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch]);
+  const html = companyBody(c, esc, { calculatorHref: '../../uk/', kitCard: '' });
+  assert.doesNotMatch(html, /<script>/i);
+  assert.match(html, /Open Government Licence v3\.0/);
+  assert.match(html, /href="\.\.\/\.\.\/uk\/"/);
+  assert.equal(displayName({ name: 'MARKS AND SPENCER PLC' }), 'Marks And Spencer PLC');
+});

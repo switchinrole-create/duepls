@@ -7,7 +7,7 @@ export function payload(sitemapXml, key) {
   const urlList = [...sitemapXml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
   if (urlList.length === 0) throw new Error('sitemap has no URLs');
   const root = urlList[0];
-  return { host: new URL(root).host, key, keyLocation: `${root}${key}.txt`, urlList };
+  return { host: new URL(root).host, key, keyLocation: `${root}${key}.txt`, urlList: urlList.slice(0, 10000) };
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {

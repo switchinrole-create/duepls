@@ -55,3 +55,17 @@ test('rates table, rates.json and llms.txt list every jurisdiction with a verifi
   assert.doesNotMatch(html, /\{\{\w+\}\}/);
   assert.equal(html.match(/<tr><td>/g).length, data.jurisdictions.length);
 });
+
+test('payer pages are built from a register CSV and linked in the sitemap', async () => {
+  const { writeFileSync, mkdtempSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const dir = mkdtempSync(`${tmpdir()}/payers-`);
+  const end = new Date(Date.now() - 30 * 86_400_000).toISOString().slice(0, 10);
+  writeFileSync(`${dir}/r.csv`, `Report Id,Start date,End date,Company,Company number,Average time to pay,% Invoices paid within 30 days,% Invoices paid later than 60 days,% Invoices not paid within agreed terms,Maximum contractual payment period,URL\n1,2025-01-01,${end},ACME LTD,01234567,45,40,20,30,60,https://example.gov/report/1\n`);
+  build({ payersCsv: `${dir}/r.csv` });
+  const page = readFileSync(new URL('../dist/payers/01234567/index.html', import.meta.url), 'utf8');
+  assert.match(page, /Does Acme LTD pay its suppliers on time\?/);
+  assert.doesNotMatch(page, /\{\{\w+\}\}/);
+  assert.match(readFileSync(new URL('../dist/sitemap.xml', import.meta.url), 'utf8'), /payers\/01234567\//);
+  build({ payersCsv: '' }); // leave dist in the default state for other tests
+});
