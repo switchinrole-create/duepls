@@ -4,6 +4,7 @@ import { readFileSync, writeFileSync, mkdirSync, cpSync, rmSync } from 'node:fs'
 import { JURISDICTIONS, rateFormula } from '../src/jurisdictions.js';
 import { referenceRateOn, buildLetter, TONE_NAMES } from '../src/core.js';
 import { KIT_URL, INDEXNOW_KEY } from '../src/config.js';
+import { ratesData, ratesTable, llmsTxt } from './rates.js';
 
 const SITE_URL = (process.env.SITE_URL || 'https://switchinrole-create.github.io/duepls/').replace(/\/?$/, '/');
 const OUT = new URL('../dist/', import.meta.url);
@@ -95,12 +96,26 @@ function letterPage(code, j) {
     description: `Free late payment reminder letters for ${j.name}: friendly, firm and final notice, citing ${j.law} with the current statutory interest rate.`,
     h1: `Late payment letter templates: ${j.name}`,
     intro: `Three escalating reminders for business clients who pay late. The firm and final letters cite ${j.law}. Copy one and replace the [brackets], or use the calculator to fill in the exact interest and compensation.`,
-    canonical: `${SITE_URL}${code}/late-payment-letter/`, base: '../../',
+    canonical: `${SITE_URL}${code}/late-payment-letter/`, base: '../../', crumb: 'late payment letter templates',
   };
-  const kit = KIT_URL ? `<section class="card"><h2 style="margin-top:0">Want every country plus contract clauses?</h2>`
+  return fill(letterTemplate, vars2, { letters, nav, kit: kitCard() });
+}
+
+function kitCard() {
+  return KIT_URL ? `<section class="card"><h2 style="margin-top:0">Want every country plus contract clauses?</h2>`
     + `<p>The Late Payment Kit is a PDF with a clause that makes clients agree to late-payment interest before work starts, every reminder letter, and a day-by-day plan from the due date to small claims.</p>`
     + `<p><a class="btn primary" href="${esc(KIT_URL)}" target="_blank" rel="noopener">Get the kit: $9</a></p></section>` : '';
-  return fill(letterTemplate, vars2, { letters, nav, kit });
+}
+
+function ratesPage(data) {
+  const nav = Object.entries(JURISDICTIONS).map(([c, x]) => `<a href="../${c}/">${esc(x.name)}</a>`).join(' · ');
+  return fill(letterTemplate, {
+    title: `Late Payment Interest Rates ${today.slice(0, 4)}: UK & EU Table | DuePls`,
+    description: `Statutory late-payment interest rates for business invoices in ${data.jurisdictions.length} countries, with the law, the formula and the fixed compensation. Verified against official sources.`,
+    h1: 'Late payment interest rates: UK & EU',
+    intro: `Statutory interest you can charge business clients who pay late, as of ${today}. Each rate links to its official source; the table is checked every January and July.`,
+    canonical: `${SITE_URL}rates/`, base: '../', crumb: 'rates table',
+  }, { letters: ratesTable(data, esc), nav, kit: kitCard() });
 }
 
 function render(copy, { country, base, path, faq }) {
@@ -128,6 +143,12 @@ export function build() {
     writeFileSync(new URL(`${code}/late-payment-letter/index.html`, OUT), letterPage(code, j));
     urls.push(`${SITE_URL}${code}/`, `${SITE_URL}${code}/late-payment-letter/`);
   }
+  const data = ratesData(today);
+  mkdirSync(new URL('rates/', OUT), { recursive: true });
+  writeFileSync(new URL('rates/index.html', OUT), ratesPage(data));
+  writeFileSync(new URL('rates.json', OUT), `${JSON.stringify(data, null, 2)}\n`);
+  writeFileSync(new URL('llms.txt', OUT), llmsTxt(data, SITE_URL));
+  urls.push(`${SITE_URL}rates/`);
   writeFileSync(new URL('sitemap.xml', OUT), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${
     urls.map((u) => `  <url><loc>${u}</loc><lastmod>${today}</lastmod></url>`).join('\n')}\n</urlset>\n`);
   writeFileSync(new URL(`${INDEXNOW_KEY}.txt`, OUT), INDEXNOW_KEY);

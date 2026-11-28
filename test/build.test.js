@@ -5,7 +5,7 @@ import { build } from '../scripts/build.js';
 import { JURISDICTIONS } from '../src/jurisdictions.js';
 
 test('build emits a page per jurisdiction with no unfilled placeholders', () => {
-  assert.equal(build(), Object.keys(JURISDICTIONS).length * 2 + 1);
+  assert.equal(build(), Object.keys(JURISDICTIONS).length * 2 + 2); // + home + rates
   for (const code of ['', ...Object.keys(JURISDICTIONS).map((c) => `${c}/`)]) {
     const html = readFileSync(new URL(`../dist/${code}index.html`, import.meta.url), 'utf8');
     assert.doesNotMatch(html, /\{\{\w+\}\}/, code);
@@ -40,4 +40,18 @@ test('IndexNow key file and payload cover every sitemap URL under the site root'
   const p = payload(readFileSync(new URL('../dist/sitemap.xml', import.meta.url), 'utf8'), INDEXNOW_KEY);
   assert.equal(p.host, 'switchinrole-create.github.io');
   assert.ok(p.urlList.every((u) => u.startsWith(p.keyLocation.replace(/[^/]+\.txt$/, ''))));
+});
+
+test('rates table, rates.json and llms.txt list every jurisdiction with a verified rate', () => {
+  build();
+  const read = (f) => readFileSync(new URL(`../dist/${f}`, import.meta.url), 'utf8');
+  const data = JSON.parse(read('rates.json'));
+  assert.equal(data.jurisdictions.length, Object.keys(JURISDICTIONS).length);
+  for (const r of data.jurisdictions) {
+    assert.ok(r.source.startsWith('https://'), r.code);
+    assert.match(read('llms.txt'), new RegExp(r.name));
+  }
+  const html = read('rates/index.html');
+  assert.doesNotMatch(html, /\{\{\w+\}\}/);
+  assert.equal(html.match(/<tr><td>/g).length, data.jurisdictions.length);
 });
