@@ -12,5 +12,13 @@ test('build emits a page per jurisdiction with no unfilled placeholders', () => 
     assert.match(html, /<link rel="canonical"/);
     const ld = html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s);
     assert.equal(JSON.parse(ld[1])['@type'], 'FAQPage', code);
+    assert.match(html, /embed\/\?c=/, code);
   }
+});
+
+test('embed widget is built and not indexed', () => {
+  build();
+  const html = readFileSync(new URL('../dist/embed/index.html', import.meta.url), 'utf8');
+  assert.match(html, /noindex/);
+  assert.match(html, /src\/embed\.js/);
 });

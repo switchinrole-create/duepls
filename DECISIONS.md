@@ -10,3 +10,5 @@
 | 2026-11-28 | Position: tool-agnostic and multi-country | UK is served (OSBC free calculator, FreeAgent InvoiceReminder free but FreeAgent-only, Chaser $259/mo); no cheap multi-country, invoice-tool-agnostic option found | EU freelancers are the wedge, not UK |
 | 2026-11-28 | Deploy via a gh-pages branch | The Pages settings API is blocked from this session; GitHub enabled Pages automatically from the branch | CI rebuilds on every push to main |
 | 2026-11-28 | Owner handed off; distribution is SEO-only | Owner cannot keep doing manual steps | Organic search takes 4–12 weeks; extend the kill window to 60 days because no community posting is happening |
+| 2026-11-28 | Did not add Belgium or Austria | Search found no primary source for their H2 2026 rates (BE is published in the Moniteur belge; AT is OeNB base rate + 9.2) | Same rule as before: no unverified legal numbers |
+| 2026-11-28 | Built an embeddable widget with a credit link outside the iframe | It's the only growth loop that works without the owner's accounts: a backlink from each embed | The iframe itself passes little SEO value; the plain <a> credit does |

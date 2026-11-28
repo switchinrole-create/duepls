@@ -69,7 +69,8 @@ function faqJsonLd(items) {
 function render(copy, { country, base, path, faq }) {
   const nav = Object.entries(JURISDICTIONS)
     .map(([c, j]) => `<a href="${base}${c}/">${esc(j.name)}</a>`).join(' · ');
-  const raw = { nav, faq: faqHtml(faq), jsonld: faqJsonLd(faq) };
+  const embed = `<iframe src="${SITE_URL}embed/?c=${country}" title="Late payment interest calculator" width="100%" height="230" style="border:1px solid #e4e4de;border-radius:8px" loading="lazy"></iframe>\n<p style="font-size:12px">Calculator by <a href="${SITE_URL}${path}">DuePls late payment interest calculator</a></p>`;
+  const raw = { nav, faq: faqHtml(faq), jsonld: faqJsonLd(faq), embed: esc(embed) };
   const vars = { ...copy, country, base, canonical: SITE_URL + path };
   return template.replace(/\{\{(\w+)\}\}/g, (_, k) => {
     if (k in raw) return raw[k];
@@ -83,6 +84,8 @@ export function build() {
   mkdirSync(OUT, { recursive: true });
   cpSync(new URL('../src/', import.meta.url), new URL('src/', OUT), { recursive: true });
   writeFileSync(new URL('index.html', OUT), render(GLOBAL, { country: 'uk', base: '', path: '', faq: faqFor() }));
+  mkdirSync(new URL('embed/', OUT), { recursive: true });
+  cpSync(new URL('../site/embed.html', import.meta.url), new URL('embed/index.html', OUT));
   const urls = [SITE_URL];
   for (const [code, j] of Object.entries(JURISDICTIONS)) {
     mkdirSync(new URL(`${code}/`, OUT), { recursive: true });
