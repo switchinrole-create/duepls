@@ -1,12 +1,9 @@
 import { calculate, buildLetter, formatMoney, localIsoDate, TONE_NAMES } from './core.js';
 import { JURISDICTIONS, REFERENCE_RATES, RATES_CHECKED } from './jurisdictions.js';
 import { buildSchedule } from './schedule.js';
+import { PRO_URL, KIT_URL } from './config.js';
 import { toIcs } from './ics.js';
 
-// Waitlist/payment URL. Empty = hide the button (never link to a fake address).
-const PRO_URL = 'https://tally.so/r/EqWN5B';
-// Paid PDF kit checkout URL. Empty = section hidden.
-const KIT_URL = '';
 
 const $ = (id) => document.getElementById(id);
 const fmtDate = (s) => new Date(`${s}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });

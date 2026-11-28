@@ -3,6 +3,7 @@
 import { readFileSync, writeFileSync, mkdirSync, cpSync, rmSync } from 'node:fs';
 import { JURISDICTIONS, REFERENCE_RATES } from '../src/jurisdictions.js';
 import { referenceRateOn, buildLetter, TONE_NAMES } from '../src/core.js';
+import { KIT_URL } from '../src/config.js';
 
 const SITE_URL = (process.env.SITE_URL || 'https://switchinrole-create.github.io/duepls/').replace(/\/?$/, '/');
 const OUT = new URL('../dist/', import.meta.url);
@@ -96,7 +97,10 @@ function letterPage(code, j) {
     intro: `Three escalating reminders for business clients who pay late. The firm and final letters cite ${j.law}. Copy one and replace the [brackets], or use the calculator to fill in the exact interest and compensation.`,
     canonical: `${SITE_URL}${code}/late-payment-letter/`, base: '../../',
   };
-  return fill(letterTemplate, vars2, { letters, nav });
+  const kit = KIT_URL ? `<section class="card"><h2 style="margin-top:0">Want all 8 countries plus contract clauses?</h2>`
+    + `<p>The Late Payment Kit is an 18-page PDF with a clause that makes clients agree to late-payment interest before work starts, every reminder letter, and a day-by-day plan from the due date to small claims.</p>`
+    + `<p><a class="btn primary" href="${esc(KIT_URL)}" target="_blank" rel="noopener">Get the kit: $9</a></p></section>` : '';
+  return fill(letterTemplate, vars2, { letters, nav, kit });
 }
 
 function render(copy, { country, base, path, faq }) {
