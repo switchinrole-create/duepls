@@ -2,17 +2,19 @@ name: test-and-deploy
 on:
   push: { branches: [main] }
   schedule: [{ cron: '17 6 2 1,7 *' }] # rebuild after each half-year rate change
-permissions: { contents: read, pages: write, id-token: write }
+permissions: { contents: write }
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    environment: { name: github-pages }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: npm test
       - run: SITE_URL="https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/" npm run build
-      - uses: actions/upload-pages-artifact@v3
-        with: { path: dist }
-      - uses: actions/deploy-pages@v4
+      - name: Publish dist/ to gh-pages branch
+        run: |
+          cd dist && touch .nojekyll
+          git init -q -b gh-pages && git add -A
+          git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -qm "Deploy ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" gh-pages
