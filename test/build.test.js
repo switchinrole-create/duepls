@@ -6,7 +6,7 @@ import { JURISDICTIONS } from '../src/jurisdictions.js';
 
 test('build emits a page per jurisdiction with no unfilled placeholders', async () => {
   const { LOCAL_LETTERS } = await import('../scripts/i18n.js');
-  assert.equal(build(), Object.keys(JURISDICTIONS).length * 2 + 5 + Object.keys(LOCAL_LETTERS).length); // + home + rates + legal + next-steps + about + local letters
+  assert.equal(build(), Object.keys(JURISDICTIONS).length * 2 + 6 + Object.keys(LOCAL_LETTERS).length); // + home, rates, legal, next-steps, about, payment-terms + local letters
   for (const code of ['', ...Object.keys(JURISDICTIONS).map((c) => `${c}/`)]) {
     const html = readFileSync(new URL(`../dist/${code}index.html`, import.meta.url), 'utf8');
     assert.doesNotMatch(html, /\{\{\w+\}\}/, code);
@@ -156,4 +156,14 @@ test('share cards and real-number hooks', () => {
   assert.match(read('index.html'), /<p class="lede">[^<]*45 days late in Germany = €\d/);
   assert.match(read('uk/index.html'), /late in the UK = £/);
   assert.doesNotMatch(read('index.html'), /Most freelancers never/);
+});
+
+test('payment-terms page and WebApplication markup on calculators', () => {
+  build();
+  const read = (f) => readFileSync(new URL(`../dist/${f}`, import.meta.url), 'utf8');
+  assert.match(read('payment-terms/index.html'), /hard ceiling[\s\S]*§ 271a BGB|§ 271a BGB[\s\S]*hard ceiling/);
+  const ld = [...read('de/index.html').matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/gs)].map((m) => JSON.parse(m[1]));
+  const app = ld.find((d) => d['@type'] === 'WebApplication');
+  assert.equal(app.offers.price, '0');
+  assert.match(read('index.html'), /href="payment-terms\/">Legal payment terms/);
 });

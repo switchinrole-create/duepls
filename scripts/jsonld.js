@@ -29,3 +29,12 @@ export function faqJsonLd(items) {
   };
   return ld(data);
 }
+
+/** schema.org WebApplication for a free calculator page. */
+export function webAppJsonLd({ name, url, description }) {
+  return ld({
+    '@context': 'https://schema.org', '@type': 'WebApplication', name, url, description,
+    applicationCategory: 'FinanceApplication', operatingSystem: 'Any', isAccessibleForFree: true,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  });
+}

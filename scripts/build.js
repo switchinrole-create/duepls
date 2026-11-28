@@ -9,9 +9,10 @@ import { ratesData, ratesTable, llmsTxt } from './rates.js';
 import { loadCompanies, companyBody, displayName, ATTRIBUTION, SOURCE_URL, earnsBadge, badgeSvg, badgeSection, reportStats, reportBody, BADGE_RULE, directoryKey, similarPayers } from './payers.js';
 import { legalBody } from './legal.js';
 import { LOCAL_LETTERS } from './i18n.js';
-import { breadcrumbJsonLd, datasetJsonLd, faqJsonLd } from './jsonld.js';
+import { breadcrumbJsonLd, datasetJsonLd, faqJsonLd, webAppJsonLd } from './jsonld.js';
 import { nextStepsBody } from './next-steps-page.js';
 import { aboutBody } from './about.js';
+import { termsBody } from './terms-page.js';
 
 const SITE_URL = (process.env.SITE_URL || 'https://switchinrole-create.github.io/duepls/').replace(/\/?$/, '/');
 const OUT = new URL('../dist/', import.meta.url);
@@ -274,7 +275,8 @@ function render(copy, { country, base, path, faq }) {
   const letterLink = path ? 'late-payment-letter/' : 'uk/late-payment-letter/';
   const pending = JURISDICTIONS[country]?.pending;
   const notice = pending && path ? `<p class="card small">${esc(pending.text)} <a href="${esc(pending.source)}" rel="noopener">House of Lords Library</a></p>` : '';
-  const raw = { nav, letterLink, notice, faq: faqHtml(faq), jsonld: faqJsonLd(faq), embed: esc(embed) };
+  const appld = webAppJsonLd({ name: copy.h1, url: SITE_URL + path, description: copy.description });
+  const raw = { nav, letterLink, notice, appld, faq: faqHtml(faq), jsonld: faqJsonLd(faq), embed: esc(embed) };
   return fill(template, { ...copy, country, base, canonical: SITE_URL + path, checked: RATES_CHECKED }, raw);
 }
 
@@ -320,6 +322,14 @@ export function build({ payersCsv = process.env.PAYERS_CSV } = {}) {
     nav: '', kit: kitCard(), cta: '',
   }));
   urls.push(`${SITE_URL}next-steps/`);
+  writePage('payment-terms/index.html', fill(pageTemplate, {
+    title: 'Maximum payment terms by country: UK, EU, France, Germany, Spain | DuePls',
+    description: 'How long a business client can legally take to pay: default terms, 60-day caps and what you can agree, in the UK, the EU, France, Germany and Spain. Plus how to protect yourself before you start.',
+    h1: 'How long can a client legally take to pay?',
+    intro: 'The default term when nothing is agreed, the maximum you can agree, and four steps that prevent late payment before you start work.',
+    canonical: `${SITE_URL}payment-terms/`, base: '../', crumb: 'payment terms',
+  }, { letters: termsBody(esc), nav: '', kit: kitCard(), cta: '' }));
+  urls.push(`${SITE_URL}payment-terms/`);
   writePage('about/index.html', fill(pageTemplate, {
     title: 'About DuePls: who runs it and how the numbers are verified',
     description: 'DuePls is a small independent, open-source project. How statutory rates are verified against official sources, tested, and corrected.',
