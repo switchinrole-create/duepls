@@ -24,3 +24,4 @@
 - Programmatic pages need internal links, not just a sitemap. Measure orphans with a link-graph check; a directory plus 'similar items' links fixes it and helps readers too.
 - Localisation is distribution: the same verified data in the searcher's language opens query families English pages can never rank for. Pair language versions with hreflang so each country sees the right one.
 - Serve the whole job, not one step: the user's goal is getting paid, not calculating interest. Mapping the full journey (calculate → remind → escalate → collect) showed the missing step where users dropped off.
+- Conversion starts with honesty: remove anything a sceptical buyer could catch as untrue (present-tense copy for unbuilt features, overstated coverage). Then show the product (free sample), the process (sources, tests, verification date) and the exit (refund terms).

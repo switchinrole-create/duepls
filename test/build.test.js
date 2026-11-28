@@ -6,7 +6,7 @@ import { JURISDICTIONS } from '../src/jurisdictions.js';
 
 test('build emits a page per jurisdiction with no unfilled placeholders', async () => {
   const { LOCAL_LETTERS } = await import('../scripts/i18n.js');
-  assert.equal(build(), Object.keys(JURISDICTIONS).length * 2 + 4 + Object.keys(LOCAL_LETTERS).length); // + home + rates + legal + next-steps + local letters
+  assert.equal(build(), Object.keys(JURISDICTIONS).length * 2 + 5 + Object.keys(LOCAL_LETTERS).length); // + home + rates + legal + next-steps + about + local letters
   for (const code of ['', ...Object.keys(JURISDICTIONS).map((c) => `${c}/`)]) {
     const html = readFileSync(new URL(`../dist/${code}index.html`, import.meta.url), 'utf8');
     assert.doesNotMatch(html, /\{\{\w+\}\}/, code);
@@ -131,4 +131,16 @@ test('next-steps page has the chooser and is linked from calculator and letter p
   assert.match(ns, /src="\.\.\/src\/next-steps\.js"/);
   assert.match(read('uk/index.html'), /href="\.\.\/next-steps\/"/);
   assert.match(read('de/late-payment-letter/index.html'), /href="\.\.\/\.\.\/next-steps\/"/);
+});
+
+test('trust: about page, honest Autopilot wording, verified-date strip, kit claims limited to covered countries', () => {
+  build();
+  const read = (f) => readFileSync(new URL(`../dist/${f}`, import.meta.url), 'utf8');
+  assert.match(read('about/index.html'), /not a law firm[\s\S]*Primary sources only/);
+  const home = read('index.html');
+  assert.match(home, /Not available yet/);
+  assert.match(home, /No payment is taken now/);
+  assert.doesNotMatch(home, /Autopilot sends/);
+  assert.match(home, /Rates checked \d{4}-\d{2}-\d{2} against official/);
+  assert.doesNotMatch(home + read('uk/late-payment-letter/index.html'), /every country/);
 });

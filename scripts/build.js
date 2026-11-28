@@ -11,6 +11,7 @@ import { legalBody } from './legal.js';
 import { LOCAL_LETTERS } from './i18n.js';
 import { breadcrumbJsonLd, datasetJsonLd, faqJsonLd } from './jsonld.js';
 import { nextStepsBody } from './next-steps-page.js';
+import { aboutBody } from './about.js';
 
 const SITE_URL = (process.env.SITE_URL || 'https://switchinrole-create.github.io/duepls/').replace(/\/?$/, '/');
 const OUT = new URL('../dist/', import.meta.url);
@@ -134,8 +135,8 @@ function localLetterPage(code, j, L) {
 }
 
 function kitCard() {
-  return KIT_URL ? `<section class="card"><h2 style="margin-top:0">Want every country plus contract clauses?</h2>`
-    + `<p>The Late Payment Kit is a PDF with a clause that makes clients agree to late-payment interest before work starts, every reminder letter, and a day-by-day plan from the due date to small claims.</p>`
+  return KIT_URL ? `<section class="card"><h2 style="margin-top:0">Want it all in one document, plus contract clauses?</h2>`
+    + `<p>The Late Payment Kit ($9 PDF) covers the UK, Ireland, Germany, France, the Netherlands, Spain, Italy and the general EU rules: a contract clause per country that makes clients agree to late-payment interest before work starts, the reminder letters, and a day-by-day plan from the due date to small claims. Instant download via Gumroad; refund if it's defective or not as described.</p>`
     + `<p><a class="btn primary" href="${esc(KIT_URL)}" target="_blank" rel="noopener">Get the kit: $9</a></p></section>` : '';
 }
 
@@ -262,13 +263,14 @@ function render(copy, { country, base, path, faq }) {
   const pending = JURISDICTIONS[country]?.pending;
   const notice = pending && path ? `<p class="card small">${esc(pending.text)} <a href="${esc(pending.source)}" rel="noopener">House of Lords Library</a></p>` : '';
   const raw = { nav, letterLink, notice, faq: faqHtml(faq), jsonld: faqJsonLd(faq), embed: esc(embed) };
-  return fill(template, { ...copy, country, base, canonical: SITE_URL + path }, raw);
+  return fill(template, { ...copy, country, base, canonical: SITE_URL + path, checked: RATES_CHECKED }, raw);
 }
 
 /** Pages rebuilt from weekly data change every build; the rest change when rates are re-checked. */
 const lastmodFor = (url) => (url.includes('/payers/') ? today : RATES_CHECKED);
 
 export function build({ payersCsv = process.env.PAYERS_CSV } = {}) {
+  let companyCount = 0;
   rmSync(OUT, { recursive: true, force: true });
   mkdirSync(OUT, { recursive: true });
   cpSync(new URL('../src/', import.meta.url), new URL('src/', OUT), { recursive: true });
@@ -285,7 +287,11 @@ export function build({ payersCsv = process.env.PAYERS_CSV } = {}) {
     }
     urls.push(`${SITE_URL}${code}/`, `${SITE_URL}${code}/late-payment-letter/`);
   }
-  if (payersCsv && existsSync(payersCsv)) urls.push(...buildPayers(readFileSync(payersCsv, 'utf8')));
+  if (payersCsv && existsSync(payersCsv)) {
+    const payerUrls = buildPayers(readFileSync(payersCsv, 'utf8'));
+    companyCount = payerUrls.filter((u) => Array.isArray(u)).length;
+    urls.push(...payerUrls);
+  }
   const data = ratesData(today);
   writePage('rates/index.html', ratesPage(data));
   const opts = (extra) => [...Object.entries(JURISDICTIONS).map(([c, x]) => [c, x.name]), ...extra]
@@ -301,6 +307,20 @@ export function build({ payersCsv = process.env.PAYERS_CSV } = {}) {
     nav: '', kit: kitCard(), cta: '',
   }));
   urls.push(`${SITE_URL}next-steps/`);
+  writePage('about/index.html', fill(pageTemplate, {
+    title: 'About DuePls: who runs it and how the numbers are verified',
+    description: 'DuePls is a small independent, open-source project. How statutory rates are verified against official sources, tested, and corrected.',
+    h1: 'About DuePls', intro: 'Free tools so people who did the work get paid on time.',
+    canonical: `${SITE_URL}about/`, base: '../', crumb: 'about',
+  }, {
+    letters: aboutBody({
+      checked: RATES_CHECKED,
+      jurisdictions: `Statutory late-payment rules for ${Object.values(JURISDICTIONS).map((x) => x.name.replace('Other EU country', 'the general EU rules')).join(', ')}`,
+      companies: companyCount ? `${companyCount.toLocaleString('en')} large UK companies` : 'large UK companies',
+    }),
+    nav: '', kit: '', cta: '',
+  }));
+  urls.push(`${SITE_URL}about/`);
   writePage('legal/index.html', fill(pageTemplate, {
     title: 'Privacy, terms and corrections | DuePls',
     description: 'How DuePls handles data (it collects none in the calculator), its terms of use, data sources and how to request a correction.',

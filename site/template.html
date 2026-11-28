@@ -17,6 +17,7 @@
   <p class="small">DuePls · for freelancers & small businesses</p>
   <h1>{{h1}}</h1>
   <p class="lede">{{lede}}</p>
+  <p class="small">✓ Rates checked {{checked}} against official central-bank and government sources · ✓ Free, no sign-up, and nothing you type leaves your browser · ✓ <a href="{{base}}about/">How we verify</a> · ✓ <a href="https://github.com/switchinrole-create/duepls" rel="noopener">Open source</a></p>
   {{notice}}
 
   <section class="card" aria-label="Calculator">
@@ -50,15 +51,24 @@
 
   <section class="card" aria-label="Kit" id="kitSection" hidden>
     <h2 style="margin-top:0">The Late Payment Kit: $9</h2>
-    <p>A PDF covering every country on this site: a contract clause that makes clients agree to late-payment interest before work starts, the three reminder letters, and a step-by-step plan from day 0 to small claims. Rates verified against official sources.</p>
+    <p>Everything on this site is free. The kit is for people who want it all in one ready-to-use document. It covers the UK, Ireland, Germany, France, the Netherlands, Spain, Italy and the general EU rules.</p>
+    <ul>
+      <li><b>A contract clause for each country</b> that makes clients agree to late-payment interest before work starts. This is the part that prevents late payment in the first place.</li>
+      <li>The friendly, firm and final reminder letters for each country, ready to fill in.</li>
+      <li>A day-by-day plan from the due date to small claims, and the rules that make claims stick (B2B only, invoice incl. VAT, keep it in writing).</li>
+    </ul>
+    <details><summary>See a free sample: the UK contract clause</summary>
+      <pre class="letter">Payment terms. Invoices are payable within [30] days of the invoice date by bank transfer to the account shown on the invoice. If any amount is not paid by its due date, [Your business name] is entitled, without further notice, to statutory interest under the Late Payment of Commercial Debts (Interest) Act 1998 and to fixed compensation for recovery costs of £40 for debts under £1,000, £70 up to £9,999.99 and £100 from £10,000, in addition to any other reasonable recovery costs. [Your business name] may pause work on the project while any invoice is more than [14] days overdue.</pre>
+    </details>
     <p><a class="btn primary" id="kitLink" href="#" target="_blank" rel="noopener">Get the kit ($9)</a></p>
+    <p class="small">Instant PDF download, sold and processed securely by Gumroad. If the kit is defective or not as described, you get a refund (see <a href="{{base}}legal/">terms</a>). Rates in the PDF are as of its edition date; this site always shows the current ones. General information, not legal advice.</p>
   </section>
 
   <section class="card" aria-label="Pro">
-    <h2 style="margin-top:0">DuePls Autopilot: stop chasing invoices yourself</h2>
-    <p>Add an overdue invoice once. Autopilot sends the friendly, firm and final reminders on schedule, recalculates the interest every day, and stops as soon as you mark the invoice paid.</p>
-    <p><strong>$6/month</strong> for founding members, price locked for life. <span class="small">Cancel anytime.</span></p>
-    <p><a class="btn primary" id="proLink" href="#" target="_blank" rel="noopener" hidden>Join the founding list</a><span class="small" id="proSoon">Founding list opens soon.</span></p>
+    <h2 style="margin-top:0">Coming next: DuePls Autopilot</h2>
+    <p><b>Not available yet.</b> We're planning a service that would send the friendly, firm and final reminders for you on schedule, recalculate the interest daily and stop when you mark the invoice paid.</p>
+    <p>Planned price: $6/month, locked for people on the waitlist. Joining is free and asks only for your email and country. <b>No payment is taken now.</b> We'll only build it if enough people want it.</p>
+    <p><a class="btn" id="proLink" href="#" target="_blank" rel="noopener" hidden>Join the waitlist (free)</a><span class="small" id="proSoon">Waitlist opens soon.</span></p>
   </section>
 
   <section class="card" aria-label="Embed">
@@ -71,7 +81,7 @@
   <h2>How it's calculated</h2>
   <p>Interest = invoice amount × (reference rate + statutory margin) × days late ÷ 365. In the EU the reference rate is updated every six months and each period uses its own rate. In the UK one rate applies to the whole debt: the one in force when it became overdue. On top of the interest you can claim fixed compensation for each late invoice: £40, £70 or £100 in the UK depending on the invoice amount, and at least €40 in the EU.</p>
   <p class="small">Calculators by country: {{nav}} · <a href="{{base}}rates/">All rates in one table</a> · <a href="{{base}}payers/">Does your client pay on time?</a></p>
-  <p class="small"><a href="{{base}}legal/">Privacy, terms and corrections</a></p>
+  <p class="small"><a href="{{base}}about/">About and methodology</a> · <a href="{{base}}legal/">Privacy, terms and corrections</a></p>
   <p class="small">This is general information, not legal advice. The statutory rules apply to business-to-business debts, and a rate agreed in your contract may replace them. Check the reference rate against the official source linked above before you send anything.</p>
 </main>
 <script type="module" src="{{base}}src/app.js"></script>
