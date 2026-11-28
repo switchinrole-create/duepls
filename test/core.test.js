@@ -1,9 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { calculate, daysLate, buildLetter, referenceRateOn } from '../src/core.js';
+import { calculate, daysLate, buildLetter, referenceRateOn, localIsoDate } from '../src/core.js';
 import { JURISDICTIONS } from '../src/jurisdictions.js';
 
-const { uk, ie, de, es } = JURISDICTIONS;
+const { uk, ie, de, es, fr } = JURISDICTIONS;
 
 test('daysLate counts calendar days and never goes negative', () => {
   assert.equal(daysLate('2026-01-01', '2026-01-26'), 25);
@@ -69,6 +69,15 @@ test('letters fill every placeholder', () => {
     const { subject, body } = buildLetter(tone, vars);
     assert.doesNotMatch(subject + body, /\{\w+\}/, tone);
   }
+});
+
+test('Irish compensation tiers (S.I. 580/2012): boundaries are inclusive, unlike the UK', () => {
+  assert.deepEqual([1000, 1000.01, 10000, 10000.01].map(ie.compensation), [40, 70, 70, 100]);
+  assert.equal(fr.compensation(50000), 40);
+});
+
+test('localIsoDate uses local calendar fields', () => {
+  assert.equal(localIsoDate(new Date(2026, 0, 5, 23, 59)), '2026-01-05');
 });
 
 function round2(n) { return Math.round(n * 100) / 100; }

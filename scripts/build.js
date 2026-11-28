@@ -2,7 +2,7 @@
 // Usage: SITE_URL=https://example.com/ node scripts/build.js
 import { readFileSync, writeFileSync, mkdirSync, cpSync, rmSync } from 'node:fs';
 import { JURISDICTIONS, REFERENCE_RATES } from '../src/jurisdictions.js';
-import { referenceRateOn, formatMoney, buildLetter, TONE_NAMES } from '../src/core.js';
+import { referenceRateOn, buildLetter, TONE_NAMES } from '../src/core.js';
 
 const SITE_URL = (process.env.SITE_URL || 'https://switchinrole-create.github.io/duepls/').replace(/\/?$/, '/');
 const OUT = new URL('../dist/', import.meta.url);
@@ -19,8 +19,7 @@ function countryCopy(code, j) {
     const rate = (referenceRateOn(j.ref, today) + j.margin).toFixed(2);
     rateText = ` The statutory rate today is ${rate}% a year (${REFERENCE_RATES[j.ref].name} + ${j.margin} points).`;
   } catch { /* table not yet updated for this period: omit the figure rather than guess */ }
-  const comp = code === 'uk' ? '£40, £70 or £100 depending on the invoice amount'
-    : `${formatMoney(j.compensation(0), j.currency)} per invoice`;
+  const comp = j.compensation.text;
   return {
     title: `Late Payment Interest Calculator: ${j.name} | DuePls`,
     description: `Work out statutory late-payment interest and compensation under ${j.law}, then send a reminder letter that cites the law. Free.`,
@@ -47,8 +46,7 @@ function faqFor(code, j) {
   const place = { uk: 'the UK', nl: 'the Netherlands', eu: 'your EU country' }[code] ?? j.name;
   let rate = 'the reference rate';
   try { rate = `${(referenceRateOn(j.ref, today) + j.margin).toFixed(2)}%`; } catch { /* omit */ }
-  const comp = code === 'uk' ? '£40 for debts under £1,000, £70 up to £9,999.99 and £100 from £10,000'
-    : `${formatMoney(j.compensation(0), j.currency)} per late invoice, plus reasonable recovery costs above that`;
+  const comp = `${j.compensation.text}, plus reasonable recovery costs above that`;
   return [
     [`Can I charge interest on a late invoice in ${place}?`, `Yes, if your client is a business. ${j.law} gives you statutory interest and fixed compensation automatically, even if your contract is silent. A rate agreed in the contract can replace the statutory one.`],
     [`What is the late payment interest rate in ${place}?`, `For debts late today it is ${rate} a year: the ${REFERENCE_RATES[j.ref].name} plus ${j.margin} percentage points. ${j.mode === 'fixed' ? 'The rate in force on the day the debt became overdue applies for its whole life.' : 'The reference rate is updated every 1 January and 1 July, and each period uses its own rate.'}`],
@@ -82,7 +80,7 @@ function letterPage(code, j) {
   const vars = {
     client: '[Client name]', inv: '[Invoice number]', me: '[Your name]', amount: '[Invoice amount]',
     due: '[Due date]', asOf: '[Today\'s date]', days: '[X]', law: j.law, rate, daily: '[daily interest]',
-    interest: '[interest]', comp: code === 'uk' ? '[£40, £70 or £100]' : formatMoney(j.compensation(0), j.currency), total: '[total]',
+    interest: '[interest]', comp: j.compensation.short.includes(',') ? `[${j.compensation.short}]` : j.compensation.short, total: '[total]',
   };
   const letters = TONE_NAMES.map((tone, i) => {
     const { subject, body } = buildLetter(tone, vars);

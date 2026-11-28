@@ -11,6 +11,12 @@ function toUtcDay(iso) {
 }
 const toIso = (ms) => new Date(ms).toISOString().slice(0, 10);
 
+/** Today's date as YYYY-MM-DD in the user's own time zone (not UTC). */
+export function localIsoDate(d = new Date()) {
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+
 export function daysLate(dueDate, asOf) {
   return Math.max(0, Math.round((toUtcDay(asOf) - toUtcDay(dueDate)) / DAY_MS));
 }

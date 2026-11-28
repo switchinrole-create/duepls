@@ -1,11 +1,10 @@
-import { calculate, buildLetter, formatMoney, TONE_NAMES } from './core.js';
+import { calculate, buildLetter, formatMoney, localIsoDate, TONE_NAMES } from './core.js';
 import { JURISDICTIONS, REFERENCE_RATES, RATES_CHECKED } from './jurisdictions.js';
 
 // Waitlist/payment URL. Empty = hide the button (never link to a fake address).
 const PRO_URL = 'https://tally.so/r/EqWN5B';
 
 const $ = (id) => document.getElementById(id);
-const iso = (d) => d.toISOString().slice(0, 10);
 const fmtDate = (s) => new Date(`${s}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 let tone = 'firm';
@@ -14,10 +13,9 @@ function init() {
   $('jur').innerHTML = Object.entries(JURISDICTIONS)
     .map(([k, j]) => `<option value="${k}">${j.name}</option>`).join('');
   const preset = document.querySelector('main').dataset.country;
-  if (preset in JURISDICTIONS) $('jur').value = preset;
-  const today = new Date();
-  $('asof').value = iso(today);
-  $('due').value = iso(new Date(today.getTime() - 45 * 86_400_000));
+  if (Object.hasOwn(JURISDICTIONS, preset ?? '')) $('jur').value = preset;
+  $('asof').value = localIsoDate();
+  $('due').value = localIsoDate(new Date(Date.now() - 45 * 86_400_000));
   $('tones').innerHTML = TONE_NAMES
     .map((t) => `<button type="button" data-tone="${t}">${t[0].toUpperCase() + t.slice(1)}</button>`).join('');
   if (PRO_URL) { $('proLink').href = PRO_URL; $('proLink').hidden = false; $('proSoon').hidden = true; }

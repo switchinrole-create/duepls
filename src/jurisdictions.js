@@ -26,7 +26,7 @@ export const REFERENCE_RATES = {
   },
 };
 
-const flat40 = () => 40;
+const flat40 = Object.assign(() => 40, { text: '€40 per late invoice', short: '€40' });
 // 'fixed' = one rate, set when the debt became overdue (UK).
 // 'periodic' = rate follows each half-year (EU member states).
 const eu = (name, law, margin = 8) =>
@@ -36,9 +36,17 @@ export const JURISDICTIONS = {
   uk: {
     name: 'United Kingdom', currency: 'GBP', ref: 'boe', margin: 8, mode: 'fixed',
     law: 'the Late Payment of Commercial Debts (Interest) Act 1998',
-    compensation: (amt) => (amt < 1000 ? 40 : amt < 10000 ? 70 : 100),
+    compensation: Object.assign((amt) => (amt < 1000 ? 40 : amt < 10000 ? 70 : 100), {
+      text: '£40 for debts under £1,000, £70 up to £9,999.99 and £100 from £10,000', short: '£40, £70 or £100',
+    }),
   },
-  ie: eu('Ireland', 'the European Communities (Late Payment in Commercial Transactions) Regulations 2012'),
+  ie: {
+    ...eu('Ireland', 'the European Communities (Late Payment in Commercial Transactions) Regulations 2012'),
+    // S.I. 580/2012 Schedule (enterprise.gov.ie FAQ): ≤€1,000 → 40; ≤€10,000 → 70; above → 100.
+    compensation: Object.assign((amt) => (amt <= 1000 ? 40 : amt <= 10000 ? 70 : 100), {
+      text: '€40 for debts up to €1,000, €70 up to €10,000 and €100 above that', short: '€40, €70 or €100',
+    }),
+  },
   de: { ...eu('Germany', '§ 288 (2) and (5) BGB', 9), ref: 'bbk' },
   fr: eu('France', 'article L441-10 of the Code de commerce', 10),
   nl: eu('Netherlands', 'article 6:119a of the Burgerlijk Wetboek'),
