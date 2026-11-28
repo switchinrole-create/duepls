@@ -1,8 +1,8 @@
 import { calculate, buildLetter, formatMoney, TONE_NAMES } from './core.js';
 import { JURISDICTIONS, REFERENCE_RATES, RATES_CHECKED } from './jurisdictions.js';
 
-// Set once a payment/waitlist page exists (see STATE.md → human actions).
-const PRO_URL = 'mailto:hello@duepls.example?subject=Autopilot%20founding%20list';
+// Waitlist/payment URL. Empty = hide the button (never link to a fake address).
+const PRO_URL = '';
 
 const $ = (id) => document.getElementById(id);
 const iso = (d) => d.toISOString().slice(0, 10);
@@ -20,7 +20,7 @@ function init() {
   $('due').value = iso(new Date(today.getTime() - 45 * 86_400_000));
   $('tones').innerHTML = TONE_NAMES
     .map((t) => `<button type="button" data-tone="${t}">${t[0].toUpperCase() + t.slice(1)}</button>`).join('');
-  $('proLink').href = PRO_URL;
+  if (PRO_URL) { $('proLink').href = PRO_URL; $('proLink').hidden = false; $('proSoon').hidden = true; }
 
   $('jur').addEventListener('change', render);
   document.querySelectorAll('input').forEach((el) => el.addEventListener('input', render));
