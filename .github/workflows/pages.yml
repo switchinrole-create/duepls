@@ -5,6 +5,9 @@ on:
     - cron: '17 6 2 1,7 *' # rebuild after each half-year rate change
     - cron: '41 5 * * 1' # weekly refresh of the UK payment-practices register
 permissions: { contents: write }
+# One deploy at a time: overlapping gh-pages pushes made GitHub reject Pages deployments
+# ("in progress deployment"), leaving the live site stale.
+concurrency: { group: deploy-pages, cancel-in-progress: false }
 jobs:
   deploy:
     runs-on: ubuntu-latest
