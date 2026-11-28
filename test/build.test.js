@@ -177,3 +177,14 @@ test('EU default carries a national-rate caveat everywhere it appears', () => {
   assert.match(read('llms.txt'), /EU default only/);
   assert.doesNotMatch(read('de/index.html'), /non-euro countries/);
 });
+
+test('kit price and coverage come from one place and match the final PDF', async () => {
+  build();
+  const { KIT_PRICE } = await import('../src/config.js');
+  const read = (f) => readFileSync(new URL(`../dist/${f}`, import.meta.url), 'utf8');
+  for (const f of ['index.html', 'uk/late-payment-letter/index.html']) {
+    assert.match(read(f), new RegExp(`Get the kit[^<]*\\${KIT_PRICE}`), f);
+    assert.doesNotMatch(read(f), /\$9/, f);
+    assert.match(read(f), /Austria, Belgium/, f);
+  }
+});

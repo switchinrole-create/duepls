@@ -1,9 +1,9 @@
-# Paid product: Late Payment Kit ($9, one-off), FINAL evergreen edition
+# Paid product: Late Payment Kit ($6, one-off), FINAL evergreen edition
 Live: https://switcheroo23.gumroad.com/l/dcbqar. Generator: `npm run kit` (no rates or dates inside, so it never needs re-uploading for rate changes).
 
 ## Gumroad listing (paste as-is)
 - Name: The Late Payment Kit: Contract Clauses & Reminder Letters (UK + EU)
-- Price: 9
+- Price: 6
 - Summary: Get paid on time, and claim the interest and compensation the law gives you when you're not.
 - CTA: I want this!
 - Refund policy: If the kit is defective or not as described, reply to your receipt email within 30 days for a full refund.

@@ -1,12 +1,12 @@
-# STATE (2026-11-28, after cycle 41)
+# STATE (2026-11-28, after cycle 42)
 **Business:** DuePls: free statutory late-payment tools for freelancers and small businesses (UK + 9 EU jurisdictions), plus "Does your client pay on time?" pages for 6,300+ large UK companies.
 **Live:** https://switchinrole-create.github.io/duepls/ (~6,345 URLs; CI deploys on push, refreshes the UK register weekly, pings IndexNow on push).
-**Revenue:** $0. Ways to take money: the $9 Late Payment Kit (https://switcheroo23.gumroad.com/l/dcbqar) and the Autopilot ($6/mo) waitlist on Tally.
+**Revenue:** $0. Ways to take money: the $6 Late Payment Kit (https://switcheroo23.gumroad.com/l/dcbqar) and the Autopilot ($6/mo) waitlist on Tally.
 **North-star:** kit sales per week (secondary: Autopilot signups).
 **Kill threshold:** day 60 (27 Jan 2027) with fewer than 3 kit sales and fewer than 10 signups → pivot.
 
 ## Assets
-Calculator · 3-tone letters · .ics schedule · 10 country pages + 10 letter pages · /rates/ table, rates.json, llms.txt · embed widget · /payers/ search plus one page per company (UK payment-practices register, OGL v3.0) · kit generator. Implausible register values (outside 1–180 days) are flagged. Tests: 50.
+Calculator · 3-tone letters · .ics schedule · 10 country pages + 10 letter pages · /rates/ table, rates.json, llms.txt · embed widget · /payers/ search plus one page per company (UK payment-practices register, OGL v3.0) · kit generator. Implausible register values (outside 1–180 days) are flagged. Tests: 51.
 
 ## Prevent step
 /payment-terms/: legal maximum terms plus 4 protection steps (pre-contract audience = best kit buyers).

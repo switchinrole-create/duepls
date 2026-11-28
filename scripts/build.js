@@ -4,7 +4,7 @@
 import { readFileSync, writeFileSync, mkdirSync, cpSync, rmSync, existsSync } from 'node:fs';
 import { JURISDICTIONS, rateFormula, RATES_CHECKED } from '../src/jurisdictions.js';
 import { statutoryRateOn, buildLetter, TONE_NAMES, calculate, formatMoney } from '../src/core.js';
-import { KIT_URL, INDEXNOW_KEY } from '../src/config.js';
+import { KIT_URL, KIT_PRICE, INDEXNOW_KEY } from '../src/config.js';
 import { ratesData, ratesTable, llmsTxt } from './rates.js';
 import { loadCompanies, companyBody, displayName, ATTRIBUTION, SOURCE_URL, earnsBadge, badgeSvg, badgeSection, reportStats, reportBody, BADGE_RULE, directoryKey, similarPayers } from './payers.js';
 import { legalBody } from './legal.js';
@@ -88,7 +88,7 @@ function faqHtml(items) {
 
 function fill(tpl, vars, raw) {
   raw = { head: '', ...raw }; // optional slots
-  vars = { lang: 'en', ogimage: `${SITE_URL}og.png`, ...vars };
+  vars = { lang: 'en', ogimage: `${SITE_URL}og.png`, kitprice: KIT_PRICE, ...vars };
   return tpl.replace(/\{\{(\w+)\}\}/g, (_, k) => {
     if (k in raw) return raw[k];
     if (!(k in vars)) throw new Error(`Missing template var: ${k}`);
@@ -149,8 +149,8 @@ function localLetterPage(code, j, L) {
 
 function kitCard() {
   return KIT_URL ? `<section class="card"><h2 style="margin-top:0">Want it all in one document, plus contract clauses?</h2>`
-    + `<p>The Late Payment Kit ($9 PDF) covers the UK, Ireland, Germany, France, the Netherlands, Spain, Italy and the general EU rules: a contract clause per country that makes clients agree to late-payment interest before work starts, the reminder letters, and a day-by-day plan from the due date to small claims. Instant download via Gumroad; refund if it's defective or not as described.</p>`
-    + `<p><a class="btn primary" href="${esc(KIT_URL)}" target="_blank" rel="noopener">Get the kit: $9</a></p></section>` : '';
+    + `<p>The Late Payment Kit (${KIT_PRICE} PDF) covers the UK, Ireland, Germany, Austria, Belgium, France, the Netherlands, Spain, Italy and the general EU rules: a contract clause per country that makes clients agree to late-payment interest before work starts, the reminder letters, and a day-by-day plan from the due date to small claims. Instant download via Gumroad; refund if it's defective or not as described.</p>`
+    + `<p><a class="btn primary" href="${esc(KIT_URL)}" target="_blank" rel="noopener">Get the kit: ${KIT_PRICE}</a></p></section>` : '';
 }
 
 function ratesPage(data) {
