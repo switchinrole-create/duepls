@@ -6,7 +6,7 @@ import { JURISDICTIONS, rateFormula } from '../src/jurisdictions.js';
 import { statutoryRateOn, buildLetter, TONE_NAMES } from '../src/core.js';
 import { KIT_URL, INDEXNOW_KEY } from '../src/config.js';
 import { ratesData, ratesTable, llmsTxt } from './rates.js';
-import { loadCompanies, companyBody, displayName, ATTRIBUTION, SOURCE_URL } from './payers.js';
+import { loadCompanies, companyBody, displayName, ATTRIBUTION, SOURCE_URL, earnsBadge, badgeSvg, badgeSection, reportStats, reportBody, BADGE_RULE } from './payers.js';
 import { legalBody } from './legal.js';
 
 const SITE_URL = (process.env.SITE_URL || 'https://switchinrole-create.github.io/duepls/').replace(/\/?$/, '/');
@@ -141,12 +141,24 @@ function buildPayers(csvText) {
       canonical: `${SITE_URL}payers/${c.number}/`, base: '../../',
     }, {
       crumb: '<a href="../">UK company payment times</a>', kit: '', cta: '', nav: '<a href="../">Search all companies</a>',
-      letters: companyBody(c, esc, { calculatorHref: '../../uk/', kitCard: kitCard() }),
+      letters: (earnsBadge(c) ? badgeSection(c, esc, `${SITE_URL}payers/${c.number}/`) : '')
+        + companyBody(c, esc, { calculatorHref: '../../uk/', kitCard: kitCard() }),
     }));
+    if (earnsBadge(c)) writePage(`payers/${c.number}/badge.svg`, badgeSvg(c));
     urls.push(`${SITE_URL}payers/${c.number}/`);
   }
   writePage('payers/index.json', JSON.stringify(companies.map((c) => [c.number, displayName(c), c.plausible ? c.reports[0].avgDays : null])));
   const byDays = companies.filter((c) => c.plausible).sort((a, b) => b.reports[0].avgDays - a.reports[0].avgDays);
+  const month = new Date(`${today}T00:00:00Z`).toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+  const stats = reportStats(companies);
+  writePage('payers/report/index.html', fill(pageTemplate, {
+    title: `How fast do UK companies pay suppliers? ${month} report | DuePls`,
+    description: `Median ${stats.median} days. Payment times of ${stats.count.toLocaleString('en')} large UK companies from government data: distribution, biggest improvers and slowdowns.`,
+    h1: `UK payment times report: ${month}`,
+    intro: `How quickly ${stats.count.toLocaleString('en')} large UK companies pay their suppliers, from their reports to the UK government, and who changed most since their previous report.`,
+    canonical: `${SITE_URL}payers/report/`, base: '../../',
+  }, { crumb: '<a href="../">UK company payment times</a>', letters: reportBody(stats, esc, month), nav: '<a href="../">Search all companies</a>', kit: '', cta: '' }));
+  urls.push(`${SITE_URL}payers/report/`);
   const list = (cs) => `<ol>${cs.map((c) => `<li><a href="${c.number}/">${esc(displayName(c))}</a> · ${c.reports[0].avgDays} days</li>`).join('')}</ol>`;
   writePage('payers/index.html', fill(pageTemplate, {
     title: `How long do UK companies take to pay suppliers? Search ${companies.length.toLocaleString('en')} | DuePls`,
@@ -155,7 +167,9 @@ function buildPayers(csvText) {
     intro: `Large UK companies must report how fast they pay suppliers. Search ${companies.length.toLocaleString('en')} of them before you take on work, or check what you can claim if one pays you late.`,
     canonical: `${SITE_URL}payers/`, base: '../', crumb: 'UK company payment times',
   }, {
-    letters: `<section class="card"><label for="q">Company name</label><input id="q" type="search" placeholder="e.g. Tesco" autocomplete="off"><ul id="results"></ul></section>
+    letters: `<p><a class="btn primary" href="report/">Read the ${month} payment times report →</a></p>
+  <section class="card"><label for="q">Company name</label><input id="q" type="search" placeholder="e.g. Tesco" autocomplete="off"><ul id="results"></ul></section>
+  <p class="small">✓ ${stats.badges.toLocaleString('en')} companies meet the "pays on time" standard (${BADGE_RULE}).</p>
   <h2>Slowest reported payers</h2>${list(byDays.slice(0, 25))}
   <h2>Fastest reported payers</h2>${list(byDays.slice(-25).reverse())}
   <p class="small">${ATTRIBUTION} <a href="${SOURCE_URL}" rel="noopener">Source</a>. Figures are as reported by each company for its latest period.</p>

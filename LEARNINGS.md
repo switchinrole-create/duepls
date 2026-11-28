@@ -20,3 +20,4 @@
 - Regulation is both risk and opportunity for a legal-data product: the UK Commercial Payments Bill and EU late-payment reform could change the rules. Watch primary sources on a schedule; a 'what changed' page on commencement day is a natural traffic spike.
 - 'CI green' does not mean 'live'. Our workflow succeeded while GitHub's own Pages deployment failed. Always check the live URL for the change, not just the pipeline status.
 - Legal hardening for a data/info product: a privacy notice for anything that collects data, an explicit 'as reported, not verified' framing, a right-of-reply channel and capped liability. These turn most worst cases into a correction request instead of a claim.
+- Inbound growth comes from giving others something they want to share: a badge companies display (status) and a report journalists cite (news). Positive framing (praise good payers) spreads further and carries less legal risk than shaming bad ones.

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseCsv, loadCompanies, companyBody, displayName } from '../scripts/payers.js';
+import { parseCsv, loadCompanies, companyBody, displayName, earnsBadge, badgeSvg, reportStats } from '../scripts/payers.js';
 
 const H = 'Report Id,Policy Regime,Financial period start date,Start date,End date,Filing date,Company,Company number,Average time to pay,% Invoices paid within 30 days,% Invoices paid later than 60 days,% Invoices not paid within agreed terms,Maximum contractual payment period,URL';
 const row = (id, start, end, name, num, avg, w30 = 50, o60 = 10, late = 20) =>
@@ -64,4 +64,36 @@ test('company page escapes names and carries the OGL attribution and calculator 
   assert.match(html, /Open Government Licence v3\.0/);
   assert.match(html, /href="\.\.\/\.\.\/uk\/"/);
   assert.equal(displayName({ name: 'MARKS AND SPENCER PLC' }), 'Marks And Spencer PLC');
+});
+
+test('badge needs all three criteria; SVG escapes text and contains no script', () => {
+  const csv = [H,
+    row(1, '2025-07-01', '2025-12-31', 'GOOD & CO <LTD>', '01234567', 20, 90, 2, 5),
+    row(2, '2025-07-01', '2025-12-31', 'SLOWISH LTD', '07654321', 35, 90, 2, 5),
+    row(3, '2025-07-01', '2025-12-31', 'LATE LTD', '11111111', 20, 90, 2, 25),
+  ].join('\n');
+  const cs = loadCompanies(csv, { today: '2026-11-28', since: '2025-06-01' });
+  assert.deepEqual(cs.filter(earnsBadge).map((c) => c.number), ['01234567']);
+  const svg = badgeSvg(cs.find(earnsBadge));
+  assert.match(svg, /Pays suppliers in 20 days · 2025-12/);
+  assert.match(svg, /Good &amp; Co &lt;LTD&gt;|aria-label/);
+  assert.doesNotMatch(svg, /<script|<LTD>/i);
+});
+
+test('report stats: median, shares and movers between the two latest plausible reports', () => {
+  const csv = [H,
+    row(1, '2025-01-01', '2025-06-30', 'A LTD', '01234567', 60),
+    row(2, '2025-07-01', '2025-12-31', 'A LTD', '01234567', 30),
+    row(3, '2025-01-01', '2025-06-30', 'B LTD', '07654321', 20),
+    row(4, '2025-07-01', '2025-12-31', 'B LTD', '07654321', 70),
+    row(5, '2025-07-01', '2025-12-31', 'C LTD', '11111111', 40),
+    row(6, '2025-01-01', '2025-06-30', 'D LTD', '22222222', 163), // suspicious history
+    row(7, '2025-07-01', '2025-12-31', 'D LTD', '22222222', 17),
+  ].join('\n');
+  const s = reportStats(loadCompanies(csv, { today: '2026-11-28', since: '2025-06-01' }));
+  assert.equal(s.count, 4);
+  assert.equal(s.median, 40);
+  assert.equal(s.over60, 25);
+  assert.deepEqual(s.improvers.map((m) => [m.c.number, m.change]), [['01234567', -30]]);
+  assert.deepEqual(s.decliners.map((m) => [m.c.number, m.change]), [['07654321', 50]]);
 });
