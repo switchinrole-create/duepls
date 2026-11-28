@@ -4,7 +4,7 @@ import { readFileSync, writeFileSync, mkdirSync, cpSync, rmSync } from 'node:fs'
 import { JURISDICTIONS, REFERENCE_RATES } from '../src/jurisdictions.js';
 import { referenceRateOn, formatMoney } from '../src/core.js';
 
-const SITE_URL = (process.env.SITE_URL || 'https://duepls.example/').replace(/\/?$/, '/');
+const SITE_URL = (process.env.SITE_URL || 'https://switchinrole-create.github.io/duepls/').replace(/\/?$/, '/');
 const OUT = new URL('../dist/', import.meta.url);
 const template = readFileSync(new URL('../site/template.html', import.meta.url), 'utf8');
 const today = new Date().toISOString().slice(0, 10);
