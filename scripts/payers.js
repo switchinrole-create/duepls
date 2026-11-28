@@ -74,13 +74,17 @@ export function loadCompanies(csvText, { today, since }) {
     c.plausible = isPlausible(days);
     c.fasterThanPct = c.plausible ? Math.round((sorted.findIndex((d) => d >= days) / sorted.length) * 100) : null;
   }
+  const nameCount = new Map();
+  for (const c of companies) nameCount.set(c.name, (nameCount.get(c.name) ?? 0) + 1);
+  for (const c of companies) c.sharedName = nameCount.get(c.name) > 1;
   return companies.sort((a, b) => a.name.localeCompare(b.name));
 }
 
 const titleCase = (s) => s.toLowerCase().replace(/\b([a-z])/g, (m) => m.toUpperCase())
   .replace(/\b(Ltd|Llp|Plc|Uk)\b/g, (m) => m.toUpperCase());
 
-export const displayName = (c) => titleCase(c.name);
+/** Readable name; companies sharing a registered name also get their number so pages stay distinct. */
+export const displayName = (c) => (c.sharedName ? `${titleCase(c.name)} (${c.number})` : titleCase(c.name));
 
 /** Body HTML for one company page; `esc` escapes text. */
 export function companyBody(c, esc, { calculatorHref, kitCard }) {
@@ -100,7 +104,7 @@ export function companyBody(c, esc, { calculatorHref, kitCard }) {
     ${row('Invoices paid within 30 days', pct(r.within30))}
     ${row('Invoices paid after 60 days', pct(r.over60))}
     ${row('Invoices not paid within agreed terms', pct(r.lateVsTerms))}
-    ${row('Longest contractual payment period', r.maxTerms === null ? '—' : `${r.maxTerms} days`)}
+    ${row('Longest contractual payment period', r.maxTerms === null ? '—' : `${r.maxTerms.toLocaleString('en')} days${r.maxTerms > 365 ? ' (as reported; unusually long)' : ''}`)}
   </section>
   <section class="card"><h2 style="margin-top:0">Owed money by ${name}?</h2>
     <p>If you supply them as a business and an invoice is overdue, UK law lets you add statutory interest (Bank of England base rate + 8%) and £40–£100 fixed compensation per invoice.</p>

@@ -44,6 +44,17 @@ test('implausible averages are kept out of rankings and percentiles and flagged 
   assert.doesNotMatch(html, /class="total"/);
 });
 
+test('shared names get the company number; very long terms are labelled', () => {
+  const csv = [H,
+    row(1, '2025-07-01', '2025-12-31', 'SAME LTD', '01234567', 30),
+    row(2, '2025-07-01', '2025-12-31', 'SAME LTD', '07654321', 40),
+  ].join('\n').replace(',60,https', ',4750,https');
+  const cs = loadCompanies(csv, { today: '2026-11-28', since: '2025-06-01' });
+  assert.deepEqual(cs.map(displayName).sort(), ['Same LTD (01234567)', 'Same LTD (07654321)']);
+  const html = companyBody(cs.find((c) => c.reports[0].maxTerms === 4750), (x) => String(x), { calculatorHref: '', kitCard: '' });
+  assert.match(html, /4,750 days \(as reported; unusually long\)/);
+});
+
 test('company page escapes names and carries the OGL attribution and calculator link', () => {
   const csv = [H, row(1, '2025-07-01', '2025-12-31', 'ACME <SCRIPT> LTD', '01234567', 45)].join('\n');
   const [c] = loadCompanies(csv, { today: '2026-11-28', since: '2025-06-01' });
