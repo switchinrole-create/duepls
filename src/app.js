@@ -2,7 +2,7 @@ import { calculate, buildLetter, formatMoney, TONE_NAMES } from './core.js';
 import { JURISDICTIONS, REFERENCE_RATES, RATES_CHECKED } from './jurisdictions.js';
 
 // Waitlist/payment URL. Empty = hide the button (never link to a fake address).
-const PRO_URL = '';
+const PRO_URL = 'https://tally.so/r/EqWN5B';
 
 const $ = (id) => document.getElementById(id);
 const iso = (d) => d.toISOString().slice(0, 10);

@@ -5,10 +5,9 @@
 
 ## Next 3 actions
 1. Register the site in Google Search Console (free) and submit sitemap.xml. → HUMAN (needs a Google login)
-2. Set PRO_URL to a free Tally form or Gumroad page. → HUMAN
+2. Waitlist live (Tally EqWN5B). Check signups weekly; this is the north-star.
 3. Build an embeddable widget (backlink loop), then a minimal Autopilot prototype for once ~20 signups arrive.
 
 ## Human actions needed
-- Create a free waitlist form or payment link and paste the URL into PRO_URL in src/app.js.
 - Post the replies in DISTRIBUTION.md from your own accounts.
 - Maintenance on 1 Jan 2027: add the H1 2027 rows to REFERENCE_RATES. The page refuses to guess until those rows exist.
