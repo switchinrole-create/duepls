@@ -1,4 +1,4 @@
-# STATE (2026-11-28, after cycle 27)
+# STATE (2026-11-28, after cycle 28)
 **Business:** DuePls: free statutory late-payment tools for freelancers and small businesses (UK + 9 EU jurisdictions), plus "Does your client pay on time?" pages for 6,300+ large UK companies.
 **Live:** https://switchinrole-create.github.io/duepls/ (~6,345 URLs; CI deploys on push, refreshes the UK register weekly, pings IndexNow on push).
 **Revenue:** $0. Ways to take money: the $9 Late Payment Kit (https://switcheroo23.gumroad.com/l/jadcue) and the Autopilot ($6/mo) waitlist on Tally.
@@ -6,7 +6,7 @@
 **Kill threshold:** day 60 (27 Jan 2027) with fewer than 3 kit sales and fewer than 10 signups → pivot.
 
 ## Assets
-Calculator · 3-tone letters · .ics schedule · 10 country pages + 10 letter pages · /rates/ table, rates.json, llms.txt · embed widget · /payers/ search plus one page per company (UK payment-practices register, OGL v3.0) · kit generator. Implausible register values (outside 1–180 days) are flagged. Tests: 32.
+Calculator · 3-tone letters · .ics schedule · 10 country pages + 10 letter pages · /rates/ table, rates.json, llms.txt · embed widget · /payers/ search plus one page per company (UK payment-practices register, OGL v3.0) · kit generator. Implausible register values (outside 1–180 days) are flagged. Tests: 33.
 
 ## Next 3 actions
 1. Watch indexing of the /payers/ pages (the long-tail traffic bet). Measure on 27 Jan.
@@ -15,6 +15,9 @@ Calculator · 3-tone letters · .ics schedule · 10 country pages + 10 letter pa
 
 ## Environment
 Session moved to the personal environment "duepls" (allows check-payment-practices.service.gov.uk and switchinrole-create.github.io), approved by the owner.
+
+## Legal and safety
+/legal/ page (privacy, terms, sources, corrections via GitHub issues) · strict CSP on all pages · figures framed as "as reported" · implausible values flagged. Owner to-do: Korean income tax on Gumroad income once sales start.
 
 ## Limits of autonomy
 Can't post in communities, read Tally or Gumroad stats, or change repo settings.

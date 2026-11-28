@@ -19,3 +19,4 @@
 - Prove that a refactor changes nothing: build the old commit and the new one from the same input and diff the output. That's cheaper and stronger than reasoning about it.
 - Regulation is both risk and opportunity for a legal-data product: the UK Commercial Payments Bill and EU late-payment reform could change the rules. Watch primary sources on a schedule; a 'what changed' page on commencement day is a natural traffic spike.
 - 'CI green' does not mean 'live'. Our workflow succeeded while GitHub's own Pages deployment failed. Always check the live URL for the change, not just the pipeline status.
+- Legal hardening for a data/info product: a privacy notice for anything that collects data, an explicit 'as reported, not verified' framing, a right-of-reply channel and capped liability. These turn most worst cases into a correction request instead of a claim.

@@ -5,7 +5,7 @@ import { build } from '../scripts/build.js';
 import { JURISDICTIONS } from '../src/jurisdictions.js';
 
 test('build emits a page per jurisdiction with no unfilled placeholders', () => {
-  assert.equal(build(), Object.keys(JURISDICTIONS).length * 2 + 2); // + home + rates
+  assert.equal(build(), Object.keys(JURISDICTIONS).length * 2 + 3); // + home + rates + legal
   for (const code of ['', ...Object.keys(JURISDICTIONS).map((c) => `${c}/`)]) {
     const html = readFileSync(new URL(`../dist/${code}index.html`, import.meta.url), 'utf8');
     assert.doesNotMatch(html, /\{\{\w+\}\}/, code);
@@ -78,4 +78,14 @@ test('pending UK legislation is shown on the UK page only, clearly marked as not
   const uk = readFileSync(new URL('../dist/uk/index.html', import.meta.url), 'utf8');
   assert.match(uk, /not yet law: the Commercial Payments Bill/);
   assert.doesNotMatch(readFileSync(new URL('../dist/de/index.html', import.meta.url), 'utf8'), /Commercial Payments Bill/);
+});
+
+test('legal page exists, every page links to it and sends a strict CSP', () => {
+  build();
+  const read = (f) => readFileSync(new URL(`../dist/${f}`, import.meta.url), 'utf8');
+  assert.match(read('legal/index.html'), /Not legal advice[\s\S]*Open Government Licence[\s\S]*correction request/);
+  for (const f of ['index.html', 'uk/index.html', 'uk/late-payment-letter/index.html', 'rates/index.html', 'embed/index.html']) {
+    assert.match(read(f), /Content-Security-Policy" content="default-src 'self'; script-src 'self'/, f);
+    if (f !== 'embed/index.html') assert.match(read(f), /legal\/">Privacy, terms and corrections/, f);
+  }
 });

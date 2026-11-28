@@ -7,6 +7,7 @@ import { statutoryRateOn, buildLetter, TONE_NAMES } from '../src/core.js';
 import { KIT_URL, INDEXNOW_KEY } from '../src/config.js';
 import { ratesData, ratesTable, llmsTxt } from './rates.js';
 import { loadCompanies, companyBody, displayName, ATTRIBUTION, SOURCE_URL } from './payers.js';
+import { legalBody } from './legal.js';
 
 const SITE_URL = (process.env.SITE_URL || 'https://switchinrole-create.github.io/duepls/').replace(/\/?$/, '/');
 const OUT = new URL('../dist/', import.meta.url);
@@ -191,6 +192,13 @@ export function build({ payersCsv = process.env.PAYERS_CSV } = {}) {
   if (payersCsv && existsSync(payersCsv)) urls.push(...buildPayers(readFileSync(payersCsv, 'utf8')));
   const data = ratesData(today);
   writePage('rates/index.html', ratesPage(data));
+  writePage('legal/index.html', fill(pageTemplate, {
+    title: 'Privacy, terms and corrections | DuePls',
+    description: 'How DuePls handles data (it collects none in the calculator), its terms of use, data sources and how to request a correction.',
+    h1: 'Privacy, terms and corrections', intro: 'Plain-language rules for using DuePls.',
+    canonical: `${SITE_URL}legal/`, base: '../', crumb: 'legal',
+  }, { letters: legalBody(today), nav: '', kit: '', cta: '' }));
+  urls.push(`${SITE_URL}legal/`);
   writeFileSync(new URL('rates.json', OUT), `${JSON.stringify(data, null, 2)}\n`);
   writeFileSync(new URL('llms.txt', OUT), llmsTxt(data, SITE_URL));
   urls.push(`${SITE_URL}rates/`);
