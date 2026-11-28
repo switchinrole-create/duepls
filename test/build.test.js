@@ -71,6 +71,10 @@ test('payer pages are built from a register CSV and linked in the sitemap', asyn
   assert.match(readFileSync(new URL('../dist/payers/browse/a/index.html', import.meta.url), 'utf8'), /href="\.\.\/\.\.\/01234567\/"/);
   assert.doesNotMatch(page, /\{\{\w+\}\}/);
   assert.match(readFileSync(new URL('../dist/sitemap.xml', import.meta.url), 'utf8'), /payers\/01234567\//);
+  const sitemap = readFileSync(new URL('../dist/sitemap.xml', import.meta.url), 'utf8');
+  assert.match(sitemap, new RegExp(`payers/01234567/</loc><lastmod>${end}</lastmod>`));
+  const ld = [...page.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/gs)].map((m) => JSON.parse(m[1]));
+  assert.equal(ld.find((d) => d['@type'] === 'BreadcrumbList').itemListElement.length, 3);
   const csv = readFileSync(new URL('../dist/payers/payers.csv', import.meta.url), 'utf8').trim().split('\n');
   assert.equal(csv.length, 2);
   assert.match(csv[1], /^01234567,ACME LTD,/);

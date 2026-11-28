@@ -2,7 +2,7 @@
 // and open data, and (when PAYERS_CSV points at the UK register export) one page per reporting company.
 // Usage: SITE_URL=https://example.com/ PAYERS_CSV=/tmp/payers.csv node scripts/build.js
 import { readFileSync, writeFileSync, mkdirSync, cpSync, rmSync, existsSync } from 'node:fs';
-import { JURISDICTIONS, rateFormula } from '../src/jurisdictions.js';
+import { JURISDICTIONS, rateFormula, RATES_CHECKED } from '../src/jurisdictions.js';
 import { statutoryRateOn, buildLetter, TONE_NAMES } from '../src/core.js';
 import { KIT_URL, INDEXNOW_KEY } from '../src/config.js';
 import { ratesData, ratesTable, llmsTxt } from './rates.js';
@@ -67,6 +67,15 @@ function faqFor(code, j) {
 
 function faqHtml(items) {
   return `<h2>Frequently asked questions</h2>\n${items.map(([q, a]) => `  <h3>${esc(q)}</h3>\n  <p>${esc(a)}</p>`).join('\n')}`;
+}
+
+/** schema.org BreadcrumbList: [[name, absoluteUrl], ...]. */
+function breadcrumbJsonLd(items) {
+  const data = {
+    '@context': 'https://schema.org', '@type': 'BreadcrumbList',
+    itemListElement: items.map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item })),
+  };
+  return `<script type="application/ld+json">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>`;
 }
 
 /** schema.org Dataset markup so Google Dataset Search can list our open data. */
@@ -166,11 +175,12 @@ function buildPayers(csvText) {
       canonical: `${SITE_URL}payers/${c.number}/`, base: '../../',
     }, {
       crumb: '<a href="../">UK company payment times</a>', kit: '', cta: '', nav: '<a href="../">Search all companies</a>',
+      head: breadcrumbJsonLd([['DuePls', SITE_URL], ['UK company payment times', `${SITE_URL}payers/`], [name, `${SITE_URL}payers/${c.number}/`]]),
       letters: (earnsBadge(c) ? badgeSection(c, esc, `${SITE_URL}payers/${c.number}/`) : '')
         + companyBody(c, esc, { calculatorHref: '../../uk/', kitCard: kitCard() }) + similarHtml(c),
     }));
     if (earnsBadge(c)) writePage(`payers/${c.number}/badge.svg`, badgeSvg(c));
-    urls.push(`${SITE_URL}payers/${c.number}/`);
+    urls.push([`${SITE_URL}payers/${c.number}/`, c.reports[0].end]);
   }
   writePage('payers/index.json', JSON.stringify(companies.map((c) => [c.number, displayName(c), c.plausible ? c.reports[0].avgDays : null])));
   const byDays = companies.filter((c) => c.plausible).sort((a, b) => b.reports[0].avgDays - a.reports[0].avgDays);
@@ -252,6 +262,9 @@ function render(copy, { country, base, path, faq }) {
   return fill(template, { ...copy, country, base, canonical: SITE_URL + path }, raw);
 }
 
+/** Pages rebuilt from weekly data change every build; the rest change when rates are re-checked. */
+const lastmodFor = (url) => (url.includes('/payers/') ? today : RATES_CHECKED);
+
 export function build({ payersCsv = process.env.PAYERS_CSV } = {}) {
   rmSync(OUT, { recursive: true, force: true });
   mkdirSync(OUT, { recursive: true });
@@ -279,7 +292,10 @@ export function build({ payersCsv = process.env.PAYERS_CSV } = {}) {
   writeFileSync(new URL('llms.txt', OUT), llmsTxt(data, SITE_URL));
   urls.push(`${SITE_URL}rates/`);
   writeFileSync(new URL('sitemap.xml', OUT), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${
-    urls.map((u) => `  <url><loc>${u}</loc><lastmod>${today}</lastmod></url>`).join('\n')}\n</urlset>\n`);
+    urls.map((u) => {
+      const [loc, lastmod] = Array.isArray(u) ? u : [u, lastmodFor(u)];
+      return `  <url><loc>${loc}</loc><lastmod>${lastmod}</lastmod></url>`;
+    }).join('\n')}\n</urlset>\n`);
   writeFileSync(new URL(`${INDEXNOW_KEY}.txt`, OUT), INDEXNOW_KEY);
   writeFileSync(new URL('robots.txt', OUT), `User-agent: *\nAllow: /\nSitemap: ${SITE_URL}sitemap.xml\n`);
   return urls.length;
