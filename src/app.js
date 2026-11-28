@@ -1,7 +1,7 @@
 import { calculate, buildLetter, formatMoney, localIsoDate, TONE_NAMES } from './core.js';
 import { JURISDICTIONS, REFERENCE_RATES, RATES_CHECKED, rateFormula } from './jurisdictions.js';
 import { buildSchedule } from './schedule.js';
-import { PRO_URL, KIT_URL } from './config.js';
+import { PRO_URL, KIT_URL, KIT_PRICE } from './config.js';
 import { toIcs } from './ics.js';
 
 
@@ -96,7 +96,8 @@ function render() {
     ${periods}
     <div class="row"><span>Fixed compensation</span><span>${m(r.compensation)}</span></div>
     <div class="row"><span>Interest keeps growing by</span><span>${m(r.dailyInterest)}/day</span></div>
-    <p class="small">Legal basis: ${esc(j.law)}</p>`;
+    <p class="small">Legal basis: ${esc(j.law)}</p>
+    ${KIT_URL && r.days > 0 ? `<p class="small">Stop it happening with the next client: <a href="${KIT_URL}" target="_blank" rel="noopener">get the contract clause for ${esc(j.name === 'Other EU country' ? 'your country' : j.name)} (${KIT_PRICE})</a>, which makes clients agree to late-payment interest before you start.</p>` : ''}`;
 
   document.querySelectorAll('#tones button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.tone === tone)));
   const letter = buildLetter(tone, letterVars(j, r, $('asof').value));

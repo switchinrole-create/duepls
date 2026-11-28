@@ -28,3 +28,4 @@
 - The strongest honest hook is a specific, true number for the reader ('€2,500 paid 45 days late = €72.42 extra'). Specific and true beats vague and hyped, and it can't backfire.
 - Competitor update (Nov 2026): eubiztools.com, billr.cloud and getinvoicepdf.com now cover EU late-payment calculators and guides, so 'multi-country calculator' is no longer a moat. Defensible edges: proprietary-to-assemble data (company payment pages, badges, report), breadth of the job (calculate → letter → collect → prevent), localisation, and verifiable accuracy.
 - Separate volatile data from durable content. Anything that changes on a schedule (rates) must live where updates are automatic (the site), never in an artifact a human must redistribute (the PDF).
+- Put the offer at the moment of peak intent (right after the result) and frame it as the natural next step ('stop it happening next time'), not a generic banner.
