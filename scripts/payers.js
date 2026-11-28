@@ -28,6 +28,10 @@ export function* parseCsv(text) {
 
 const int = (v) => (/^\d+$/.test(String(v).trim()) ? Number(v) : null);
 
+/** Averages outside this range are almost always filing errors (e.g. 3,812,861 days); never rank or headline them. */
+export const PLAUSIBLE_DAYS = { min: 1, max: 180 };
+export const isPlausible = (days) => days >= PLAUSIBLE_DAYS.min && days <= PLAUSIBLE_DAYS.max;
+
 /**
  * One entry per company number: its reports (newest first) that have an average time to pay
  * and a plausible end date, kept only if the latest one ended on or after `since`.
@@ -63,11 +67,12 @@ export function loadCompanies(csvText, { today, since }) {
     c.reports = c.reports.slice(0, 6);
     companies.push(c);
   }
-  // Share of current filers whose latest average is strictly faster (fewer days).
-  const sorted = companies.map((c) => c.reports[0].avgDays).sort((x, y) => x - y);
+  // Share of plausible current filers whose latest average is strictly faster (fewer days).
+  const sorted = companies.map((c) => c.reports[0].avgDays).filter(isPlausible).sort((x, y) => x - y);
   for (const c of companies) {
-    const fasterCount = sorted.findIndex((d) => d >= c.reports[0].avgDays);
-    c.fasterThanPct = Math.round((fasterCount / sorted.length) * 100);
+    const days = c.reports[0].avgDays;
+    c.plausible = isPlausible(days);
+    c.fasterThanPct = c.plausible ? Math.round((sorted.findIndex((d) => d >= days) / sorted.length) * 100) : null;
   }
   return companies.sort((a, b) => a.name.localeCompare(b.name));
 }
@@ -88,8 +93,10 @@ export function companyBody(c, esc, { calculatorHref, kitCard }) {
     + `<td><a href="${esc(x.url)}" rel="noopener">report</a></td></tr>`).join('');
   return `<section class="card">
     <p class="small">Latest report: ${esc(r.start)} to ${esc(r.end)}</p>
-    <p class="total">${r.avgDays} days</p>
-    <p>Average time ${name} reported taking to pay its suppliers. ${c.fasterThanPct}% of large UK companies that report pay faster on average.</p>
+    ${c.plausible
+    ? `<p class="total">${r.avgDays} days</p>
+    <p>Average time ${name} reported taking to pay its suppliers. ${c.fasterThanPct}% of large UK companies that report pay faster on average.</p>`
+    : `<p>${name} reported an average of ${r.avgDays.toLocaleString('en')} days to pay suppliers. That is unusually high or low and may be a reporting error, so it is left out of our comparisons. <a href="${esc(r.url)}" rel="noopener">Check the original report</a>.</p>`}
     ${row('Invoices paid within 30 days', pct(r.within30))}
     ${row('Invoices paid after 60 days', pct(r.over60))}
     ${row('Invoices not paid within agreed terms', pct(r.lateVsTerms))}

@@ -40,6 +40,8 @@ test('IndexNow key file and payload cover every sitemap URL under the site root'
   const p = payload(readFileSync(new URL('../dist/sitemap.xml', import.meta.url), 'utf8'), INDEXNOW_KEY);
   assert.equal(p.host, 'switchinrole-create.github.io');
   assert.ok(p.urlList.every((u) => u.startsWith(p.keyLocation.replace(/[^/]+\.txt$/, ''))));
+  assert.deepEqual(payload('<loc>https://x.io/a/</loc><loc>https://x.io/a/payers/</loc><loc>https://x.io/a/payers/01234567/</loc>', 'k').urlList,
+    ['https://x.io/a/', 'https://x.io/a/payers/']);
 });
 
 test('rates table, rates.json and llms.txt list every jurisdiction with a verified rate', () => {

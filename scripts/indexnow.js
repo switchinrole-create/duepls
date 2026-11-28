@@ -1,13 +1,16 @@
-// Tells IndexNow search engines (Bing, Yandex, Seznam, …) about every URL in dist/sitemap.xml.
+// Tells IndexNow search engines (Bing, Yandex, Seznam, …) about the core URLs in dist/sitemap.xml.
+// Per-company /payers/<number>/ pages are left to sitemap discovery: re-pinging thousands of
+// unchanged URLs on every deploy looks like spam.
 // Runs in CI after deploy; never fails the build.
 import { readFileSync } from 'node:fs';
 import { INDEXNOW_KEY } from '../src/config.js';
 
 export function payload(sitemapXml, key) {
-  const urlList = [...sitemapXml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+  const urlList = [...sitemapXml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1])
+    .filter((u) => !/\/payers\/[A-Z0-9]{8}\/$/.test(u));
   if (urlList.length === 0) throw new Error('sitemap has no URLs');
   const root = urlList[0];
-  return { host: new URL(root).host, key, keyLocation: `${root}${key}.txt`, urlList: urlList.slice(0, 10000) };
+  return { host: new URL(root).host, key, keyLocation: `${root}${key}.txt`, urlList };
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {

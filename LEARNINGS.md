@@ -15,3 +15,4 @@
 - Silent no-op edits are bugs too. Patching logs with string replace failed without an error for 10 cycles. Rewrite small state files in full, or assert that the replace happened.
 - Competitor update: Holded (Spanish accounting SaaS) offers a free Spain-only late-interest calculator, the same 'free calculator as a funnel' pattern. Our differentiator stays multi-country and tool-agnostic.
 - Programmatic SEO from open government data: every row becomes a page answering a real query, and the moat is freshness plus the funnel into the core product. Also: route around blocked access the legitimate way (an environment allowlist the owner approves), never through a side channel like CI.
+- Red-team freshly published data the same day: sort by the extremes first. Public data always has typos, and the outliers are what readers see first in any ranking.

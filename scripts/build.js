@@ -130,8 +130,8 @@ function buildPayers(csvText) {
     const name = displayName(c);
     mkdirSync(new URL(`${c.number}/`, dir), { recursive: true });
     writeFileSync(new URL(`${c.number}/index.html`, dir), fill(letterTemplate, {
-      title: `Does ${name} pay on time? ${c.reports[0].avgDays} days on average | DuePls`,
-      description: `${name} reported paying suppliers in ${c.reports[0].avgDays} days on average (${c.reports[0].end}). See invoices paid late, payment terms and history, then work out interest you're owed.`,
+      title: c.plausible ? `Does ${name} pay on time? ${c.reports[0].avgDays} days on average | DuePls` : `Does ${name} pay on time? Payment practices | DuePls`,
+      description: `${name}: payment times reported to the UK government (${c.reports[0].end}). See invoices paid late, payment terms and history, then work out interest you're owed.`,
       h1: `Does ${name} pay its suppliers on time?`,
       intro: 'Payment data the company reported to the UK government, with what you can claim if they pay you late.',
       canonical: `${SITE_URL}payers/${c.number}/`, base: '../../',
@@ -141,8 +141,8 @@ function buildPayers(csvText) {
     }));
     urls.push(`${SITE_URL}payers/${c.number}/`);
   }
-  writeFileSync(new URL('index.json', dir), JSON.stringify(companies.map((c) => [c.number, displayName(c), c.reports[0].avgDays])));
-  const byDays = [...companies].sort((a, b) => b.reports[0].avgDays - a.reports[0].avgDays);
+  writeFileSync(new URL('index.json', dir), JSON.stringify(companies.map((c) => [c.number, displayName(c), c.plausible ? c.reports[0].avgDays : null])));
+  const byDays = companies.filter((c) => c.plausible).sort((a, b) => b.reports[0].avgDays - a.reports[0].avgDays);
   const list = (cs) => `<ol>${cs.map((c) => `<li><a href="${c.number}/">${esc(displayName(c))}</a> · ${c.reports[0].avgDays} days</li>`).join('')}</ol>`;
   writeFileSync(new URL('index.html', dir), fill(letterTemplate, {
     title: `How long do UK companies take to pay suppliers? Search ${companies.length.toLocaleString('en')} | DuePls`,

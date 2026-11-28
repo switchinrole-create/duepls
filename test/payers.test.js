@@ -28,6 +28,22 @@ test('loadCompanies keeps the latest valid reports and drops bad dates, blanks a
   assert.equal(cs[1].fasterThanPct, 0);
 });
 
+test('implausible averages are kept out of rankings and percentiles and flagged on the page', () => {
+  const csv = [H,
+    row(1, '2025-07-01', '2025-12-31', 'TYPO LTD', '01234567', 3812861),
+    row(2, '2025-07-01', '2025-12-31', 'ZERO LTD', '07654321', 0),
+    row(3, '2025-07-01', '2025-12-31', 'REAL LTD', '11111111', 40),
+  ].join('\n');
+  const cs = loadCompanies(csv, { today: '2026-11-28', since: '2025-06-01' });
+  const by = Object.fromEntries(cs.map((c) => [c.name, c]));
+  assert.equal(by['TYPO LTD'].plausible, false);
+  assert.equal(by['ZERO LTD'].fasterThanPct, null);
+  assert.equal(by['REAL LTD'].fasterThanPct, 0);
+  const html = companyBody(by['TYPO LTD'], (x) => String(x), { calculatorHref: '', kitCard: '' });
+  assert.match(html, /may be a reporting error/);
+  assert.doesNotMatch(html, /class="total"/);
+});
+
 test('company page escapes names and carries the OGL attribution and calculator link', () => {
   const csv = [H, row(1, '2025-07-01', '2025-12-31', 'ACME <SCRIPT> LTD', '01234567', 45)].join('\n');
   const [c] = loadCompanies(csv, { today: '2026-11-28', since: '2025-06-01' });

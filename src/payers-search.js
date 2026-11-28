@@ -10,7 +10,7 @@ function show(query) {
   for (const [num, name, days] of rows.filter((r) => r[1].toLowerCase().includes(q)).slice(0, 20)) {
     const a = Object.assign(document.createElement('a'), { href: `${num}/`, textContent: name });
     const li = document.createElement('li');
-    li.append(a, ` · ${days} days`);
+    li.append(a, days === null ? ' · see report' : ` · ${days} days`);
     out.append(li);
   }
   if (!out.children.length) out.append(Object.assign(document.createElement('li'), { textContent: 'No reporting company found. Only large UK companies must report.' }));
