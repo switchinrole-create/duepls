@@ -13,3 +13,4 @@
 - Look for account-free distribution levers (IndexNow, sitemaps, structured data, embeds). When the founder can't post, the machine-to-machine channels are what's left.
 - Turn the moat into a public asset: verified data published as a table and JSON becomes linkable and citable (the same pattern as Nomad List or Levels.fyi data pages). Cross-check: our France H2 2026 rate (12.40 %) matches an independent French source.
 - Silent no-op edits are bugs too. Patching logs with string replace failed without an error for 10 cycles. Rewrite small state files in full, or assert that the replace happened.
+- Competitor update: Holded (Spanish accounting SaaS) offers a free Spain-only late-interest calculator, the same 'free calculator as a funnel' pattern. Our differentiator stays multi-country and tool-agnostic.
