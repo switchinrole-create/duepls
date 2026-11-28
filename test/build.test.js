@@ -72,3 +72,10 @@ test('payer pages are built from a register CSV and linked in the sitemap', asyn
   assert.match(readFileSync(new URL('../dist/sitemap.xml', import.meta.url), 'utf8'), /payers\/01234567\//);
   build({ payersCsv: '' }); // leave dist in the default state for other tests
 });
+
+test('pending UK legislation is shown on the UK page only, clearly marked as not yet law', () => {
+  build();
+  const uk = readFileSync(new URL('../dist/uk/index.html', import.meta.url), 'utf8');
+  assert.match(uk, /not yet law: the Commercial Payments Bill/);
+  assert.doesNotMatch(readFileSync(new URL('../dist/de/index.html', import.meta.url), 'utf8'), /Commercial Payments Bill/);
+});

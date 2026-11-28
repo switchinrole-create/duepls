@@ -49,6 +49,11 @@ export const JURISDICTIONS = {
   uk: {
     name: 'United Kingdom', currency: 'GBP', ref: 'boe', margin: 8, mode: 'fixed',
     law: 'the Late Payment of Commercial Debts (Interest) Act 1998',
+    // Pending legislation shown as a notice. Re-check status at each rate update (scheduled task).
+    pending: {
+      text: 'Coming change, not yet law: the Commercial Payments Bill passed the House of Lords on 20 October 2026 and moves to the House of Commons. As drafted it caps private-sector payment terms at 60 days (30 days for public authorities). The current rules above still apply until it receives Royal Assent and comes into force.',
+      source: 'https://lordslibrary.parliament.uk/research-briefings/lln-2026-0049/',
+    },
     compensation: Object.assign((amt) => (amt < 1000 ? 40 : amt < 10000 ? 70 : 100), {
       text: '£40 for debts under £1,000, £70 up to £9,999.99 and £100 from £10,000', short: '£40, £70 or £100',
     }),
