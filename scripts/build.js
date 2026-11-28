@@ -34,13 +34,47 @@ const GLOBAL = {
   lede: 'In the UK and EU the law lets you add interest and fixed compensation when a business client pays late, whether or not your contract mentions it. Work out the amount here, then send a reminder that cites the law.',
 };
 
-function render(copy, { country, base, path }) {
+function faqFor(code, j) {
+  if (!j) {
+    return [
+      ['Can I charge interest on a late invoice?', 'In the UK and every EU country, yes, for business-to-business invoices. The law adds statutory interest and fixed compensation automatically, even if your contract does not mention them.'],
+      ['Does this apply to consumers?', 'No. These rules cover debts between businesses, including freelancers and sole traders invoicing companies.'],
+      ['Will charging interest damage the client relationship?', 'Start with a friendly reminder. Mention statutory interest in the firm reminder only if payment still does not arrive. Citing the law shows the client you know your rights.'],
+    ];
+  }
+  const place = { uk: 'the UK', nl: 'the Netherlands', eu: 'your EU country' }[code] ?? j.name;
+  let rate = 'the reference rate';
+  try { rate = `${(referenceRateOn(j.ref, today) + j.margin).toFixed(2)}%`; } catch { /* omit */ }
+  const comp = code === 'uk' ? '£40 for debts under £1,000, £70 up to £9,999.99 and £100 from £10,000'
+    : `${formatMoney(j.compensation(0), j.currency)} per late invoice, plus reasonable recovery costs above that`;
+  return [
+    [`Can I charge interest on a late invoice in ${place}?`, `Yes, if your client is a business. ${j.law} gives you statutory interest and fixed compensation automatically, even if your contract is silent. A rate agreed in the contract can replace the statutory one.`],
+    [`What is the late payment interest rate in ${place}?`, `For debts late today it is ${rate} a year: the ${REFERENCE_RATES[j.ref].name} plus ${j.margin} percentage points. ${j.mode === 'fixed' ? 'The rate in force on the day the debt became overdue applies for its whole life.' : 'The reference rate is updated every 1 January and 1 July, and each period uses its own rate.'}`],
+    [`How much compensation can I claim in ${place}?`, `${comp}.`],
+  ];
+}
+
+function faqHtml(items) {
+  return `<h2>Frequently asked questions</h2>\n${items.map(([q, a]) => `  <h3>${esc(q)}</h3>\n  <p>${esc(a)}</p>`).join('\n')}`;
+}
+
+function faqJsonLd(items) {
+  const data = {
+    '@context': 'https://schema.org', '@type': 'FAQPage',
+    mainEntity: items.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
+  };
+  return `<script type="application/ld+json">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>`;
+}
+
+function render(copy, { country, base, path, faq }) {
   const nav = Object.entries(JURISDICTIONS)
     .map(([c, j]) => `<a href="${base}${c}/">${esc(j.name)}</a>`).join(' · ');
-  const vars = { ...copy, country, base, nav, canonical: SITE_URL + path };
+  const raw = { nav, faq: faqHtml(faq), jsonld: faqJsonLd(faq) };
+  const vars = { ...copy, country, base, canonical: SITE_URL + path };
   return template.replace(/\{\{(\w+)\}\}/g, (_, k) => {
+    if (k in raw) return raw[k];
     if (!(k in vars)) throw new Error(`Missing template var: ${k}`);
-    return k === 'nav' ? vars[k] : esc(vars[k]);
+    return esc(vars[k]);
   });
 }
 
@@ -48,11 +82,11 @@ export function build() {
   rmSync(OUT, { recursive: true, force: true });
   mkdirSync(OUT, { recursive: true });
   cpSync(new URL('../src/', import.meta.url), new URL('src/', OUT), { recursive: true });
-  writeFileSync(new URL('index.html', OUT), render(GLOBAL, { country: 'uk', base: '', path: '' }));
+  writeFileSync(new URL('index.html', OUT), render(GLOBAL, { country: 'uk', base: '', path: '', faq: faqFor() }));
   const urls = [SITE_URL];
   for (const [code, j] of Object.entries(JURISDICTIONS)) {
     mkdirSync(new URL(`${code}/`, OUT), { recursive: true });
-    writeFileSync(new URL(`${code}/index.html`, OUT), render(countryCopy(code, j), { country: code, base: '../', path: `${code}/` }));
+    writeFileSync(new URL(`${code}/index.html`, OUT), render(countryCopy(code, j), { country: code, base: '../', path: `${code}/`, faq: faqFor(code, j) }));
     urls.push(`${SITE_URL}${code}/`);
   }
   writeFileSync(new URL('sitemap.xml', OUT), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${

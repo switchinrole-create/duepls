@@ -10,5 +10,7 @@ test('build emits a page per jurisdiction with no unfilled placeholders', () => 
     const html = readFileSync(new URL(`../dist/${code}index.html`, import.meta.url), 'utf8');
     assert.doesNotMatch(html, /\{\{\w+\}\}/, code);
     assert.match(html, /<link rel="canonical"/);
+    const ld = html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s);
+    assert.equal(JSON.parse(ld[1])['@type'], 'FAQPage', code);
   }
 });

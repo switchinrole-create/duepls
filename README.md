@@ -1,0 +1,19 @@
+# DuePls: late payment interest calculator for freelancers
+
+**Live:** https://switchinrole-create.github.io/duepls/
+
+When a business client pays late, UK and EU law gives you statutory interest plus fixed compensation (£40–£100 or €40), even if your contract doesn't mention it. DuePls works out the exact amount and drafts a reminder letter (friendly, firm or final) that cites the law.
+
+- **8 jurisdictions:** UK, Ireland, Germany, France, Netherlands, Spain, Italy, plus an EU default.
+- **Official rate history:** ECB, Bank of England and Bundesbank rates, applied per half-year. The UK uses one rate for the whole debt, fixed on the day it became overdue.
+- **Refuses to guess:** if a period's official rate isn't on file yet, you're asked to enter it.
+- **No tracking, no sign-up:** everything runs in your browser.
+
+## Develop
+```bash
+npm test          # node:test, no dependencies
+npm run build     # writes dist/ (one SEO page per country + sitemap)
+```
+Rates live in `src/jurisdictions.js`. Add a row every 1 Jan and 1 Jul, citing the official source. Pull requests adding countries are welcome; please include a primary legal source.
+
+Not legal advice.
