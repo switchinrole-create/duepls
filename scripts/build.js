@@ -2,11 +2,13 @@
 // Usage: SITE_URL=https://example.com/ node scripts/build.js
 import { readFileSync, writeFileSync, mkdirSync, cpSync, rmSync } from 'node:fs';
 import { JURISDICTIONS, REFERENCE_RATES } from '../src/jurisdictions.js';
-import { referenceRateOn, formatMoney } from '../src/core.js';
+import { referenceRateOn, formatMoney, buildLetter, TONE_NAMES } from '../src/core.js';
 
 const SITE_URL = (process.env.SITE_URL || 'https://switchinrole-create.github.io/duepls/').replace(/\/?$/, '/');
 const OUT = new URL('../dist/', import.meta.url);
-const template = readFileSync(new URL('../site/template.html', import.meta.url), 'utf8');
+const readSite = (f) => readFileSync(new URL(`../site/${f}`, import.meta.url), 'utf8');
+const template = readSite('template.html');
+const letterTemplate = readSite('letter.html');
 const today = new Date().toISOString().slice(0, 10);
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -66,17 +68,46 @@ function faqJsonLd(items) {
   return `<script type="application/ld+json">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>`;
 }
 
-function render(copy, { country, base, path, faq }) {
-  const nav = Object.entries(JURISDICTIONS)
-    .map(([c, j]) => `<a href="${base}${c}/">${esc(j.name)}</a>`).join(' · ');
-  const embed = `<iframe src="${SITE_URL}embed/?c=${country}" title="Late payment interest calculator" width="100%" height="230" style="border:1px solid #e4e4de;border-radius:8px" loading="lazy"></iframe>\n<p style="font-size:12px">Calculator by <a href="${SITE_URL}${path}">DuePls late payment interest calculator</a></p>`;
-  const raw = { nav, faq: faqHtml(faq), jsonld: faqJsonLd(faq), embed: esc(embed) };
-  const vars = { ...copy, country, base, canonical: SITE_URL + path };
-  return template.replace(/\{\{(\w+)\}\}/g, (_, k) => {
+function fill(tpl, vars, raw) {
+  return tpl.replace(/\{\{(\w+)\}\}/g, (_, k) => {
     if (k in raw) return raw[k];
     if (!(k in vars)) throw new Error(`Missing template var: ${k}`);
     return esc(vars[k]);
   });
+}
+
+function letterPage(code, j) {
+  let rate = '[rate]';
+  try { rate = (referenceRateOn(j.ref, today) + j.margin).toFixed(2); } catch { /* keep placeholder */ }
+  const vars = {
+    client: '[Client name]', inv: '[Invoice number]', me: '[Your name]', amount: '[Invoice amount]',
+    due: '[Due date]', asOf: '[Today\'s date]', days: '[X]', law: j.law, rate, daily: '[daily interest]',
+    interest: '[interest]', comp: code === 'uk' ? '[£40, £70 or £100]' : formatMoney(j.compensation(0), j.currency), total: '[total]',
+  };
+  const letters = TONE_NAMES.map((tone, i) => {
+    const { subject, body } = buildLetter(tone, vars);
+    const when = ['when the invoice is a few days late', 'after one to two weeks', 'when earlier reminders have been ignored'][i];
+    return `<section class="card"><h2 style="margin-top:0">${i + 1}. ${tone[0].toUpperCase() + tone.slice(1)} reminder</h2>`
+      + `<p class="small">Send ${when}.</p><pre class="letter">Subject: ${esc(subject)}\n\n${esc(body)}</pre></section>`;
+  }).join('\n  ');
+  const nav = Object.entries(JURISDICTIONS).map(([c, x]) => `<a href="../../${c}/late-payment-letter/">${esc(x.name)}</a>`).join(' · ');
+  const vars2 = {
+    title: `Late Payment Letter Template: ${j.name} (3 free reminders) | DuePls`,
+    description: `Free late payment reminder letters for ${j.name}: friendly, firm and final notice, citing ${j.law} with the current statutory interest rate.`,
+    h1: `Late payment letter templates: ${j.name}`,
+    intro: `Three escalating reminders for business clients who pay late. The firm and final letters cite ${j.law}. Copy one and replace the [brackets], or use the calculator to fill in the exact interest and compensation.`,
+    canonical: `${SITE_URL}${code}/late-payment-letter/`, base: '../../',
+  };
+  return fill(letterTemplate, vars2, { letters, nav });
+}
+
+function render(copy, { country, base, path, faq }) {
+  const nav = Object.entries(JURISDICTIONS)
+    .map(([c, j]) => `<a href="${base}${c}/">${esc(j.name)}</a>`).join(' · ');
+  const embed = `<iframe src="${SITE_URL}embed/?c=${country}" title="Late payment interest calculator" width="100%" height="230" style="border:1px solid #e4e4de;border-radius:8px" loading="lazy"></iframe>\n<p style="font-size:12px">Calculator by <a href="${SITE_URL}${path}">DuePls late payment interest calculator</a></p>`;
+  const letterLink = path ? 'late-payment-letter/' : 'uk/late-payment-letter/';
+  const raw = { nav, letterLink, faq: faqHtml(faq), jsonld: faqJsonLd(faq), embed: esc(embed) };
+  return fill(template, { ...copy, country, base, canonical: SITE_URL + path }, raw);
 }
 
 export function build() {
@@ -84,13 +115,16 @@ export function build() {
   mkdirSync(OUT, { recursive: true });
   cpSync(new URL('../src/', import.meta.url), new URL('src/', OUT), { recursive: true });
   writeFileSync(new URL('index.html', OUT), render(GLOBAL, { country: 'uk', base: '', path: '', faq: faqFor() }));
+  cpSync(new URL('../site/style.css', import.meta.url), new URL('style.css', OUT));
   mkdirSync(new URL('embed/', OUT), { recursive: true });
   cpSync(new URL('../site/embed.html', import.meta.url), new URL('embed/index.html', OUT));
   const urls = [SITE_URL];
   for (const [code, j] of Object.entries(JURISDICTIONS)) {
     mkdirSync(new URL(`${code}/`, OUT), { recursive: true });
     writeFileSync(new URL(`${code}/index.html`, OUT), render(countryCopy(code, j), { country: code, base: '../', path: `${code}/`, faq: faqFor(code, j) }));
-    urls.push(`${SITE_URL}${code}/`);
+    mkdirSync(new URL(`${code}/late-payment-letter/`, OUT), { recursive: true });
+    writeFileSync(new URL(`${code}/late-payment-letter/index.html`, OUT), letterPage(code, j));
+    urls.push(`${SITE_URL}${code}/`, `${SITE_URL}${code}/late-payment-letter/`);
   }
   writeFileSync(new URL('sitemap.xml', OUT), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${
     urls.map((u) => `  <url><loc>${u}</loc><lastmod>${today}</lastmod></url>`).join('\n')}\n</urlset>\n`);

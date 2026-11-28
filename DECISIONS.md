@@ -12,3 +12,4 @@
 | 2026-11-28 | Owner handed off; distribution is SEO-only | Owner cannot keep doing manual steps | Organic search takes 4–12 weeks; extend the kill window to 60 days because no community posting is happening |
 | 2026-11-28 | Did not add Belgium or Austria | Search found no primary source for their H2 2026 rates (BE is published in the Moniteur belge; AT is OeNB base rate + 9.2) | Same rule as before: no unverified legal numbers |
 | 2026-11-28 | Built an embeddable widget with a credit link outside the iframe | It's the only growth loop that works without the owner's accounts: a backlink from each embed | The iframe itself passes little SEO value; the plain <a> credit does |
+| 2026-11-28 | Letter-template pages per country | "late payment letter template" is a high-intent query family; reuses the existing letter engine, so zero new logic | Letters as plain text (pre) index better than in a textarea |

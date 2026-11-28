@@ -5,7 +5,7 @@ import { build } from '../scripts/build.js';
 import { JURISDICTIONS } from '../src/jurisdictions.js';
 
 test('build emits a page per jurisdiction with no unfilled placeholders', () => {
-  assert.equal(build(), Object.keys(JURISDICTIONS).length + 1);
+  assert.equal(build(), Object.keys(JURISDICTIONS).length * 2 + 1);
   for (const code of ['', ...Object.keys(JURISDICTIONS).map((c) => `${c}/`)]) {
     const html = readFileSync(new URL(`../dist/${code}index.html`, import.meta.url), 'utf8');
     assert.doesNotMatch(html, /\{\{\w+\}\}/, code);
@@ -21,4 +21,13 @@ test('embed widget is built and not indexed', () => {
   const html = readFileSync(new URL('../dist/embed/index.html', import.meta.url), 'utf8');
   assert.match(html, /noindex/);
   assert.match(html, /src\/embed\.js/);
+});
+
+test('letter pages contain all three tones and no unfilled placeholders', () => {
+  build();
+  for (const code of Object.keys(JURISDICTIONS)) {
+    const html = readFileSync(new URL(`../dist/${code}/late-payment-letter/index.html`, import.meta.url), 'utf8');
+    assert.doesNotMatch(html, /\{\{?\w+\}\}?/, code);
+    assert.equal(html.match(/<pre class="letter">/g).length, 3, code);
+  }
 });
