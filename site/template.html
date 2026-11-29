@@ -34,6 +34,7 @@
       <div><label for="amount">Invoice amount (incl. VAT)</label><input id="amount" type="number" min="0" step="0.01" value="2500" inputmode="decimal"></div>
       <div><label for="due">Due date</label><input id="due" type="date"></div>
     </div>
+    <p class="small" id="sharedNote" hidden></p>
     <p class="err" id="err" role="alert"></p>
     <div id="out" aria-live="polite"></div>
     <details class="more"><summary>Options: another date or a contract rate</summary>
@@ -56,6 +57,7 @@
       </div>
     </details>
     <textarea id="letter" aria-label="Letter text"></textarea>
+    <p class="small"><label style="display:inline"><input id="verify" type="checkbox" checked style="width:auto"> Add a link so your client can check the figures (firm and final letters; contains only the country, amount and dates)</label></p>
     <p><button class="primary" id="copy">Copy letter</button> <a class="btn" id="mail" href="#">Open in email</a></p>
     <p class="small"><button class="link" id="schedule">📅 Add all three reminders to my calendar</button> · <a href="{{base}}next-steps/">They still won't pay?</a> · <a href="{{letterLink}}">Blank templates</a></p>
     <p class="small" id="scheduleNote"></p>

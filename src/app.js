@@ -2,6 +2,7 @@ import { calculate, buildLetter, formatMoney, localIsoDate, TONE_NAMES } from '.
 import { JURISDICTIONS, REFERENCE_RATES, RATES_CHECKED, rateFormula } from './jurisdictions.js';
 import { buildSchedule } from './schedule.js';
 import { PRO_URL, KIT_URL, KIT_PRICE } from './config.js';
+import { shareUrl, readShareParams } from './share.js';
 import { toIcs } from './ics.js';
 
 
@@ -17,6 +18,16 @@ function init() {
   if (Object.hasOwn(JURISDICTIONS, preset ?? '')) $('jur').value = preset;
   $('asof').value = localIsoDate();
   $('due').value = localIsoDate(new Date(Date.now() - 45 * 86_400_000));
+  // A shared link (from a reminder letter) reopens that exact calculation.
+  const shared = readShareParams(location.search, JURISDICTIONS);
+  if (shared.country) $('jur').value = shared.country;
+  if (shared.amount) $('amount').value = shared.amount;
+  if (shared.due) $('due').value = shared.due;
+  if (shared.asOf) $('asof').value = shared.asOf;
+  if (shared.amount && shared.due) {
+    $('sharedNote').hidden = false;
+    $('sharedNote').textContent = 'This calculation was shared with you. It uses the official statutory rate for each period; change any field to check it yourself.';
+  }
   $('tones').innerHTML = TONE_NAMES
     .map((t) => `<button type="button" data-tone="${t}">${t[0].toUpperCase() + t.slice(1)}</button>`).join('');
   if (KIT_URL) { $('kitLink').href = KIT_URL; $('kitSection').hidden = false; }
@@ -101,6 +112,11 @@ function render() {
 
   document.querySelectorAll('#tones button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.tone === tone)));
   const letter = buildLetter(tone, letterVars(j, r, $('asof').value));
+  // Firm and final letters can carry a link that lets the client verify the figures.
+  if (tone !== 'friendly' && $('verify').checked) {
+    const link = shareUrl(location.origin + location.pathname, { country: $('jur').value, amount: $('amount').value, due: $('due').value, asOf: $('asof').value });
+    letter.body += `\n\nP.S. You can check this calculation, based on official statutory rates: ${link}`;
+  }
   $('letter').value = `Subject: ${letter.subject}\n\n${letter.body}`;
   $('mail').href = `mailto:?subject=${encodeURIComponent(letter.subject)}&body=${encodeURIComponent(letter.body)}`;
 }

@@ -4,7 +4,7 @@ export const ISSUES_URL = 'https://github.com/switchinrole-create/duepls/issues/
 export function legalBody(updated) {
   return `<section class="card">
   <h2 style="margin-top:0">Privacy</h2>
-  <p><b>The calculator, letters, calendar file and company pages collect nothing.</b> Every figure you type is processed in your own browser and is never sent to us. We use no cookies, analytics or trackers.</p>
+  <p><b>The calculator, letters, calendar file and company pages collect nothing.</b> Every figure you type is processed in your own browser and is never sent to us. If you include the optional "check this calculation" link in a letter, that link contains only the country, amount and dates (never names), and whoever opens it loads this site like any visitor. We use no cookies, analytics or trackers.</p>
   <p><b>Hosting:</b> the site is served by GitHub Pages, which may log technical data such as IP addresses for security (see GitHub's privacy statement).</p>
   <p><b>Autopilot waitlist (optional):</b> if you join, the form (hosted by Tally) collects your email address and country. We use them only to tell you about Autopilot, never sell or share them, and delete them on request. Legal basis: your consent (GDPR art. 6(1)(a)), which you can withdraw at any time.</p>
   <p><b>Purchases:</b> the Late Payment Kit is sold through Gumroad, which processes payment details under its own privacy policy. We receive only what Gumroad shares to deliver the product.</p>

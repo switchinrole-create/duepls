@@ -199,3 +199,10 @@ test('guides: live figures, FAQ markup, no unfilled placeholders, linked from ho
   assert.doesNotMatch(uk + read('guides/germany-late-payment-interest-verzugszinsen/index.html'), /\{\{\w+\}\}|undefined|never claim/);
   assert.match(read('index.html'), /href="guides\/">Guides/);
 });
+
+test('letter section offers the verify link checkbox and the shared-calculation note', () => {
+  build();
+  const html = readFileSync(new URL('../dist/de/index.html', import.meta.url), 'utf8');
+  assert.match(html, /<input id="verify" type="checkbox" checked/);
+  assert.match(html, /id="sharedNote" hidden/);
+});

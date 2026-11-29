@@ -1,4 +1,4 @@
-# STATE (2026-11-29, after cycle 45)
+# STATE (2026-11-29, after cycle 46)
 **Business:** DuePls: free statutory late-payment tools for freelancers and small businesses (UK + 9 EU jurisdictions), plus "Does your client pay on time?" pages for 6,300+ large UK companies.
 **Live:** https://switchinrole-create.github.io/duepls/ (~6,345 URLs; CI deploys on push, refreshes the UK register weekly, pings IndexNow on push).
 **Revenue:** $0. Ways to take money: the $6 Late Payment Kit (https://switcheroo23.gumroad.com/l/dcbqar) and the Autopilot ($6/mo) waitlist on Tally.
@@ -6,7 +6,7 @@
 **Kill threshold:** day 60 (27 Jan 2027) with fewer than 3 kit sales and fewer than 10 signups → pivot.
 
 ## Assets
-Calculator · 3-tone letters · .ics schedule · 10 country pages + 10 letter pages · /rates/ table, rates.json, llms.txt · embed widget · /payers/ search plus one page per company (UK payment-practices register, OGL v3.0) · kit generator. Implausible register values (outside 1–180 days) are flagged. Tests: 52.
+Calculator · 3-tone letters · .ics schedule · 10 country pages + 10 letter pages · /rates/ table, rates.json, llms.txt · embed widget · /payers/ search plus one page per company (UK payment-practices register, OGL v3.0) · kit generator. Implausible register values (outside 1–180 days) are flagged. Tests: 55.
 
 ## Guides
 /guides/: 5 answer pages for top late-payment questions (live figures, FAQ markup).
@@ -21,6 +21,7 @@ Calculator · 3-tone letters · .ics schedule · 10 country pages + 10 letter pa
 Letter pages in German (DE, AT), French, Spanish, Italian and Dutch, with hreflang to English. ~6,380 URLs.
 
 ## Growth loops (stage 2, live)
+Letter loop: firm and final letters carry a "check this calculation" link that opens the exact figures for the client (every letter sent = a new business visitor).
 "Pays on time" badge (1,090 UK companies, auto-updated, auto-removed) · /payers/report/ monthly payment times report (median, distribution, improvers and slowdowns), refreshed weekly. Open data: payers.csv (OGL-derived) and rates.json (CC BY 4.0), both with schema.org Dataset markup for Google Dataset Search. A–Z directory and similar-payer links: 0 orphan pages. Sitemap lastmod reflects real change dates; breadcrumb markup on company pages.
 
 ## Next 3 actions
