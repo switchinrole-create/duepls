@@ -1,0 +1,97 @@
+// Long-form answers to the exact questions people search. Figures come from the live rate data
+// (passed in as `facts`), so guides update automatically when rates change.
+
+export function guides(f) {
+  return [
+    {
+      slug: 'charge-interest-late-invoice-uk',
+      title: 'How to charge interest on a late invoice in the UK (step by step)',
+      description: `UK businesses can add statutory interest of ${f.ukRate} a year plus £40–£100 compensation to late B2B invoices. Exactly how to work it out and claim it.`,
+      intro: 'If a business client pays you late in the UK, the law already gives you interest and fixed compensation. You do not need it in your contract. Here is how to claim it, step by step.',
+      sections: [
+        ['Who can claim', '<p>The Late Payment of Commercial Debts (Interest) Act 1998 covers invoices between businesses, including sole traders and freelancers billing companies. It does not apply to consumers. A rate agreed in your contract replaces the statutory one, so check your terms first.</p>'],
+        ['Step 1: Work out the rate', `<p>The statutory rate is the Bank of England base rate plus 8 percentage points. The base rate that counts is the one in force on 30 June or 31 December before the debt became overdue, and that rate is fixed for the whole debt. For debts that became overdue recently it is <b>${f.ukRate} a year</b>.</p>`],
+        ['Step 2: Calculate the interest', `<p>Interest = invoice amount × rate × days late ÷ 365. Use the total including VAT. ${f.ukExample}</p>`],
+        ['Step 3: Add fixed compensation', '<p>On top of interest you can claim a fixed sum per invoice: <b>£40</b> for debts under £1,000, <b>£70</b> from £1,000 to £9,999.99, and <b>£100</b> from £10,000. You can also claim reasonable extra recovery costs.</p>'],
+        ['Step 4: Tell the client in writing', '<p>Send a polite reminder first. If that fails, send a firm letter that cites the Act and shows the amount, then a final notice. Keep copies of everything.</p>'],
+        ['Step 5: If they still do not pay', '<p>In England and Wales you can file a claim online through Money Claim Online. Most debts are paid before that point.</p>'],
+      ],
+      faq: [
+        ['Do I need a late payment clause in my contract?', 'No. Statutory interest and compensation apply automatically to business-to-business debts. A clause still helps, because clients who have agreed to it up front pay faster.'],
+        ['Is it rude to charge interest?', 'Not if you are factual and polite. Start with a friendly reminder and mention statutory interest only if payment still does not arrive.'],
+      ],
+      links: [['UK late payment calculator', '../../uk/'], ['UK reminder letters', '../../uk/late-payment-letter/']],
+    },
+    {
+      slug: 'late-payment-compensation-40-70-100',
+      title: 'Late payment compensation £40, £70 or £100 (and €40): when you can claim it',
+      description: 'The fixed compensation you can add to every late business invoice in the UK (£40/£70/£100) and EU (at least €40; Ireland €40/€70/€100). Who qualifies and how to ask for it.',
+      intro: 'Besides interest, the law gives you a fixed sum for each late business invoice to cover the cost of chasing it.',
+      sections: [
+        ['United Kingdom', '<p>Under the Late Payment of Commercial Debts (Interest) Act 1998 the amount depends on the size of the debt: <b>£40</b> under £1,000, <b>£70</b> from £1,000 to £9,999.99, <b>£100</b> from £10,000.</p>'],
+        ['European Union', '<p>Directive 2011/7/EU sets a minimum of <b>€40</b> per late invoice in every EU country. Ireland uses tiers of €40 (up to €1,000), €70 (up to €10,000) and €100 (above). Germany (§ 288 Abs. 5 BGB), France (art. D441-5), Spain, Italy, the Netherlands, Austria and Belgium apply €40.</p>'],
+        ['When it applies', '<p>It applies per invoice, between businesses, once payment is late. You can claim it together with statutory interest, plus any reasonable extra recovery costs (for example a debt collector). It does not apply to consumers.</p>'],
+        ['How to claim it', '<p>Add it to your firm reminder or final notice, with the legal basis, so the total owed is clear: invoice + interest + compensation.</p>'],
+      ],
+      faq: [
+        ['Can I claim £40 on every late invoice?', 'Yes, per qualifying late invoice to a business client, not once per client.'],
+        ['Do I have to have spent £40 chasing it?', 'No. The fixed sum is automatic; you only need to show costs if you claim more than the fixed amount.'],
+      ],
+      links: [['Calculate interest and compensation', '../../'], ['All rates in one table', '../../rates/']],
+    },
+    {
+      slug: 'germany-late-payment-interest-verzugszinsen',
+      title: 'Late payment interest in Germany (Verzugszinsen) explained in English',
+      description: `German statutory late payment interest between businesses is ${f.deRate} a year (base rate + 9 points, § 288 BGB) plus a €40 flat fee. How it works and how to claim it.`,
+      intro: 'Working with German clients, or freelancing in Germany? German law gives you default interest (Verzugszinsen) and a €40 flat fee when a business client pays late.',
+      sections: [
+        ['The rate', `<p>Between businesses the rate is the Bundesbank base rate (Basiszinssatz) plus <b>9 percentage points</b> (§ 288 Abs. 2 BGB). The base rate is reset every 1 January and 1 July. Right now the statutory rate is <b>${f.deRate} a year</b>.</p>`],
+        ['When the client is in default (Verzug)', '<p>If a payment date was agreed in the contract, default starts the day after it. Otherwise a business client is in default 30 days after receiving the invoice (§ 286 Abs. 3 BGB), or earlier once you send a reminder (Mahnung) after the payment is due.</p>'],
+        ['The €40 flat fee', '<p>§ 288 Abs. 5 BGB gives you a €40 Verzugspauschale per late invoice from a business client.</p>'],
+        ['Example', `<p>${f.deExample}</p>`],
+        ['If they still do not pay', '<p>Germany has a fast court payment order procedure (Mahnverfahren) that you can start online. For clients in another EU country, the European Payment Order may fit.</p>'],
+      ],
+      faq: [
+        ['Does this apply to consumers?', 'No. For consumers the rate is lower (base rate + 5 points) and the €40 fee does not apply. This guide covers business-to-business invoices.'],
+        ['Can I send the reminder in English?', 'Yes, but a German letter is usually more effective. DuePls has free German templates (Mahnung Vorlage).'],
+      ],
+      links: [['Germany calculator', '../../de/'], ['German reminder templates (Mahnung Vorlage)', '../../de/mahnung-vorlage/']],
+    },
+    {
+      slug: 'client-not-paying-invoice-what-to-do',
+      title: 'Client not paying an invoice? 6 steps that work (UK and EU)',
+      description: 'A calm, legal escalation path for unpaid invoices: check, remind, add statutory interest, final notice, then small claims or payment orders. With free letters and calculator.',
+      intro: 'Most late payments are admin slips, not bad faith. A clear, escalating sequence gets most invoices paid without a fight. Here it is.',
+      sections: [
+        ['1. Check the basics (day 0)', '<p>Confirm the invoice reached the right person (accounts payable, not only your contact), with any PO number or details they need.</p>'],
+        ['2. Friendly reminder (day 3)', '<p>Short and polite. Assume it was an oversight.</p>'],
+        ['3. Firm reminder with interest (day 14)', '<p>State the amount now owed, including statutory interest and fixed compensation, and the law that gives you the right. This is usually where payment arrives.</p>'],
+        ['4. Final notice (day 30)', '<p>Give a clear deadline (for example 7 days) and say you will take further action without more notice. Consider pausing work if your contract allows it.</p>'],
+        ['5. Collect through the courts', '<p>Use your country\'s procedure: Money Claim Online in England and Wales, the Mahnverfahren in Germany, the injonction de payer in France. For clients in another EU country, the European Small Claims Procedure (up to €5,000) or the European Payment Order.</p>'],
+        ['6. Prevent it next time', '<p>Put the payment term and a late-payment clause in your contract, and check big clients\' published payment times before you start.</p>'],
+      ],
+      faq: [
+        ['How long should I wait before chasing?', 'Send a friendly reminder a few days after the due date. There is no benefit in waiting longer.'],
+        ['Should I stop working for a client who pays late?', 'If your contract allows it, pausing work while an invoice is significantly overdue is a common and effective lever.'],
+      ],
+      links: [['Reminder letters (friendly, firm, final)', '../../uk/late-payment-letter/'], ['What to do if they still won\'t pay', '../../next-steps/'], ['Check a UK client\'s payment times', '../../payers/']],
+    },
+    {
+      slug: 'statutory-interest-vs-late-fee',
+      title: 'Statutory interest vs a late fee: what freelancers can legally charge',
+      description: 'The difference between statutory late payment interest, fixed compensation and a contractual late fee in the UK and EU, and which one you can charge without a clause.',
+      intro: 'Freelancers often add a "late fee" to invoices. In the UK and EU the law already gives you something better: statutory interest plus fixed compensation.',
+      sections: [
+        ['Statutory interest', `<p>Set by law, applies automatically to late business invoices: Bank of England base rate + 8 points in the UK (${f.ukRate} now), and in the EU usually the ECB rate + 8 points (${f.euRate} now; France + 10, Germany + 9 on its own base rate).</p>`],
+        ['Fixed compensation', '<p>A fixed sum per late invoice for recovery costs: £40/£70/£100 in the UK, at least €40 in the EU. Also automatic.</p>'],
+        ['Contractual late fees', '<p>A fee or rate you agree in the contract. It replaces the statutory rate. In the UK it must be a "substantial remedy" or the statutory rate applies instead; penalty-style fees can be unenforceable.</p>'],
+        ['Which should you use?', '<p>If your contract says nothing, use statutory interest and compensation: they are clear, legally grounded and hard to dispute. If you want certainty up front, put a clause in your contract that refers to them.</p>'],
+      ],
+      faq: [
+        ['Can I add a flat £25 late fee to my invoices?', 'Only if it was agreed in the contract. Without that, claim statutory interest and the fixed compensation instead.'],
+        ['Do I have to charge interest?', 'No. It is your right, not an obligation, and you can waive it to keep a good relationship.'],
+      ],
+      links: [['Calculate statutory interest', '../../'], ['Legal payment terms by country', '../../payment-terms/']],
+    },
+  ];
+}

@@ -6,7 +6,7 @@ import { JURISDICTIONS } from '../src/jurisdictions.js';
 
 test('build emits a page per jurisdiction with no unfilled placeholders', async () => {
   const { LOCAL_LETTERS } = await import('../scripts/i18n.js');
-  assert.equal(build(), Object.keys(JURISDICTIONS).length * 2 + 6 + Object.keys(LOCAL_LETTERS).length); // + home, rates, legal, next-steps, about, payment-terms + local letters
+  assert.equal(build(), Object.keys(JURISDICTIONS).length * 2 + 7 + 5 + Object.keys(LOCAL_LETTERS).length); // + home, rates, legal, next-steps, about, payment-terms, guides index + 5 guides + local letters
   for (const code of ['', ...Object.keys(JURISDICTIONS).map((c) => `${c}/`)]) {
     const html = readFileSync(new URL(`../dist/${code}index.html`, import.meta.url), 'utf8');
     assert.doesNotMatch(html, /\{\{\w+\}\}/, code);
@@ -187,4 +187,15 @@ test('kit price and coverage come from one place and match the final PDF', async
     assert.doesNotMatch(read(f), /\$9/, f);
     assert.match(read(f), /Austria, Belgium/, f);
   }
+});
+
+test('guides: live figures, FAQ markup, no unfilled placeholders, linked from home', () => {
+  build();
+  const read = (f) => readFileSync(new URL(`../dist/${f}`, import.meta.url), 'utf8');
+  const uk = read('guides/charge-interest-late-invoice-uk/index.html');
+  assert.match(uk, /<b>\d+\.\d\d% a year<\/b>/);
+  assert.match(uk, /45 days late in the UK = £\d/);
+  assert.match(uk, /"@type":"FAQPage"/);
+  assert.doesNotMatch(uk + read('guides/germany-late-payment-interest-verzugszinsen/index.html'), /\{\{\w+\}\}|undefined|never claim/);
+  assert.match(read('index.html'), /href="guides\/">Guides/);
 });

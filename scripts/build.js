@@ -13,6 +13,7 @@ import { breadcrumbJsonLd, datasetJsonLd, faqJsonLd, webAppJsonLd } from './json
 import { nextStepsBody } from './next-steps-page.js';
 import { aboutBody } from './about.js';
 import { termsBody } from './terms-page.js';
+import { guides } from './guides.js';
 
 const SITE_URL = (process.env.SITE_URL || 'https://switchinrole-create.github.io/duepls/').replace(/\/?$/, '/');
 const OUT = new URL('../dist/', import.meta.url);
@@ -324,6 +325,34 @@ export function build({ payersCsv = process.env.PAYERS_CSV } = {}) {
     nav: '', kit: kitCard(), cta: '',
   }));
   urls.push(`${SITE_URL}next-steps/`);
+  const pct = (j) => (rateToday(j) === null ? 'the current statutory rate' : `${rateToday(j).toFixed(2)}%`);
+  const guideList = guides({
+    ukRate: pct(JURISDICTIONS.uk), deRate: pct(JURISDICTIONS.de), euRate: pct(JURISDICTIONS.eu),
+    ukExample: hookExample(JURISDICTIONS.uk, 2000), deExample: hookExample(JURISDICTIONS.de, 2500),
+  });
+  for (const g of guideList) {
+    const body = g.sections.map(([h, html]) => `<h2>${esc(h)}</h2>\n  ${html}`).join('\n  ')
+      + `\n  ${faqHtml(g.faq)}\n  <section class="card"><h2 style="margin-top:0">Free tools</h2><ul>${g.links.map(([t, href]) => `<li><a href="${href}">${esc(t)}</a></li>`).join('')}</ul></section>`
+      + '\n  <p class="small">General information, not legal advice. Rates update every 1 January and 1 July and this guide updates with them.</p>';
+    writePage(`guides/${g.slug}/index.html`, fill(pageTemplate, {
+      title: `${g.title} | DuePls`, description: g.description, h1: g.title, intro: g.intro,
+      canonical: `${SITE_URL}guides/${g.slug}/`, base: '../../',
+    }, {
+      crumb: '<a href="../">guides</a>', letters: body, nav: '<a href="../">All guides</a>', kit: kitCard(), cta: '',
+      head: faqJsonLd(g.faq) + breadcrumbJsonLd([['DuePls', SITE_URL], ['Guides', `${SITE_URL}guides/`], [g.title, `${SITE_URL}guides/${g.slug}/`]]),
+    }));
+    urls.push(`${SITE_URL}guides/${g.slug}/`);
+  }
+  writePage('guides/index.html', fill(pageTemplate, {
+    title: 'Late payment guides for freelancers and small businesses (UK & EU) | DuePls',
+    description: 'Plain-English guides: charging interest on late invoices, the £40/€40 compensation, German Verzugszinsen, what to do when a client won\'t pay, and late fees vs statutory interest.',
+    h1: 'Late payment guides', intro: 'Straight answers to the questions people ask when a client pays late.',
+    canonical: `${SITE_URL}guides/`, base: '../', crumb: 'guides',
+  }, {
+    letters: `<ul>${guideList.map((g) => `<li><a href="${g.slug}/">${esc(g.title)}</a><br><span class="small">${esc(g.description)}</span></li>`).join('')}</ul>`,
+    nav: '', kit: '', cta: '',
+  }));
+  urls.push(`${SITE_URL}guides/`);
   writePage('payment-terms/index.html', fill(pageTemplate, {
     title: 'Maximum payment terms by country: UK, EU, France, Germany, Spain | DuePls',
     description: 'How long a business client can legally take to pay: default terms, 60-day caps and what you can agree, in the UK, the EU, France, Germany and Spain. Plus how to protect yourself before you start.',
