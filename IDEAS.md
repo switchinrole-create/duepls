@@ -1,7 +1,7 @@
 # IDEAS (score /100, need ≥70)
 | Idea | Score | Status |
 |---|---|---|
-| DuePls: statutory late-payment calculator + auto-chasing | 72 | **LIVE** (10 countries, $9 kit on sale); decision on 27 Jan 2027 |
+| DuePls: statutory late-payment calculator + auto-chasing | 70 (re-scored 2026-11-29 vs the new 75 bar) | **LIVE, maintenance only.** Scores: demand 7, competition 5 (eubiztools, billr, getinvoicepdf), cost 9, recurring 4 (one-off $6 kit), moat 6, margin 9, desire 8, brand 6, infinite 7, good 9. Below 75: no new build here; raise recurring with Autopilot only if 27 Jan data shows demand |
 | Multi-jurisdiction invoice compliance checker (mandatory invoice fields per country, e-invoicing mandates) | 71 | Next adjacent: same buyer, expansion |
 | EES/ETIAS travel-day planner | 58 | Killed: crowded, plus an official EU calculator |
 | Tax-residency 183-day tracker | 55 | Killed: 10+ apps (183, Pebbles, Domicile365…) |
@@ -13,3 +13,4 @@
 | Rejected in the cycle-17 brainstorm | <70 | Rate calculator (crowded), invoice-field checker and reverse-charge wording (one-off, crowded), contract clause generator (no recurrence), slow-payer blacklist (defamation risk), public-sector complaints (the government does it) |
 | AU Payment Times Register pages (global expansion of /payers/) | — | **DEFERRED (2026-11-28, re-checked):** the site is CC BY 4.0 but excludes third-party-supplied content, which may cover entity-lodged reports; Excel-only; needs owner network approval. Revisit once the licence is confirmed and UK pages show traffic |
 | Localised calculators (DE/FR/ES/IT/NL) | — | **WAITING ON TEST:** build only if the local letter pages get impressions in those countries (Search Console, 27 Jan) |
+| NEXT: research cycle for a ≥75 opportunity | — | Required by the operating prompt; prefer recurring and monopolisable ideas that reuse our assets (open-data engine, letter loop, localisation) |

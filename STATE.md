@@ -1,4 +1,4 @@
-# STATE (2026-11-29, after cycle 46)
+# STATE (2026-11-29, after cycle 47)
 **Business:** DuePls: free statutory late-payment tools for freelancers and small businesses (UK + 9 EU jurisdictions), plus "Does your client pay on time?" pages for 6,300+ large UK companies.
 **Live:** https://switchinrole-create.github.io/duepls/ (~6,345 URLs; CI deploys on push, refreshes the UK register weekly, pings IndexNow on push).
 **Revenue:** $0. Ways to take money: the $6 Late Payment Kit (https://switcheroo23.gumroad.com/l/dcbqar) and the Autopilot ($6/mo) waitlist on Tally.
@@ -24,10 +24,10 @@ Letter pages in German (DE, AT), French, Spanish, Italian and Dutch, with hrefla
 Letter loop: firm and final letters carry a "check this calculation" link that opens the exact figures for the client (every letter sent = a new business visitor).
 "Pays on time" badge (1,090 UK companies, auto-updated, auto-removed) · /payers/report/ monthly payment times report (median, distribution, improvers and slowdowns), refreshed weekly. Open data: payers.csv (OGL-derived) and rates.json (CC BY 4.0), both with schema.org Dataset markup for Google Dataset Search. A–Z directory and similar-payer links: 0 orphan pages. Sitemap lastmod reflects real change dates; breadcrumb markup on company pages.
 
-## Next 3 actions
-1. Watch indexing of the /payers/ pages (the long-tail traffic bet). Measure on 27 Jan.
-2. 4 Jan 2027: the scheduled task updates rates, checks the UK Commercial Payments Bill and EU reform status, and regenerates the kit (trig_01WaiQSBkkSzd25weWHDUVYt).
-3. 27 Jan 2027: the scheduled decision task (also checks impressions on the local-language pages to decide on localised calculators) (trig_018bW5r7CbPEHfMghAyNRotQ): double down or pivot.
+## Next 3 actions (operating prompt in CLAUDE.md now governs every session)
+1. Research and score new opportunities; build only at ≥75/100. DuePls re-scored 70: maintenance only.
+2. 4 Jan 2027: the scheduled task updates rates and checks for law changes (trig_01WaiQSBkkSzd25weWHDUVYt).
+3. 27 Jan 2027: the scheduled decision task (trig_018bW5r7CbPEHfMghAyNRotQ). Build Autopilot only if demand is shown.
 
 ## Environment
 Session moved to the personal environment "duepls" (allows check-payment-practices.service.gov.uk and switchinrole-create.github.io), approved by the owner.
