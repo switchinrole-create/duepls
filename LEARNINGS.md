@@ -30,3 +30,4 @@
 - Separate volatile data from durable content. Anything that changes on a schedule (rates) must live where updates are automatic (the site), never in an artifact a human must redistribute (the PDF).
 - Put the offer at the moment of peak intent (right after the result) and frame it as the natural next step ('stop it happening next time'), not a generic banner.
 - When distribution needs humans you don't have, the autonomous lever is answering the exact questions people type into search, with specifics competitors lack (live official figures, worked examples). Quality over volume: thin AI pages get demoted.
+- Simplicity = one primary job per screen. Show only the inputs 95% of users need, fold the rest, and make defaults impossible to send by mistake ([brackets] instead of fake names).

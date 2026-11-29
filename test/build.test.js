@@ -152,7 +152,7 @@ test('share cards and real-number hooks', () => {
     assert.match(read(f), /<meta property="og:image" content="https:\/\/[^"]+og\.png">/, f);
     assert.match(read(f), /twitter:card" content="summary_large_image/, f);
   }
-  assert.match(read('de/index.html'), /a €2,500\.00 invoice paid 45 days late in Germany = €\d+\.\d\d extra/);
+  assert.match(read('de/index.html'), /a €2,500 invoice paid 45 days late in Germany = €\d+\.\d\d extra/);
   assert.match(read('index.html'), /<p class="lede">[^<]*45 days late in Germany = €\d/);
   assert.match(read('uk/index.html'), /late in the UK = £/);
   assert.doesNotMatch(read('index.html'), /Most freelancers never/);

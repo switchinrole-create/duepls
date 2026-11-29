@@ -53,7 +53,7 @@ function downloadSchedule() {
       amount: $('amount').value, dueDate: $('due').value, today: localIsoDate(), jurisdiction: j,
       letterVars: (r, asOf) => letterVars(j, r, asOf),
     });
-    const inv = $('inv').value || 'invoice';
+    const inv = /^\s*(\[|$)/.test($('inv').value) ? 'invoice' : $('inv').value;
     const events = plan.map((e) => ({
       uid: `${inv}-${e.tone}-${e.date}@duepls`.replace(/[^\w@.-]/g, '-'),
       date: e.date,

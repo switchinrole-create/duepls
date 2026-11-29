@@ -31,7 +31,8 @@ function hookExample(j, amount) {
     const due = new Date(Date.parse(`${today}T00:00:00Z`) - 45 * 86_400_000).toISOString().slice(0, 10);
     const r = calculate({ amount, dueDate: due, asOf: today, jurisdiction: j });
     const m = (n) => formatMoney(n, j.currency);
-    return `Example: a ${m(amount)} invoice paid 45 days late in ${({ uk: 'the UK', nl: 'the Netherlands', eu: 'the EU' })[Object.keys(JURISDICTIONS).find((k) => JURISDICTIONS[k] === j)] ?? j.name} = ${m(r.interest + r.compensation)} extra you can legally claim.`;
+    const whole = new Intl.NumberFormat('en', { style: 'currency', currency: j.currency, maximumFractionDigits: 0 }).format(amount);
+    return `Example: a ${whole} invoice paid 45 days late in ${({ uk: 'the UK', nl: 'the Netherlands', eu: 'the EU' })[Object.keys(JURISDICTIONS).find((k) => JURISDICTIONS[k] === j)] ?? j.name} = ${m(r.interest + r.compensation)} extra you can legally claim.`;
   } catch {
     return '';
   }
@@ -48,13 +49,12 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 
 function countryCopy(code, j) {
   const rate = rateToday(j); // null when the table isn't updated yet: omit the figure rather than guess
-  const rateText = rate === null ? '' : ` The statutory rate today is ${rate.toFixed(2)}% a year (${rateFormula(j)}).`;
-  const comp = j.compensation.text;
+  const rateText = rate === null ? '' : ` Statutory rate today: ${rate.toFixed(2)}% a year.`;
   return {
     title: `Late Payment Interest Calculator: ${j.name} | DuePls`,
-    description: `Work out statutory late-payment interest and compensation under ${j.law}, then send a reminder letter that cites the law. Free.`,
+    description: `Free calculator for late business invoices in ${j.name}: statutory interest plus ${j.compensation.short} compensation under ${j.law}.${rateText} Then send a reminder letter that cites the law.`,
     h1: `Late payment interest calculator: ${j.name}`,
-    lede: `When a business client pays late, ${j.law} gives you interest plus fixed compensation of ${comp}.${rateText} ${hookExample(j, j.currency === 'GBP' ? 2000 : 2500)} Work out your number, then send a reminder that cites the law.`,
+    lede: `${hookExample(j, j.currency === 'GBP' ? 2000 : 2500)} Find your number below, then send a reminder that cites the law.`.trim(),
   };
 }
 
@@ -62,7 +62,7 @@ const GLOBAL = {
   title: 'DuePls · Late Payment Interest Calculator for Freelancers',
   description: 'Free late payment interest calculator for freelancers in the UK and EU. Work out statutory interest and fixed compensation, then generate a reminder letter that cites the law.',
   h1: 'Late client? You\'re owed more than the invoice.',
-  lede: 'In the UK and EU the law adds interest and fixed compensation to every late business invoice, even if your contract says nothing about it. Find your number in one minute, then send a reminder that cites the law.',
+  lede: 'The law adds interest and fixed compensation to every late business invoice in the UK and EU, even if your contract says nothing.',
 };
 
 function faqFor(code, j) {
@@ -291,7 +291,7 @@ export function build({ payersCsv = process.env.PAYERS_CSV } = {}) {
   rmSync(OUT, { recursive: true, force: true });
   mkdirSync(OUT, { recursive: true });
   cpSync(new URL('../src/', import.meta.url), new URL('src/', OUT), { recursive: true });
-  writeFileSync(new URL('index.html', OUT), render({ ...GLOBAL, lede: `${GLOBAL.lede} ${hookExample(JURISDICTIONS.de, 2500)}` }, { country: 'uk', base: '', path: '', faq: faqFor() }));
+  writeFileSync(new URL('index.html', OUT), render({ ...GLOBAL, lede: `${GLOBAL.lede} ${hookExample(JURISDICTIONS.de, 2500)}`.trim() }, { country: 'uk', base: '', path: '', faq: faqFor() }));
   cpSync(new URL('../site/style.css', import.meta.url), new URL('style.css', OUT));
   cpSync(new URL('../site/og.png', import.meta.url), new URL('og.png', OUT));
   writePage('embed/index.html', readSite('embed.html'));

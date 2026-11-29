@@ -22,75 +22,70 @@
 </head>
 <body>
 <main data-country="{{country}}">
-  <p class="small">DuePls · for freelancers & small businesses</p>
+  <header class="top"><a class="brand" href="{{base}}">DuePls</a><span class="small"><a href="{{base}}guides/">Guides</a> · <a href="{{base}}payers/">Check a client</a></span></header>
   <h1>{{h1}}</h1>
   <p class="lede">{{lede}}</p>
-  <p class="small">✓ Rates checked {{checked}} against official central-bank and government sources · ✓ Free, no sign-up, and nothing you type leaves your browser · ✓ <a href="{{base}}about/">How we verify</a> · ✓ <a href="https://github.com/switchinrole-create/duepls" rel="noopener">Open source</a></p>
+  <p class="small trust">✓ Free, no sign-up · ✓ Rates checked {{checked}} against official sources · ✓ Nothing you type leaves your browser · <a href="{{base}}about/">How we verify</a></p>
   {{notice}}
 
   <section class="card" aria-label="Calculator">
     <div class="grid">
-      <div><label for="jur">Where you're based</label><select id="jur"></select></div>
-      <div><label for="amount">Invoice amount (incl. VAT)</label><input id="amount" type="number" min="0" step="0.01" value="2500"></div>
+      <div><label for="jur">Your country</label><select id="jur"></select></div>
+      <div><label for="amount">Invoice amount (incl. VAT)</label><input id="amount" type="number" min="0" step="0.01" value="2500" inputmode="decimal"></div>
       <div><label for="due">Due date</label><input id="due" type="date"></div>
-      <div><label for="asof">Calculate as of</label><input id="asof" type="date"></div>
-      <div><label for="ref" id="refLabel">Reference rate override (%, optional)</label><input id="ref" type="number" step="0.01" placeholder="automatic"></div>
     </div>
-    <p class="small" id="refNote"></p>
     <p class="err" id="err" role="alert"></p>
     <div id="out" aria-live="polite"></div>
+    <details class="more"><summary>Options: another date or a contract rate</summary>
+      <div class="grid">
+        <div><label for="asof">Calculate as of</label><input id="asof" type="date"></div>
+        <div><label for="ref" id="refLabel">Rate from your contract (%, optional)</label><input id="ref" type="number" step="0.01" placeholder="statutory" inputmode="decimal"></div>
+      </div>
+      <p class="small" id="refNote"></p>
+    </details>
   </section>
 
   <section class="card" aria-label="Reminder letter">
-    <h2 style="margin-top:0">Reminder letter</h2>
-    <p class="small">Prefer a blank template? <a href="{{letterLink}}">Copy-ready late payment letters</a>.</p>
-    <div class="grid">
-      <div><label for="client">Client name</label><input id="client" value="Acme Ltd"></div>
-      <div><label for="inv">Invoice number</label><input id="inv" value="INV-001"></div>
-      <div><label for="me">Your name</label><input id="me" value="Your Name"></div>
-    </div>
-    <div class="tabs" role="group" aria-label="Tone" id="tones" style="margin-top:14px"></div>
+    <h2 style="margin-top:0">Your reminder letter</h2>
+    <div class="tabs" role="group" aria-label="Tone" id="tones"></div>
+    <details class="more"><summary>Add client name, invoice number and your name</summary>
+      <div class="grid">
+        <div><label for="client">Client name</label><input id="client" value="[Client name]"></div>
+        <div><label for="inv">Invoice number</label><input id="inv" value="[Invoice number]"></div>
+        <div><label for="me">Your name</label><input id="me" value="[Your name]"></div>
+      </div>
+    </details>
     <textarea id="letter" aria-label="Letter text"></textarea>
     <p><button class="primary" id="copy">Copy letter</button> <a class="btn" id="mail" href="#">Open in email</a></p>
-    <p class="small">Final notice ignored? <a href="{{base}}next-steps/">See what to do next: small claims and payment orders →</a></p>
-    <p><button id="schedule">📅 Add reminder schedule to my calendar</button></p>
-    <p class="small" id="scheduleNote">Downloads a calendar file with the friendly, firm and final reminders for days 3, 14 and 30 after the due date (moved to Monday if one falls on a weekend). Each one has its letter ready to copy. Nothing is uploaded.</p>
+    <p class="small"><button class="link" id="schedule">📅 Add all three reminders to my calendar</button> · <a href="{{base}}next-steps/">They still won't pay?</a> · <a href="{{letterLink}}">Blank templates</a></p>
+    <p class="small" id="scheduleNote"></p>
   </section>
 
   <section class="card" aria-label="Kit" id="kitSection" hidden>
-    <h2 style="margin-top:0">The Late Payment Kit: {{kitprice}}</h2>
-    <p>Everything on this site is free. The kit is for people who want it all in one ready-to-use document. It covers the UK, Ireland, Germany, Austria, Belgium, France, the Netherlands, Spain, Italy and the general EU rules.</p>
-    <ul>
-      <li><b>A contract clause for each country</b> that makes clients agree to late-payment interest before work starts. This is the part that prevents late payment in the first place.</li>
-      <li>The friendly, firm and final reminder letters for each country, ready to fill in.</li>
-      <li>A day-by-day plan from the due date to small claims, and the rules that make claims stick (B2B only, invoice incl. VAT, keep it in writing).</li>
-    </ul>
-    <details><summary>See a free sample: the UK contract clause</summary>
+    <h2 style="margin-top:0">Stop it happening again: the Late Payment Kit, {{kitprice}}</h2>
+    <p>A contract clause for each country that makes clients agree to late-payment interest <b>before</b> you start, plus every reminder letter and a step-by-step plan to small claims. Covers the UK, Ireland, Germany, Austria, Belgium, France, the Netherlands, Spain, Italy and the general EU rules.</p>
+    <details><summary>Read a free sample: the UK contract clause</summary>
       <pre class="letter">Payment terms. Invoices are payable within [30] days of the invoice date by bank transfer to the account shown on the invoice. If any amount is not paid by its due date, [Your business name] is entitled, without further notice, to statutory interest under the Late Payment of Commercial Debts (Interest) Act 1998 and to fixed compensation for recovery costs of £40 for debts under £1,000, £70 up to £9,999.99 and £100 from £10,000, in addition to any other reasonable recovery costs. [Your business name] may pause work on the project while any invoice is more than [14] days overdue.</pre>
     </details>
     <p><a class="btn primary" id="kitLink" href="#" target="_blank" rel="noopener">Get the kit ({{kitprice}})</a></p>
-    <p class="small">Instant PDF download, sold and processed securely by Gumroad. If the kit is defective or not as described, you get a refund (see <a href="{{base}}legal/">terms</a>). The kit contains no rates that go out of date: it points to this site, which is updated every January and July. General information, not legal advice.</p>
-  </section>
-
-  <section class="card" aria-label="Pro">
-    <h2 style="margin-top:0">Coming next: DuePls Autopilot</h2>
-    <p><b>Not available yet.</b> We're planning a service that would send the friendly, firm and final reminders for you on schedule, recalculate the interest daily and stop when you mark the invoice paid.</p>
-    <p>Planned price: $6/month, locked for people on the waitlist. Joining is free and asks only for your email and country. <b>No payment is taken now.</b> We'll only build it if enough people want it.</p>
-    <p><a class="btn" id="proLink" href="#" target="_blank" rel="noopener" hidden>Join the waitlist (free)</a><span class="small" id="proSoon">Waitlist opens soon.</span></p>
-  </section>
-
-  <section class="card" aria-label="Embed">
-    <h2 style="margin-top:0">Add this calculator to your site</h2>
-    <p>Run a blog, an accountancy practice or a freelancer community? Paste this code into your page. It's free, and every visitor's figures stay in their own browser.</p>
-    <textarea id="embedCode" readonly style="min-height:110px" aria-label="Embed code">{{embed}}</textarea>
+    <p class="small">Instant PDF via Gumroad's secure checkout. Refund if it's defective or not as described (<a href="{{base}}legal/">terms</a>). No rates inside that go out of date.</p>
   </section>
 
   {{faq}}
-  <h2>How it's calculated</h2>
-  <p>Interest = invoice amount × (reference rate + statutory margin) × days late ÷ 365. In the EU the reference rate is updated every six months and each period uses its own rate. In the UK one rate applies to the whole debt: the one in force when it became overdue. On top of the interest you can claim fixed compensation for each late invoice: £40, £70 or £100 in the UK depending on the invoice amount, and at least €40 in the EU.</p>
-  <p class="small">Calculators by country: {{nav}} · <a href="{{base}}rates/">All rates in one table</a> · <a href="{{base}}payers/">Does your client pay on time?</a> · <a href="{{base}}payment-terms/">Legal payment terms</a> · <a href="{{base}}guides/">Guides</a></p>
-  <p class="small"><a href="{{base}}about/">About and methodology</a> · <a href="{{base}}legal/">Privacy, terms and corrections</a></p>
-  <p class="small">This is general information, not legal advice. The statutory rules apply to business-to-business debts, and a rate agreed in your contract may replace them. Check the reference rate against the official source linked above before you send anything.</p>
+  <details class="more"><summary>How it's calculated</summary>
+    <p>Interest = invoice amount × (reference rate + statutory margin) × days late ÷ 365. In the EU the reference rate is updated every six months and each period uses its own rate. In the UK one rate applies to the whole debt: the one in force when it became overdue. On top of the interest you can claim fixed compensation for each late invoice: £40, £70 or £100 in the UK depending on the invoice amount, and at least €40 in the EU.</p>
+  </details>
+
+  <footer class="small">
+    <p>Calculators by country: {{nav}} · <a href="{{base}}rates/">All rates in one table</a> · <a href="{{base}}payers/">Does your client pay on time?</a> · <a href="{{base}}payment-terms/">Legal payment terms</a> · <a href="{{base}}guides/">Guides</a></p>
+    <p><a href="{{base}}about/">About and methodology</a> · <a href="{{base}}legal/">Privacy, terms and corrections</a> · <a href="https://github.com/switchinrole-create/duepls" rel="noopener">Open source</a></p>
+    <p>Coming later: Autopilot, automatic reminders. Not available yet. The waitlist is free. No payment is taken now. <a id="proLink" href="#" target="_blank" rel="noopener" hidden>Join the waitlist</a><span id="proSoon">Waitlist opens soon.</span></p>
+    <details><summary>Add this calculator to your website</summary>
+      <p>Free for blogs, accountants and freelancer communities. Visitors' figures stay in their own browser.</p>
+      <textarea id="embedCode" readonly style="min-height:110px" aria-label="Embed code">{{embed}}</textarea>
+    </details>
+    <p>General information, not legal advice. The statutory rules apply to business-to-business debts, and a rate agreed in your contract may replace them.</p>
+  </footer>
 </main>
 <script type="module" src="{{base}}src/app.js"></script>
 </body>
