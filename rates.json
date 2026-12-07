@@ -1,0 +1,118 @@
+{
+  "checked": "2026-11-28",
+  "asOf": "2026-12-07",
+  "note": "Statutory interest for late business-to-business payments. General information, not legal advice.",
+  "jurisdictions": [
+    {
+      "code": "uk",
+      "name": "United Kingdom",
+      "currency": "GBP",
+      "law": "the Late Payment of Commercial Debts (Interest) Act 1998",
+      "ratePercent": 11.75,
+      "formula": "Bank of England base rate + 8 points",
+      "rateFixedAtDueDate": true,
+      "compensation": "£40 for debts under £1,000, £70 up to £9,999.99 and £100 from £10,000",
+      "source": "https://www.bankofengland.co.uk/monetary-policy/the-interest-rate-bank-rate"
+    },
+    {
+      "code": "ie",
+      "name": "Ireland",
+      "currency": "EUR",
+      "law": "the European Communities (Late Payment in Commercial Transactions) Regulations 2012",
+      "ratePercent": 10.4,
+      "formula": "ECB main refinancing rate + 8 points",
+      "rateFixedAtDueDate": false,
+      "compensation": "€40 for debts up to €1,000, €70 up to €10,000 and €100 above that",
+      "source": "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/key_ecb_interest_rates/html/index.en.html"
+    },
+    {
+      "code": "de",
+      "name": "Germany",
+      "currency": "EUR",
+      "law": "§ 288 (2) and (5) BGB",
+      "ratePercent": 10.52,
+      "formula": "Basiszinssatz (Bundesbank) + 9 points",
+      "rateFixedAtDueDate": false,
+      "compensation": "€40 per late invoice",
+      "source": "https://www.bundesbank.de/en/bundesbank/organisation/agb-and-regulations/basic-rate-of-interest-622820"
+    },
+    {
+      "code": "fr",
+      "name": "France",
+      "currency": "EUR",
+      "law": "article L441-10 of the Code de commerce",
+      "ratePercent": 12.4,
+      "formula": "ECB main refinancing rate + 10 points",
+      "rateFixedAtDueDate": false,
+      "compensation": "€40 per late invoice",
+      "source": "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/key_ecb_interest_rates/html/index.en.html"
+    },
+    {
+      "code": "at",
+      "name": "Austria",
+      "currency": "EUR",
+      "law": "§ 456 and § 458 of the Unternehmensgesetzbuch (UGB)",
+      "ratePercent": 10.73,
+      "formula": "Basiszinssatz (Oesterreichische Nationalbank) + 9.2 points",
+      "rateFixedAtDueDate": false,
+      "compensation": "€40 per late invoice",
+      "source": "https://www.oenb.at/Service/Zins--und-Wechselkurse/Anknuepfungszinssaetze.html"
+    },
+    {
+      "code": "be",
+      "name": "Belgium",
+      "currency": "EUR",
+      "law": "the Law of 2 August 2002 on combating late payment in commercial transactions",
+      "ratePercent": 10.5,
+      "formula": "ECB rate + 8 points, rounded up to the next half point, published in the Moniteur belge",
+      "rateFixedAtDueDate": false,
+      "compensation": "€40 per late invoice",
+      "source": "https://e-justice.europa.eu/topics/taking-legal-action/where-and-how/interest-rates/be_fr"
+    },
+    {
+      "code": "nl",
+      "name": "Netherlands",
+      "currency": "EUR",
+      "law": "article 6:119a of the Burgerlijk Wetboek",
+      "ratePercent": 10.4,
+      "formula": "ECB main refinancing rate + 8 points",
+      "rateFixedAtDueDate": false,
+      "compensation": "€40 per late invoice",
+      "source": "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/key_ecb_interest_rates/html/index.en.html"
+    },
+    {
+      "code": "es",
+      "name": "Spain",
+      "currency": "EUR",
+      "law": "Ley 3/2004 on late payment in commercial transactions",
+      "ratePercent": 10.4,
+      "formula": "ECB main refinancing rate + 8 points",
+      "rateFixedAtDueDate": false,
+      "compensation": "€40 per late invoice",
+      "source": "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/key_ecb_interest_rates/html/index.en.html"
+    },
+    {
+      "code": "it",
+      "name": "Italy",
+      "currency": "EUR",
+      "law": "Decreto Legislativo 231/2002",
+      "ratePercent": 10.4,
+      "formula": "ECB main refinancing rate + 8 points",
+      "rateFixedAtDueDate": false,
+      "compensation": "€40 per late invoice",
+      "source": "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/key_ecb_interest_rates/html/index.en.html"
+    },
+    {
+      "code": "eu",
+      "name": "Other EU country",
+      "currency": "EUR",
+      "law": "Directive 2011/7/EU on combating late payment",
+      "ratePercent": 10.4,
+      "formula": "ECB main refinancing rate + 8 points",
+      "rateFixedAtDueDate": false,
+      "compensation": "€40 per late invoice",
+      "source": "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/key_ecb_interest_rates/html/index.en.html",
+      "caveat": "This uses the EU Directive's default (ECB rate + 8 points, in euros). Many countries set their own: non-euro countries such as Poland, Czechia, Sweden, Denmark, Hungary and Romania use their national central bank's rate and currency, and some euro countries differ too. Check your national statutory rate and enter it in the rate box."
+    }
+  ]
+}
