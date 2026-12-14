@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%227%22 fill=%22%230f766e%22/%3E%3Ctext x=%2216%22 y=%2222%22 font-family=%22Arial%22 font-size=%2216%22 font-weight=%22700%22 fill=%22white%22 text-anchor=%22middle%22%3E%E2%82%AC%3C/text%3E%3C/svg%3E">
+<meta name="google-site-verification" content="1EIrKUVQxVopX1y6UBbVY49kWSt284gLlkenZ3PPYTU" />
+<title>Late Payment Interest Calculator: United Kingdom | DuePls</title>
+<meta name="description" content="Free calculator for late business invoices in United Kingdom: statutory interest plus £40, £70 or £100 compensation under the Late Payment of Commercial Debts (Interest) Act 1998. Statutory rate today: 11.75% a year. Then send a reminder letter that cites the law.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="DuePls">
+<meta property="og:title" content="Late Payment Interest Calculator: United Kingdom | DuePls">
+<meta property="og:description" content="Free calculator for late business invoices in United Kingdom: statutory interest plus £40, £70 or £100 compensation under the Late Payment of Commercial Debts (Interest) Act 1998. Statutory rate today: 11.75% a year. Then send a reminder letter that cites the law.">
+<meta property="og:url" content="https://switchinrole-create.github.io/duepls/uk/">
+<meta property="og:image" content="https://switchinrole-create.github.io/duepls/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://switchinrole-create.github.io/duepls/uk/">
+<link rel="stylesheet" href="../style.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Can I charge interest on a late invoice in the UK?","acceptedAnswer":{"@type":"Answer","text":"Yes, if your client is a business. the Late Payment of Commercial Debts (Interest) Act 1998 gives you statutory interest and fixed compensation automatically, even if your contract is silent. A rate agreed in the contract can replace the statutory one."}},{"@type":"Question","name":"What is the late payment interest rate in the UK?","acceptedAnswer":{"@type":"Answer","text":"For debts late today it is 11.75% a year (Bank of England base rate + 8 points). The rate in force on the day the debt became overdue applies for its whole life."}},{"@type":"Question","name":"How much compensation can I claim in the UK?","acceptedAnswer":{"@type":"Answer","text":"£40 for debts under £1,000, £70 up to £9,999.99 and £100 from £10,000, plus reasonable recovery costs above that."}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Late payment interest calculator: United Kingdom","url":"https://switchinrole-create.github.io/duepls/uk/","description":"Free calculator for late business invoices in United Kingdom: statutory interest plus £40, £70 or £100 compensation under the Late Payment of Commercial Debts (Interest) Act 1998. Statutory rate today: 11.75% a year. Then send a reminder letter that cites the law.","applicationCategory":"FinanceApplication","operatingSystem":"Any","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+</head>
+<body>
+<main data-country="uk">
+  <header class="top"><a class="brand" href="../">DuePls</a><span class="small"><a href="../guides/">Guides</a> · <a href="../payers/">Check a client</a></span></header>
+  <h1>Late payment interest calculator: United Kingdom</h1>
+  <p class="lede">Example: a £2,000 invoice paid 45 days late in the UK = £98.97 extra you can legally claim. Find your number below, then send a reminder that cites the law.</p>
+  <p class="small trust">✓ Free, no sign-up · ✓ Rates checked 2026-11-28 against official sources · ✓ Nothing you type leaves your browser · <a href="../about/">How we verify</a></p>
+  <p class="card small">Coming change, not yet law: the Commercial Payments Bill passed the House of Lords on 20 October 2026 and moves to the House of Commons. As drafted it caps private-sector payment terms at 60 days (30 days for public authorities). The current rules above still apply until it receives Royal Assent and comes into force. <a href="https://lordslibrary.parliament.uk/research-briefings/lln-2026-0049/" rel="noopener">House of Lords Library</a></p>
+
+  <section class="card" aria-label="Calculator">
+    <div class="grid">
+      <div><label for="jur">Your country</label><select id="jur"></select></div>
+      <div><label for="amount">Invoice amount (incl. VAT)</label><input id="amount" type="number" min="0" step="0.01" value="2500" inputmode="decimal"></div>
+      <div><label for="due">Due date</label><input id="due" type="date"></div>
+    </div>
+    <p class="small" id="sharedNote" hidden></p>
+    <p class="err" id="err" role="alert"></p>
+    <div id="out" aria-live="polite"></div>
+    <details class="more"><summary>Options: another date or a contract rate</summary>
+      <div class="grid">
+        <div><label for="asof">Calculate as of</label><input id="asof" type="date"></div>
+        <div><label for="ref" id="refLabel">Rate from your contract (%, optional)</label><input id="ref" type="number" step="0.01" placeholder="statutory" inputmode="decimal"></div>
+      </div>
+      <p class="small" id="refNote"></p>
+    </details>
+  </section>
+
+  <section class="card" aria-label="Reminder letter">
+    <h2 style="margin-top:0">Your reminder letter</h2>
+    <div class="tabs" role="group" aria-label="Tone" id="tones"></div>
+    <details class="more"><summary>Add client name, invoice number and your name</summary>
+      <div class="grid">
+        <div><label for="client">Client name</label><input id="client" value="[Client name]"></div>
+        <div><label for="inv">Invoice number</label><input id="inv" value="[Invoice number]"></div>
+        <div><label for="me">Your name</label><input id="me" value="[Your name]"></div>
+      </div>
+    </details>
+    <textarea id="letter" aria-label="Letter text"></textarea>
+    <p class="small"><label style="display:inline"><input id="verify" type="checkbox" checked style="width:auto"> Add a link so your client can check the figures (firm and final letters; contains only the country, amount and dates)</label></p>
+    <p><button class="primary" id="copy">Copy letter</button> <a class="btn" id="mail" href="#">Open in email</a></p>
+    <p class="small"><button class="link" id="schedule">📅 Add all three reminders to my calendar</button> · <a href="../next-steps/">They still won't pay?</a> · <a href="late-payment-letter/">Blank templates</a></p>
+    <p class="small" id="scheduleNote"></p>
+  </section>
+
+  <section class="card" aria-label="Kit" id="kitSection" hidden>
+    <h2 style="margin-top:0">Stop it happening again: the Late Payment Kit, $6</h2>
+    <p>A contract clause for each country that makes clients agree to late-payment interest <b>before</b> you start, plus every reminder letter and a step-by-step plan to small claims. Covers the UK, Ireland, Germany, Austria, Belgium, France, the Netherlands, Spain, Italy and the general EU rules.</p>
+    <details><summary>Read a free sample: the UK contract clause</summary>
+      <pre class="letter">Payment terms. Invoices are payable within [30] days of the invoice date by bank transfer to the account shown on the invoice. If any amount is not paid by its due date, [Your business name] is entitled, without further notice, to statutory interest under the Late Payment of Commercial Debts (Interest) Act 1998 and to fixed compensation for recovery costs of £40 for debts under £1,000, £70 up to £9,999.99 and £100 from £10,000, in addition to any other reasonable recovery costs. [Your business name] may pause work on the project while any invoice is more than [14] days overdue.</pre>
+    </details>
+    <p><a class="btn primary" id="kitLink" href="#" target="_blank" rel="noopener">Get the kit ($6)</a></p>
+    <p class="small">Instant PDF via Gumroad's secure checkout. Refund if it's defective or not as described (<a href="../legal/">terms</a>). No rates inside that go out of date.</p>
+  </section>
+
+  <h2>Frequently asked questions</h2>
+  <h3>Can I charge interest on a late invoice in the UK?</h3>
+  <p>Yes, if your client is a business. the Late Payment of Commercial Debts (Interest) Act 1998 gives you statutory interest and fixed compensation automatically, even if your contract is silent. A rate agreed in the contract can replace the statutory one.</p>
+  <h3>What is the late payment interest rate in the UK?</h3>
+  <p>For debts late today it is 11.75% a year (Bank of England base rate + 8 points). The rate in force on the day the debt became overdue applies for its whole life.</p>
+  <h3>How much compensation can I claim in the UK?</h3>
+  <p>£40 for debts under £1,000, £70 up to £9,999.99 and £100 from £10,000, plus reasonable recovery costs above that.</p>
+  <details class="more"><summary>How it's calculated</summary>
+    <p>Interest = invoice amount × (reference rate + statutory margin) × days late ÷ 365. In the EU the reference rate is updated every six months and each period uses its own rate. In the UK one rate applies to the whole debt: the one in force when it became overdue. On top of the interest you can claim fixed compensation for each late invoice: £40, £70 or £100 in the UK depending on the invoice amount, and at least €40 in the EU.</p>
+  </details>
+
+  <footer class="small">
+    <p>Calculators by country: <a href="../uk/">United Kingdom</a> · <a href="../ie/">Ireland</a> · <a href="../de/">Germany</a> · <a href="../fr/">France</a> · <a href="../at/">Austria</a> · <a href="../be/">Belgium</a> · <a href="../nl/">Netherlands</a> · <a href="../es/">Spain</a> · <a href="../it/">Italy</a> · <a href="../eu/">Other EU country</a> · <a href="../rates/">All rates in one table</a> · <a href="../payers/">Does your client pay on time?</a> · <a href="../payment-terms/">Legal payment terms</a> · <a href="../guides/">Guides</a></p>
+    <p><a href="../about/">About and methodology</a> · <a href="../legal/">Privacy, terms and corrections</a> · <a href="https://github.com/switchinrole-create/duepls" rel="noopener">Open source</a></p>
+    <p>Coming later: Autopilot, automatic reminders. Not available yet. The waitlist is free. No payment is taken now. <a id="proLink" href="#" target="_blank" rel="noopener" hidden>Join the waitlist</a><span id="proSoon">Waitlist opens soon.</span></p>
+    <details><summary>Add this calculator to your website</summary>
+      <p>Free for blogs, accountants and freelancer communities. Visitors' figures stay in their own browser.</p>
+      <textarea id="embedCode" readonly style="min-height:110px" aria-label="Embed code">&lt;iframe src=&quot;https://switchinrole-create.github.io/duepls/embed/?c=uk&quot; title=&quot;Late payment interest calculator&quot; width=&quot;100%&quot; height=&quot;230&quot; style=&quot;border:1px solid #e4e4de;border-radius:8px&quot; loading=&quot;lazy&quot;&gt;&lt;/iframe&gt;
+&lt;p style=&quot;font-size:12px&quot;&gt;Calculator by &lt;a href=&quot;https://switchinrole-create.github.io/duepls/uk/&quot;&gt;DuePls late payment interest calculator&lt;/a&gt;&lt;/p&gt;</textarea>
+    </details>
+    <p>General information, not legal advice. The statutory rules apply to business-to-business debts, and a rate agreed in your contract may replace them.</p>
+  </footer>
+</main>
+<script type="module" src="../src/app.js"></script>
+</body>
+</html>
