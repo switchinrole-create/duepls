@@ -25,6 +25,7 @@ Letter loop: firm and final letters carry a "check this calculation" link that o
 "Pays on time" badge (1,090 UK companies, auto-updated, auto-removed) · /payers/report/ monthly payment times report (median, distribution, improvers and slowdowns), refreshed weekly. Open data: payers.csv (OGL-derived) and rates.json (CC BY 4.0), both with schema.org Dataset markup for Google Dataset Search. A–Z directory and similar-payer links: 0 orphan pages. Sitemap lastmod reflects real change dates; breadcrumb markup on company pages.
 
 ## Next 3 actions (operating prompt in CLAUDE.md now governs every session)
+0. Shorts channel reboot (owner directive): build the Blender + TTS + ffmpeg pipeline and episode 1 from lab/PLAN.md.
 1. Research and score new opportunities; build only at ≥75/100. DuePls re-scored 70: maintenance only.
 2. 4 Jan 2027: the scheduled task updates rates and checks for law changes (trig_01WaiQSBkkSzd25weWHDUVYt).
 3. 27 Jan 2027: the scheduled decision task (trig_018bW5r7CbPEHfMghAyNRotQ). Build Autopilot only if demand is shown.

@@ -32,3 +32,4 @@
 - When distribution needs humans you don't have, the autonomous lever is answering the exact questions people type into search, with specifics competitors lack (live official figures, worked examples). Quality over volume: thin AI pages get demoted.
 - Simplicity = one primary job per screen. Show only the inputs 95% of users need, fold the rest, and make defaults impossible to send by mistake ([brackets] instead of fake names).
 - The most powerful distribution is inside the product: when using it necessarily reaches a new person (an invite, a signature request, a letter), make that touchpoint useful to the recipient (verify the figures) and it becomes a growth loop without any marketing.
+- A Short is decided in its first 0.5 seconds: open on motion and the subject, never a dark title card; keep captions in the centre band (y≈700–1150 of 1920), because the bottom ~25% and right edge sit under the Shorts UI.

@@ -13,4 +13,5 @@
 | Rejected in the cycle-17 brainstorm | <70 | Rate calculator (crowded), invoice-field checker and reverse-charge wording (one-off, crowded), contract clause generator (no recurrence), slow-payer blacklist (defamation risk), public-sector complaints (the government does it) |
 | AU Payment Times Register pages (global expansion of /payers/) | — | **DEFERRED (2026-11-28, re-checked):** the site is CC BY 4.0 but excludes third-party-supplied content, which may cover entity-lodged reports; Excel-only; needs owner network approval. Revisit once the licence is confirmed and UK pages show traffic |
 | Localised calculators (DE/FR/ES/IT/NL) | — | **WAITING ON TEST:** build only if the local letter pages get impressions in those countries (Search Console, 27 Jan) |
+| 괴생물 리그 (Shorts channel reboot) | 64 | **ACTIVE by owner directive (2026-12-16).** Kill: after 15 uploads, median viewed-vs-swiped <45% and no Short >1,000 views |
 | NEXT: research cycle for a ≥75 opportunity | — | Required by the operating prompt; prefer recurring and monopolisable ideas that reuse our assets (open-data engine, letter loop, localisation) |
