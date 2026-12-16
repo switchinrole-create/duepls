@@ -1,0 +1,147 @@
+"""Procedural sound effects and a light beat. Everything is synthesized, so there is no licence to track."""
+import numpy as np
+from scipy.signal import butter, sosfilt
+
+SR = 44100
+_rng = np.random.default_rng(3)
+
+
+def _t(sec):
+    return np.arange(int(sec * SR)) / SR
+
+
+def _env(n, attack=0.005, decay=6.0):
+    t = np.arange(n) / SR
+    return np.minimum(t / attack, 1.0) * np.exp(-decay * t)
+
+
+def _band(x, lo, hi):
+    return sosfilt(butter(2, [lo, hi], "bandpass", fs=SR, output="sos"), x)
+
+
+def _sweep(f0, f1, sec):
+    f = np.geomspace(f0, f1, int(sec * SR))
+    return np.sin(2 * np.pi * np.cumsum(f) / SR)
+
+
+def _bell(freq, sec=0.9, decay=5.0):
+    t = _t(sec)
+    tone = np.sin(2 * np.pi * freq * t) + 0.4 * np.sin(2 * np.pi * freq * 2.76 * t)
+    return tone * _env(len(t), 0.002, decay)
+
+
+def _cat(*parts, gap=0.0):
+    out = []
+    for p in parts:
+        out += [p, np.zeros(int(gap * SR))]
+    return np.concatenate(out)
+
+
+def whoosh():
+    n = int(0.4 * SR)
+    shape = np.sin(np.linspace(0, np.pi, n)) ** 2
+    return _band(_rng.standard_normal(n), 300, 5000) * shape * 0.5
+
+
+def pop():
+    return _sweep(500, 1400, 0.07) * _env(int(0.07 * SR), 0.001, 40) * 0.8
+
+
+def boom():
+    n = int(1.0 * SR)
+    body = _sweep(110, 35, 1.0) * _env(n, 0.003, 3.5)
+    hit = _band(_rng.standard_normal(n), 40, 400) * _env(n, 0.001, 18)
+    return (body + 0.6 * hit) * 0.9
+
+
+def ding():
+    return _bell(1320) * 0.45
+
+
+def cash():
+    click = _band(_rng.standard_normal(int(0.03 * SR)), 2000, 8000) * 0.6
+    return _cat(click, _bell(1760, 0.25, 12) * 0.4, _bell(2093, 0.8) * 0.4, gap=0.03)
+
+
+def typing():
+    parts = []
+    for _ in range(9):
+        c = _band(_rng.standard_normal(int(0.012 * SR)), 1500, 7000) * _env(int(0.012 * SR), 0.0005, 300)
+        parts.append(c * 0.5)
+        parts.append(np.zeros(int(_rng.uniform(0.04, 0.11) * SR)))
+    return np.concatenate(parts)
+
+
+def riser():
+    n = int(1.2 * SR)
+    ramp = np.linspace(0, 1, n) ** 2
+    return (_sweep(200, 1600, 1.2) * 0.3 + _band(_rng.standard_normal(n), 800, 6000) * 0.4) * ramp * 0.6
+
+
+def scratch():
+    n = int(0.45 * SR)
+    t = np.arange(n) / SR
+    wobble = np.sin(2 * np.pi * (300 + 900 * np.abs(np.sin(2 * np.pi * 7 * t))) * t)
+    return wobble * _band(_rng.standard_normal(n), 300, 3000) * np.exp(-3 * t) * 0.8
+
+
+def boing():
+    n = int(0.5 * SR)
+    t = np.arange(n) / SR
+    f = 220 + 140 * np.sin(2 * np.pi * 12 * t) * np.exp(-5 * t)
+    return np.sin(2 * np.pi * np.cumsum(f) / SR) * _env(n, 0.002, 6) * 0.6
+
+
+def doorbell():
+    return _cat(_bell(659, 0.5, 4) * 0.45, _bell(523, 0.9, 4) * 0.45)
+
+
+def chime():
+    notes = [_bell(f, 0.7, 6) * 0.3 for f in (784, 988, 1175)]
+    out = np.zeros(int(1.0 * SR))
+    for i, x in enumerate(notes):
+        s = int(i * 0.09 * SR)
+        out[s:s + len(x)] += x
+    return out
+
+
+def party():
+    out = np.zeros(int(1.0 * SR))
+    out[: int(0.07 * SR)] += pop()
+    for _ in range(12):
+        s = int(_rng.uniform(0.05, 0.6) * SR)
+        x = _bell(_rng.uniform(2000, 4200), 0.25, 18) * 0.15
+        out[s:s + len(x)] += x
+    return out
+
+
+def sting():
+    lo = boom() * 0.6
+    up = _cat(_bell(523, 0.25, 8) * 0.35, _bell(784, 0.9, 4) * 0.4)
+    out = np.zeros(max(len(lo), len(up)))
+    out[: len(lo)] += lo
+    out[: len(up)] += up
+    return out
+
+
+def beat(sec, bpm=118):
+    """Quiet kick/hat loop to keep energy under the narration."""
+    out = np.zeros(int(sec * SR))
+    step = 60 / bpm
+    kick = _sweep(130, 45, 0.18) * _env(int(0.18 * SR), 0.001, 18)
+    hat = sosfilt(butter(2, 7000, "highpass", fs=SR, output="sos"),
+                  _rng.standard_normal(int(0.03 * SR))) * _env(int(0.03 * SR), 0.0005, 120)
+    k = 0
+    while k * step < sec:
+        s = int(k * step * SR)
+        x = kick if k % 2 == 0 else kick * 0.7
+        out[s:s + len(x)] += x[: len(out) - s]
+        h = int((k + 0.5) * step * SR)
+        if h < len(out):
+            out[h:h + len(hat)] += hat[: len(out) - h] * 0.5
+        k += 1
+    return out * 0.35
+
+
+EFFECTS = {f.__name__: f for f in (whoosh, pop, boom, ding, cash, typing, riser, scratch,
+                                   boing, doorbell, chime, party, sting)}

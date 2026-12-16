@@ -1,0 +1,13 @@
+# 확신실험실 Shorts pipeline
+Story JSON → narrated 1080×1920 Short with word-by-word captions in the safe zone, emoji scenes, SFX and a ducked beat. Runs free on CPU.
+
+```
+./fetch_models.sh                      # Supertonic 2 voice model (OpenRAIL: disclose AI voice)
+pip install onnxruntime soundfile scipy faster-whisper pillow numpy
+python3 render.py stories/ep01_pizza.json --preview   # one PNG per beat
+python3 render.py stories/ep01_pizza.json             # out/ep01_pizza.mp4 (~3 min)
+```
+
+- **tts.py**: own ONNX inference for Supertonic 2. **qa.py**: every narrated line is transcribed by Whisper and must match the script (≥0.96). Otherwise it is re-synthesized, slower if needed, or the build fails. This catches mumbled numbers and brand names.
+- **sfx.py**: all sound effects are synthesized (no licences). **render.py**: layout constants (`SAFE_BOTTOM`, `CAPTION_Y`…) are the single source of truth for the safe zone.
+- Story rules: true stories with ≥2 independent sources listed in `description`; `say` writes numbers in Hangul; captions ≤2 short lines, `*highlight*` one key word; hook beat first, humble lesson last, brand outro.

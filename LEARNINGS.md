@@ -33,3 +33,5 @@
 - Simplicity = one primary job per screen. Show only the inputs 95% of users need, fold the rest, and make defaults impossible to send by mistake ([brackets] instead of fake names).
 - The most powerful distribution is inside the product: when using it necessarily reaches a new person (an invite, a signature request, a letter), make that touchpoint useful to the recipient (verify the figures) and it becomes a growth loop without any marketing.
 - A Short is decided in its first 0.5 seconds: open on motion and the subject, never a dark title card; keep captions in the centre band (y≈700–1150 of 1920), because the bottom ~25% and right edge sit under the Shorts UI.
+- Never trust a synthetic voice by ear or by script: transcribe it back and diff against the script. At 1.4× speed the same line slurred or passed depending on the random seed, and a slurred number ("15년" heard as "10년") is a factual error.
+- Benchmark before building: the owner's story reel (썰냥우체국 001) lost 53% of viewers in 3 s with 14 s average watch. The first frame must already show the whole hook (full sentence + subject), not build up to it.
