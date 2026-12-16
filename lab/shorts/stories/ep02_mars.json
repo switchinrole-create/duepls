@@ -1,0 +1,147 @@
+{
+ "id": "ep02_mars",
+ "exp": "EXP.02",
+ "voice": "M2",
+ "speed": 1.4,
+ "title": "단위 하나 때문에 사라진 NASA 우주선 🛰️ #shorts",
+ "description": "1999년, 화성에 도착한 NASA 탐사선이 갑자기 사라졌습니다. 범인은 해커도 고장도 아닌 '단위'였습니다.\n\n출처\n- NASA JPL (1999): Mars Climate Orbiter team finds likely cause of loss\n- NASA Mars Climate Orbiter Mishap Investigation Board, Phase I Report (10 Nov 1999)\n- NASA Safety Message (2009): The Mars Climate Orbiter mishap\n- CNN (1999): $125 million Mars orbiter\n\n이 영상의 목소리와 그림은 AI·컴퓨터로 만들었습니다.\n\n#NASA #우주 #실화 #썰 #확신실험실",
+ "beats": [
+  {
+   "text": "단위 하나 때문에\n우주선이 *사라졌다*",
+   "say": "단위 하나 때문에, 나사의 우주선이 사라졌습니다.",
+   "emoji": [
+    "🛰️",
+    "💥"
+   ],
+   "sfx": "boom",
+   "bg": "#FF5A1F",
+   "move": "shake"
+  },
+  {
+   "text": "1999년 9월\n화성에 도착한 탐사선",
+   "say": "천구백구십구 년 구월, 화성 탐사선이 드디어 화성에 도착합니다.",
+   "emoji": [
+    "🛰️",
+    "🔴"
+   ],
+   "sfx": "whoosh",
+   "bg": "#1FA2FF"
+  },
+  {
+   "text": "그런데 갑자기\n*연락이 끊겨요*",
+   "say": "그런데 갑자기, 연락이 끊깁니다.",
+   "emoji": [
+    "📡",
+    "❌"
+   ],
+   "sfx": "scratch",
+   "bg": "#7B2FF7",
+   "move": "shake"
+  },
+  {
+   "text": "범인은\n*단위*였어요",
+   "say": "범인은 해커도, 고장도 아니었어요. 바로 단위 때문이었죠.",
+   "emoji": [
+    "🔍",
+    "📏"
+   ],
+   "sfx": "ding",
+   "bg": "#FFB800"
+  },
+  {
+   "text": "한 팀은 *파운드*\n다른 팀은 *뉴턴*",
+   "say": "한 팀은 미국식 단위인 파운드로, 다른 팀은 미터법인 뉴턴으로 계산했거든요.",
+   "emoji": [
+    "⚖️",
+    "📐"
+   ],
+   "sfx": "typing",
+   "bg": "#00B894"
+  },
+  {
+   "text": "숫자는 맞는데\n*단위가 달랐던* 거죠",
+   "say": "숫자는 맞았는데, 단위가 서로 달랐던 거죠.",
+   "emoji": [
+    "🔢",
+    "🤦"
+   ],
+   "sfx": "boing",
+   "bg": "#FF3D7F"
+  },
+  {
+   "text": "탐사선은 너무 *낮게*\n화성에 다가갔고",
+   "say": "그래서 탐사선은 계획보다 너무 낮게 화성에 다가갔고,",
+   "emoji": [
+    "🛰️",
+    "⬇️"
+   ],
+   "sfx": "riser",
+   "bg": "#2D3436"
+  },
+  {
+   "text": "그대로\n*사라졌습니다*",
+   "say": "그대로 사라졌습니다.",
+   "emoji": [
+    "💥"
+   ],
+   "sfx": "boom",
+   "bg": "#FF5A1F",
+   "move": "shake"
+  },
+  {
+   "text": "날아간 돈\n*1억 2,500만 달러*",
+   "say": "날아간 돈은 무려 일억 이천오백만 달러.",
+   "emoji": [
+    "💸"
+   ],
+   "sfx": "cash",
+   "bg": "#00B894"
+  },
+  {
+   "text": "세계 최고 과학자들도\n*확인 한 번*을 놓쳤어요",
+   "say": "세계 최고의 과학자들도, 확인 한 번을 놓친 거예요.",
+   "emoji": [
+    "🔬"
+   ],
+   "sfx": "chime",
+   "bg": "#7B2FF7"
+  },
+  {
+   "text": "NASA는 이 실수를\n*숨기지 않았어요*",
+   "say": "그런데 나사는 이 실수를 숨기지 않았어요.",
+   "emoji": [
+    "📢"
+   ],
+   "sfx": "pop",
+   "bg": "#1FA2FF"
+  },
+  {
+   "text": "지금도 *안전 교육*\n자료로 쓰여요",
+   "say": "지금도 안전 교육 자료로 쓰이고 있죠.",
+   "emoji": [
+    "📚"
+   ],
+   "sfx": "ding",
+   "bg": "#FFB800"
+  },
+  {
+   "text": "확신이 클수록\n*한 번 더 확인*",
+   "say": "확신이 클수록, 한 번 더 확인하기.",
+   "emoji": [
+    "✅"
+   ],
+   "sfx": "chime",
+   "bg": "#00B894"
+  },
+  {
+   "text": "*확신실험실*\n다음 실험도 함께해요",
+   "say": "확신실험실이었습니다.",
+   "emoji": [
+    "🧪"
+   ],
+   "sfx": "sting",
+   "bg": "#111111",
+   "speed": 1.05
+  }
+ ]
+}
