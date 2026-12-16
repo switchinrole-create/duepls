@@ -1,5 +1,6 @@
 """Speech QA: transcribe a synthesized line and score it against the script (catches mumbled words)."""
 import re
+from unicodedata import normalize
 from difflib import SequenceMatcher
 from functools import lru_cache
 
@@ -32,7 +33,9 @@ COUNTERS = "판개명마리살시번잔장권대"
 def norm(text):
     text = re.sub(r"\b([1-9])\s*(?=[" + COUNTERS + "])", lambda m: NATIVE[int(m.group(1))], text)
     text = re.sub(r"\d[\d,]*", lambda m: sino(int(m.group().replace(",", ""))), text)
-    return re.sub(r"[^가-힣a-zA-Z]", "", text)
+    text = re.sub(r"[^가-힣a-zA-Z]", "", text)
+    # ㅐ/ㅔ and ㅒ/ㅖ sound the same in modern Korean, so the recogniser can't tell them apart
+    return normalize("NFC", normalize("NFD", text).replace("\u1162", "\u1166").replace("\u1164", "\u1168"))
 
 
 @lru_cache(None)

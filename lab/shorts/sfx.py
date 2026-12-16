@@ -47,6 +47,18 @@ def pop():
     return _sweep(500, 1400, 0.07) * _env(int(0.07 * SR), 0.001, 40) * 0.8
 
 
+def tick():
+    """Very quiet click for each caption word."""
+    return _sweep(1800, 2600, 0.025) * _env(int(0.025 * SR), 0.0005, 160) * 0.12
+
+
+def alarm():
+    """Two-tone siren, 1.2 s."""
+    t = _t(1.2)
+    f = np.where((t * 4).astype(int) % 2 == 0, 880, 660)
+    return np.sign(np.sin(2 * np.pi * np.cumsum(f) / SR)) * 0.18 * _env(len(t), 0.01, 1.2)
+
+
 def boom():
     n = int(1.0 * SR)
     body = _sweep(110, 35, 1.0) * _env(n, 0.003, 3.5)
@@ -143,5 +155,5 @@ def beat(sec, bpm=118):
     return out * 0.35
 
 
-EFFECTS = {f.__name__: f for f in (whoosh, pop, boom, ding, cash, typing, riser, scratch,
+EFFECTS = {f.__name__: f for f in (alarm, whoosh, pop, boom, ding, cash, typing, riser, scratch,
                                    boing, doorbell, chime, party, sting)}

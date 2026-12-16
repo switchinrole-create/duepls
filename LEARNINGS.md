@@ -35,3 +35,5 @@
 - A Short is decided in its first 0.5 seconds: open on motion and the subject, never a dark title card; keep captions in the centre band (y≈700–1150 of 1920), because the bottom ~25% and right edge sit under the Shorts UI.
 - Never trust a synthetic voice by ear or by script: transcribe it back and diff against the script. At 1.4× speed the same line slurred or passed depending on the random seed, and a slurred number ("15년" heard as "10년") is a factual error.
 - Benchmark before building: the owner's story reel (썰냥우체국 001) lost 53% of viewers in 3 s with 14 s average watch. The first frame must already show the whole hook (full sentence + subject), not build up to it.
+- Check the product as the viewer gets it: lines that passed on the dry voice were masked in the final mix by a whoosh on the first syllable ("미국 회사" heard as "유족회사"). Test the final mix, per segment, and fix the mix automatically.
+- A QA gate must know the medium's real ambiguities, or it blocks good work: ㅐ/ㅔ sound the same, and "3M" is a valid way to write "쓰리엠". Allow equivalent forms, but keep failing true errors ("세계를" heard as "세 개를").

@@ -54,14 +54,33 @@ def ease_back(x):
 MIN_SCORE = 0.96
 
 
-def checked_line(voice, text, speed):
-    """Synthesize until speech recognition hears the script; slow down if fast takes keep slurring."""
+MIX_MIN_SCORE = 0.95
+
+
+def masked_beats(mix, starts, total, beats):
+    """Beats whose narration speech recognition can't hear in the final mix (effects too loud)."""
+    ends = starts[1:] + [total]
+    bad = []
+    for i, (s, e, b) in enumerate(zip(starts, ends, beats)):
+        seg = mix[int(s * sfx.SR):int(e * sfx.SR)].astype(np.float32)
+        lead = np.zeros(int(0.3 * sfx.SR), np.float32)  # the recogniser clips a first syllable with no lead-in
+        heard = qa.transcribe(np.concatenate([lead, seg]), sfx.SR)
+        sc = max(qa.score(b["say"], heard), qa.score(b["hear"], heard) if b.get("hear") else 0)
+        if sc < MIX_MIN_SCORE:
+            print(f"  mix QA beat {i}: {sc:.2f} heard {heard!r}", file=sys.stderr)
+            bad.append(i)
+    return bad
+
+
+def checked_line(voice, text, speed, hear=None):
+    """Synthesize until speech recognition hears the script; slow down if fast takes keep slurring.
+    `hear` is an optional written form the recogniser may use instead (e.g. '3M' for '쓰리엠')."""
     best = (-1, None, "")
     for sp in (speed, speed - 0.15, speed - 0.3):
         for seed in (7, 11, 23):
             w = voice.say(text, speed=sp, seed=seed)
             heard = qa.transcribe(w, voice.sr)
-            sc = qa.score(text, heard)
+            sc = max(qa.score(text, heard), qa.score(hear, heard) if hear else 0)
             if sc > best[0]:
                 best = (sc, w, heard)
             if sc >= MIN_SCORE:
@@ -72,7 +91,7 @@ def build_audio(story):
     voice = Voice(story.get("voice", "M2"))
     clips = []
     for b in story["beats"]:
-        w = checked_line(voice, b["say"], b.get("speed", story.get("speed", 1.25)))
+        w = checked_line(voice, b["say"], b.get("speed", story.get("speed", 1.25)), b.get("hear"))
         if voice.sr != sfx.SR:
             w = resample_poly(w, sfx.SR, voice.sr)
         clips.append(w / (np.abs(w).max() + 1e-9) * 0.9)
@@ -82,17 +101,36 @@ def build_audio(story):
         t += len(c) / sfx.SR + (TAIL if i == len(clips) - 1 else GAP)
     total = t
     n = int(total * sfx.SR) + sfx.SR
-    vox, fx = np.zeros(n), np.zeros(n)
+    vox = np.zeros(n)
+    fx = []  # one effects track per beat, so a beat's effects can be turned down alone
     for s, c, b in zip(starts, clips, story["beats"]):
         i = int(s * sfx.SR)
         vox[i:i + len(c)] += c
+        track = np.zeros(n)
         e = sfx.EFFECTS[b["sfx"]]() * 0.55
-        fx[i:i + len(e)] += e[: n - i]
-    # duck the beat under the voice
+        track[i:i + len(e)] += e[: n - i]
+        vdur, k = len(c) / sfx.SR, token_count(b["text"])
+        for w in range(1, k):  # matches the caption reveal timing in frame()
+            j = i + int((w / k) * 0.7 * vdur * sfx.SR)
+            tick = sfx.tick()
+            track[j:j + len(tick)] += tick[: n - j]
+        if vdur > 2.2:
+            j = i + int(vdur * 0.5 * sfx.SR)
+            sw = sfx.whoosh() * 0.35
+            track[j:j + len(sw)] += sw[: n - j]
+        fx.append(track)
     env = np.convolve(np.abs(vox), np.ones(2205) / 2205, mode="same")
-    duck = 1 - 0.65 * np.clip(env / 0.05, 0, 1)
-    bed = sfx.beat(n / sfx.SR)[:n] * duck
-    mix = np.tanh((vox + fx + bed) * 1.1) * 0.95
+    bed = sfx.beat(n / sfx.SR)[:n] * (1 - 0.65 * np.clip(env / 0.05, 0, 1))  # duck the beat under the voice
+    gains = [1.0] * len(fx)
+    for attempt in range(3):
+        mix = np.tanh((vox + sum(g * f for g, f in zip(gains, fx)) + bed) * 1.1) * 0.95
+        bad = masked_beats(mix, starts, total, story["beats"])
+        if not bad:
+            break
+        for i in bad:
+            gains[i] *= 0.4
+    else:
+        raise SystemExit(f"QA failed: narration still masked in beats {bad}")
     return mix[: int(total * sfx.SR)].astype(np.float32), starts, total, clips
 
 
@@ -243,6 +281,9 @@ def frame(story, i, u, dur, vdur, t, total):
     canvas.alpha_composite(dots().crop((off, off, off + W, off + H)))
 
     em = b["emoji"]
+    snap = 1.0
+    if i and vdur > 2.2:  # second shot halfway through a long beat
+        snap = 1 + 0.22 * ease_back((u - vdur * 0.5) / 0.15)
     size = {1: 520, 2: 400}.get(len(em), 300)
     gap = size * 0.92
     for j, ch in enumerate(em):
@@ -250,7 +291,7 @@ def frame(story, i, u, dur, vdur, t, total):
         s = ease_back((u - j * 0.09) / 0.28) if i else 1.0  # the hook frame is complete from frame 0
         bob = 14 * math.sin(2 * math.pi * 1.1 * t + j)
         ang = 5 * math.sin(2 * math.pi * 0.8 * t + j * 1.7)
-        paste_scaled(canvas, emoji_img(ch, size), cx, EMOJI_Y + bob, s, ang)
+        paste_scaled(canvas, emoji_img(ch, size), W / 2 + (cx - W / 2) * snap, EMOJI_Y + bob, s * snap, ang)
 
     if "counter" in b:
         f = ImageFont.truetype(FONT, 132)

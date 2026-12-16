@@ -10,4 +10,5 @@ python3 render.py stories/ep01_pizza.json             # out/ep01_pizza.mp4 (~3 m
 
 - **tts.py**: own ONNX inference for Supertonic 2. **qa.py**: every narrated line is transcribed by Whisper and must match the script (≥0.96). Otherwise it is re-synthesized, slower if needed, or the build fails. This catches mumbled numbers and brand names.
 - **sfx.py**: all sound effects are synthesized (no licences). **render.py**: layout constants (`SAFE_BOTTOM`, `CAPTION_Y`…) are the single source of truth for the safe zone.
+- `python3 kit.py` writes upload/<id>.md (title, description with sources, pinned comment) from each story file.
 - Story rules: true stories with ≥2 independent sources listed in `description`; `say` writes numbers in Hangul; captions ≤2 short lines, `*highlight*` one key word; hook beat first, humble lesson last, brand outro.
