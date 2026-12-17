@@ -37,3 +37,5 @@
 - Benchmark before building: the owner's story reel (썰냥우체국 001) lost 53% of viewers in 3 s with 14 s average watch. The first frame must already show the whole hook (full sentence + subject), not build up to it.
 - Check the product as the viewer gets it: lines that passed on the dry voice were masked in the final mix by a whoosh on the first syllable ("미국 회사" heard as "유족회사"). Test the final mix, per segment, and fix the mix automatically.
 - A QA gate must know the medium's real ambiguities, or it blocks good work: ㅐ/ㅔ sound the same, and "3M" is a valid way to write "쓰리엠". Allow equivalent forms, but keep failing true errors ("세계를" heard as "세 개를").
+- Read the channel's own numbers before theorising: the public feed showed concrete true-event titles (survivorship-bias planes 893 views, split-brain 454) beating abstract "당신은 ~" titles (1–4 views each). The hook is a specific picture, not a lecture.
+- A free plan's limits are part of the architecture: Metricool Free = 20 published posts/month. Two pipelines sharing one free account silently exhausted it, and posts failed without anyone seeing. Check quotas and queued-post status, not just "scheduled".
