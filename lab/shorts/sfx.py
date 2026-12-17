@@ -59,6 +59,58 @@ def alarm():
     return np.sign(np.sin(2 * np.pi * np.cumsum(f) / SR)) * 0.18 * _env(len(t), 0.01, 1.2)
 
 
+def slide_up():
+    """Slide whistle up (an entrance)."""
+    n = int(0.55 * SR)
+    t = np.arange(n) / SR
+    f = np.geomspace(400, 1600, n) * (1 + 0.03 * np.sin(2 * np.pi * 6 * t))
+    return np.sin(2 * np.pi * np.cumsum(f) / SR) * np.sin(np.pi * t / t[-1]) * 0.35
+
+
+def slide_down():
+    """Slide whistle down (a fail)."""
+    return slide_up()[::-1]
+
+
+def honk():
+    t = _t(0.35)
+    wave = np.sign(np.sin(2 * np.pi * 310 * t)) + 0.5 * np.sign(np.sin(2 * np.pi * 466 * t))
+    return _band(wave, 200, 2500) * _env(len(t), 0.005, 5) * 0.3
+
+
+def dun():
+    """Three dramatic low stabs: dun, dun, DUN."""
+    def stab(f, sec):
+        t = _t(sec)
+        saw = 2 * ((f * t) % 1) - 1 + 2 * ((f * 1.5 * t) % 1) - 1
+        return sosfilt(butter(2, 900, "lowpass", fs=SR, output="sos"), saw) * _env(len(t), 0.005, 3) * 0.35
+    return _cat(stab(98, 0.32), stab(92.5, 0.32), stab(73.4, 1.1), gap=0.06)
+
+
+def crickets():
+    """Awkward silence."""
+    out = np.zeros(int(1.6 * SR))
+    for k in range(5):
+        s = int((0.1 + k * 0.3) * SR)
+        for c in range(3):
+            x = _bell(4300, 0.04, 90) * 0.12
+            o = s + int(c * 0.045 * SR)
+            out[o:o + len(x)] += x
+    return out
+
+
+def gavel():
+    knock = _band(_rng.standard_normal(int(0.12 * SR)), 150, 1800) * _env(int(0.12 * SR), 0.001, 45)
+    return _cat(knock * 0.8, knock * 0.8, knock, gap=0.12)
+
+
+def snore():
+    n = int(1.4 * SR)
+    t = np.arange(n) / SR
+    rasp = _band(_rng.standard_normal(n), 80, 500) * (0.5 + 0.5 * np.sin(2 * np.pi * 38 * t))
+    return rasp * np.sin(np.pi * t / t[-1]) ** 2 * 0.5
+
+
 def boom():
     n = int(1.0 * SR)
     body = _sweep(110, 35, 1.0) * _env(n, 0.003, 3.5)
@@ -155,5 +207,5 @@ def beat(sec, bpm=118):
     return out * 0.35
 
 
-EFFECTS = {f.__name__: f for f in (alarm, whoosh, pop, boom, ding, cash, typing, riser, scratch,
+EFFECTS = {f.__name__: f for f in (slide_up, slide_down, honk, dun, crickets, gavel, snore, alarm, whoosh, pop, boom, ding, cash, typing, riser, scratch,
                                    boing, doorbell, chime, party, sting)}

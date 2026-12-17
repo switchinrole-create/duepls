@@ -39,3 +39,5 @@
 - A QA gate must know the medium's real ambiguities, or it blocks good work: ㅐ/ㅔ sound the same, and "3M" is a valid way to write "쓰리엠". Allow equivalent forms, but keep failing true errors ("세계를" heard as "세 개를").
 - Read the channel's own numbers before theorising: the public feed showed concrete true-event titles (survivorship-bias planes 893 views, split-brain 454) beating abstract "당신은 ~" titles (1–4 views each). The hook is a specific picture, not a lecture.
 - A free plan's limits are part of the architecture: Metricool Free = 20 published posts/month. Two pipelines sharing one free account silently exhausted it, and posts failed without anyone seeing. Check quotas and queued-post status, not just "scheduled".
+- QA must run on exactly what viewers hear: pitch-shifting a voice for a character changed what Whisper heard ("알람시계" slurred at pitch 0.88), so QA now runs on the shifted audio. Homophones the ear cannot separate (피고는/피곤은) are accepted explicitly via `hear`, not by lowering the threshold.
+- Check frame 0 as a thumbnail: entrance animations that start from scale 0 left the hook frame empty. Characters on beat 0 now start fully on stage.

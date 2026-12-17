@@ -72,14 +72,15 @@ def masked_beats(mix, starts, total, beats):
     return bad
 
 
-def checked_line(voice, text, speed, hear=None):
+def checked_line(voice, text, speed, hear=None, pitch=1.0):
     """Synthesize until speech recognition hears the script; slow down if fast takes keep slurring.
     `hear` is an optional written form the recogniser may use instead (e.g. '3M' for '쓰리엠')."""
     best = (-1, None, "")
     for sp in (speed, speed - 0.15, speed - 0.3):
         for seed in (7, 11, 23):
-            w = voice.say(text, speed=sp, seed=seed)
-            heard = qa.transcribe(w, voice.sr)
+            # check the line as it will be heard: after the cartoon pitch shift
+            w = resample_poly(voice.say(text, speed=sp, seed=seed), sfx.SR, int(round(voice.sr * pitch)))
+            heard = qa.transcribe(w, sfx.SR)
             sc = max(qa.score(text, heard), qa.score(hear, heard) if hear else 0)
             if sc > best[0]:
                 best = (sc, w, heard)
@@ -87,18 +88,29 @@ def checked_line(voice, text, speed, hear=None):
                 return w
     raise SystemExit(f"QA failed ({best[0]:.2f}): said {text!r}, heard {best[2]!r}")
 
+@lru_cache(None)
+def voice_for(style):
+    return Voice(style)
+
+
+def speaker(story, b):
+    """Voice style and pitch factor of a beat: its cast member's, else the story narrator's."""
+    c = story.get("cast", {}).get(b.get("who"), {})
+    return c.get("voice", story.get("voice", "M2")), c.get("pitch", 1.0)
+
+
 def build_audio(story):
-    voice = Voice(story.get("voice", "M2"))
     clips = []
     for b in story["beats"]:
-        w = checked_line(voice, b["say"], b.get("speed", story.get("speed", 1.25)), b.get("hear"))
-        if voice.sr != sfx.SR:
-            w = resample_poly(w, sfx.SR, voice.sr)
+        style, pitch = speaker(story, b)
+        voice = voice_for(style)
+        # resampling to a lower rate and playing at SR raises pitch and tempo together (cartoon voice)
+        w = checked_line(voice, b["say"], b.get("speed", story.get("speed", 1.25)), b.get("hear"), pitch)
         clips.append(w / (np.abs(w).max() + 1e-9) * 0.9)
     starts, t = [], 0.0
-    for i, c in enumerate(clips):
+    for i, (c, b) in enumerate(zip(clips, story["beats"])):
         starts.append(t)
-        t += len(c) / sfx.SR + (TAIL if i == len(clips) - 1 else GAP)
+        t += len(c) / sfx.SR + b.get("pause", 0) + (TAIL if i == len(clips) - 1 else GAP)
     total = t
     n = int(total * sfx.SR) + sfx.SR
     vox = np.zeros(n)
@@ -107,9 +119,15 @@ def build_audio(story):
         i = int(s * sfx.SR)
         vox[i:i + len(c)] += c
         track = np.zeros(n)
-        e = sfx.EFFECTS[b["sfx"]]() * 0.55
-        track[i:i + len(e)] += e[: n - i]
+        names = b["sfx"] if isinstance(b["sfx"], list) else [b["sfx"]]
+        cues = [(i, nm) for nm in names] + [(i + len(c), nm) for nm in b.get("post", [])]
+        for j, nm in cues:
+            e = sfx.EFFECTS[nm]() * 0.55
+            track[j:j + len(e)] += e[: n - j]
         vdur, k = len(c) / sfx.SR, token_count(b["text"])
+        if "cast" in story:  # dialogue: comic timing comes from the effects, not ticks and snaps
+            fx.append(track)
+            continue
         for w in range(1, k):  # matches the caption reveal timing in frame()
             j = i + int((w / k) * 0.7 * vdur * sfx.SR)
             tick = sfx.tick()
@@ -275,6 +293,9 @@ def counter_text(target, u):
 
 
 def frame(story, i, u, dur, vdur, t, total):
+    if "cast" in story:
+        import theater
+        return theater.frame(story, i, u, dur, vdur, t, total)
     b = story["beats"][i]
     canvas = background(b["bg"]).convert("RGBA")
     off = int(t * 40) % 60

@@ -25,7 +25,7 @@ Letter loop: firm and final letters carry a "check this calculation" link that o
 "Pays on time" badge (1,090 UK companies, auto-updated, auto-removed) · /payers/report/ monthly payment times report (median, distribution, improvers and slowdowns), refreshed weekly. Open data: payers.csv (OGL-derived) and rates.json (CC BY 4.0), both with schema.org Dataset markup for Google Dataset Search. A–Z directory and similar-payer links: 0 orphan pages. Sitemap lastmod reflects real change dates; breadcrumb markup on company pages.
 
 ## Next 3 actions (operating prompt in CLAUDE.md now governs every session)
-0. Shorts: 4 episodes ready (lab/shorts/out, kits in lab/shorts/upload). Owner uploads 1/day. 19 Dec scheduled check reads Metricool reactions; 3-second skip target <40% (baseline 53.4%).
+0. Shorts: 6 episodes ready, 4 true stories (ep) and 2 기괴극장 comedies (gq). Files are in lab/shorts/media, kits in lab/shorts/upload, schedule in lab/shorts/FREE_PUBLISHING.md (alternate gq/ep, 16:00 KST from 12/18). On 19 Dec, compare the formats on 3-second skip rate (<40% target, baseline 53.4%) and views.
 1. Research and score new opportunities; build only at ≥75/100. DuePls re-scored 70: maintenance only.
 2. 4 Jan 2027: the scheduled task updates rates and checks for law changes (trig_01WaiQSBkkSzd25weWHDUVYt).
 3. 27 Jan 2027: the scheduled decision task (trig_018bW5r7CbPEHfMghAyNRotQ). Build Autopilot only if demand is shown.
