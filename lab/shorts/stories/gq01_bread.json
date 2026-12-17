@@ -1,0 +1,229 @@
+{
+ "id": "gq01_bread",
+ "exp": "기괴극장 01",
+ "voice": "M2",
+ "speed": 1.3,
+ "bg": "#FF3D7F",
+ "title": "버터가 식빵을 찼다 🍞💔 (막장 주의) #shorts",
+ "description": "아침 식탁에서 벌어진 막장 드라마. 버터는 왜 식빵을 떠났을까?\n\n완전 창작 코미디입니다. 캐릭터, 목소리, 효과음은 모두 직접 만들었고 목소리는 AI입니다.\n\n#기괴극장 #막장드라마 #식빵 #웃긴영상 #확신실험실",
+ "pin": "여러분은 식빵파? 크루아상파? 🍞🥐 다음 화 '딸기잼의 배신' 보고 싶으면 🍓",
+ "cast": {
+  "bread": {
+   "emoji": "🍞",
+   "name": "식빵",
+   "color": "#E17055",
+   "voice": "F1",
+   "pitch": 1.18,
+   "eyes": [
+    [
+     0.36,
+     0.5
+    ],
+    [
+     0.62,
+     0.5
+    ]
+   ]
+  },
+  "butter": {
+   "emoji": "🧈",
+   "name": "버터",
+   "color": "#FDCB6E",
+   "voice": "M1",
+   "pitch": 0.9,
+   "eyes": [
+    [
+     0.38,
+     0.42
+    ],
+    [
+     0.62,
+     0.42
+    ]
+   ]
+  },
+  "croissant": {
+   "emoji": "🥐",
+   "name": "크루아상",
+   "color": "#A29BFE",
+   "voice": "M3",
+   "pitch": 1.12,
+   "eyes": [
+    [
+     0.4,
+     0.52
+    ],
+    [
+     0.6,
+     0.52
+    ]
+   ]
+  },
+  "jam": {
+   "emoji": "🍓",
+   "name": "딸기잼",
+   "color": "#D63031",
+   "voice": "F2",
+   "pitch": 1.3,
+   "eyes": [
+    [
+     0.38,
+     0.55
+    ],
+    [
+     0.62,
+     0.55
+    ]
+   ]
+  }
+ },
+ "stage": [
+  "bread",
+  "butter"
+ ],
+ "beats": [
+  {
+   "text": "식빵아…\n*우리 헤어지자*",
+   "say": "식빵아, 우리 헤어지자.",
+   "sfx": "dun",
+   "who": "butter",
+   "cam": "snap"
+  },
+  {
+   "text": "왜?!\n내가 *너무 차가워*?",
+   "say": "왜? 내가 너무 차가워?",
+   "sfx": "honk",
+   "who": "bread",
+   "shock": true
+  },
+  {
+   "text": "아니…\n넌 너무 *통밀*이야",
+   "say": "아니. 넌 너무 통밀이야.",
+   "sfx": "dun",
+   "who": "butter",
+   "cam": "push"
+  },
+  {
+   "text": "*통밀*\n무시하지 마!",
+   "say": "통밀 무시하지 마!",
+   "sfx": "boing",
+   "who": "bread",
+   "shock": true,
+   "cam": "dutch",
+   "bg": "#E17055"
+  },
+  {
+   "text": "그때\n*그 녀석*이 나타났다",
+   "say": "그때, 그 녀석이 나타났다.",
+   "sfx": "slide_up",
+   "stage": [
+    "bread",
+    "butter",
+    "croissant"
+   ],
+   "cam": "drama",
+   "bg": "#2D3436"
+  },
+  {
+   "text": "봉주르~\n*버터 왔어?*",
+   "say": "봉주르. 버터 왔어?",
+   "sfx": "pop",
+   "who": "croissant",
+   "stage": [
+    "bread",
+    "butter",
+    "croissant"
+   ],
+   "bg": "#6C5CE7"
+  },
+  {
+   "text": "너…\n*겹겹이 숨기는 게* 많잖아!",
+   "say": "너, 겹겹이 숨기는 게 많잖아!",
+   "sfx": "scratch",
+   "who": "bread",
+   "stage": [
+    "bread",
+    "butter",
+    "croissant"
+   ],
+   "shock": true,
+   "cam": "snap"
+  },
+  {
+   "text": "그래서\n버터가 *백 겹*이지",
+   "say": "그래서 버터가 백 겹이지.",
+   "sfx": "ding",
+   "who": "croissant",
+   "stage": [
+    "bread",
+    "butter",
+    "croissant"
+   ],
+   "cam": "push",
+   "bg": "#6C5CE7"
+  },
+  {
+   "text": "미안해…\n나 *겹치는 게* 좋아",
+   "say": "미안해, 식빵아. 나 겹치는 게 좋아.",
+   "sfx": "dun",
+   "who": "butter",
+   "stage": [
+    "bread",
+    "butter",
+    "croissant"
+   ],
+   "cam": "drama",
+   "bg": "#2D3436"
+  },
+  {
+   "text": "그럼 난…\n*딸기잼*이랑 살 거야!",
+   "say": "그럼 난, 딸기잼이랑 살 거야!",
+   "sfx": "slide_down",
+   "who": "bread",
+   "stage": [
+    "bread"
+   ],
+   "shock": true,
+   "bg": "#E17055"
+  },
+  {
+   "text": "드디어\n*내 차례*?!",
+   "say": "드디어 내 차례?",
+   "sfx": "party",
+   "who": "jam",
+   "stage": [
+    "bread",
+    "jam"
+   ],
+   "cam": "snap",
+   "bg": "#FF7675"
+  },
+  {
+   "text": "다음 화\n*딸기잼의 배신*",
+   "say": "다음 화, 딸기잼의 배신.",
+   "sfx": "dun",
+   "stage": [
+    "bread",
+    "jam"
+   ],
+   "cam": "drama",
+   "post": [
+    "crickets"
+   ],
+   "pause": 1.2,
+   "bg": "#2D3436"
+  },
+  {
+   "text": "*확신실험실*\n기괴극장",
+   "say": "확신실험실, 기괴한 극장.",
+   "sfx": "sting",
+   "stage": [
+    "bread",
+    "butter",
+    "croissant"
+   ],
+   "speed": 0.95,
+   "bg": "#111111"
+  }
+ ]
+}
