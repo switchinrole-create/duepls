@@ -17,13 +17,14 @@ Metricool 무료 요금제는 **한 달에 20개까지만 게시**됩니다(매�
 Metricool 데이터 기준 이 채널의 시청 피크는 평일 15~16시입니다.
 | 날짜 | 시간 | 파일 | 키트 |
 |---|---|---|---|
-| 12/18 (금) | 16:00 | lab/shorts/media/gq01_bread.mp4 | upload/gq01_bread.md |
-| 12/19 (토) | 16:00 | lab/shorts/media/ep01_pizza.mp4 | upload/ep01_pizza.md |
-| 12/20 (일) | 16:00 | lab/shorts/media/gq02_alarm.mp4 | upload/gq02_alarm.md |
-| 12/21 (월) | 16:00 | lab/shorts/media/ep02_mars.mp4 | upload/ep02_mars.md |
-| 12/22 (화) | 16:00 | lab/shorts/media/ep03_petrov.mp4 | upload/ep03_petrov.md |
-| 12/23 (수) | 16:00 | lab/shorts/media/ep04_postit.mp4 | upload/ep04_postit.md |
-여섯 편을 한 번에 업로드하고 예약만 걸어 두면 약 15분이면 끝납니다. 기괴극장(gq, 순수 코미디)과 실화(ep)를 번갈아 올립니다. 그래야 같은 주에 두 형식의 3초 이탈률과 조회수를 바로 비교할 수 있습니다. 업로드 키트 맨 위의 "n번째 업로드" 번호는 무시하고, 이 표의 순서를 따르세요. 각 영상에서 "변경되었거나 합성된 콘텐츠 = 예"를 체크하세요.
+| 12/18 (금) | 16:00 | lab/shorts/media/hr01_elevator.mp4 | upload/hr01_elevator.md |
+| 12/19 (토) | 16:00 | lab/shorts/media/gq01_bread.mp4 | upload/gq01_bread.md |
+| 12/20 (일) | 16:00 | lab/shorts/media/ep01_pizza.mp4 | upload/ep01_pizza.md |
+| 12/21 (월) | 16:00 | lab/shorts/media/gq02_alarm.mp4 | upload/gq02_alarm.md |
+| 12/22 (화) | 16:00 | lab/shorts/media/ep02_mars.mp4 | upload/ep02_mars.md |
+| 12/23 (수) | 16:00 | lab/shorts/media/ep03_petrov.mp4 | upload/ep03_petrov.md |
+| 12/24 (목) | 16:00 | lab/shorts/media/ep04_postit.mp4 | upload/ep04_postit.md |
+일곱 편을 한 번에 업로드하고 예약만 걸어 두면 약 15분이면 끝납니다. 규칙괴담(hr, 공포), 기괴극장(gq, 코미디), 실화(ep) 세 형식을 섞어 올립니다. 그래야 첫 주 안에 형식별 3초 이탈률과 조회수를 비교할 수 있습니다. 업로드 키트 맨 위의 "n번째 업로드" 번호는 무시하고, 이 표의 순서를 따르세요. 각 영상에서 "변경되었거나 합성된 콘텐츠 = 예"를 체크하세요.
 
 ## 업로드 양 조절
 지금 이 채널에는 다른 자동 작업이 약 80분마다 쇼츠를 올리고 있습니다(12/16 하루에 12편). 그중 9편은 조회수가 1~4회입니다. 같은 형식의 영상을 하루 10편 넘게 올리면 YouTube가 "대량 생산, 반복" 콘텐츠로 판정할 위험이 커집니다. **하루 1~3편**이 안전합니다.

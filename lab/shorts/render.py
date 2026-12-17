@@ -99,6 +99,10 @@ def speaker(story, b):
     return c.get("voice", story.get("voice", "M2")), c.get("pitch", 1.0)
 
 
+def horror(story):
+    return story.get("mode") == "horror"
+
+
 def build_audio(story):
     clips = []
     for b in story["beats"]:
@@ -125,7 +129,7 @@ def build_audio(story):
             e = sfx.EFFECTS[nm]() * 0.55
             track[j:j + len(e)] += e[: n - j]
         vdur, k = len(c) / sfx.SR, token_count(b["text"])
-        if "cast" in story:  # dialogue: comic timing comes from the effects, not ticks and snaps
+        if "cast" in story or horror(story):  # timing comes from the effects, not ticks and snaps
             fx.append(track)
             continue
         for w in range(1, k):  # matches the caption reveal timing in frame()
@@ -137,8 +141,11 @@ def build_audio(story):
             sw = sfx.whoosh() * 0.35
             track[j:j + len(sw)] += sw[: n - j]
         fx.append(track)
+    if horror(story):
+        vox = sfx.reverb(vox)
     env = np.convolve(np.abs(vox), np.ones(2205) / 2205, mode="same")
-    bed = sfx.beat(n / sfx.SR)[:n] * (1 - 0.65 * np.clip(env / 0.05, 0, 1))  # duck the beat under the voice
+    music = sfx.drone if horror(story) else sfx.beat
+    bed = music(n / sfx.SR)[:n] * (1 - 0.65 * np.clip(env / 0.05, 0, 1))  # duck the bed under the voice
     gains = [1.0] * len(fx)
     for attempt in range(3):
         mix = np.tanh((vox + sum(g * f for g, f in zip(gains, fx)) + bed) * 1.1) * 0.95
@@ -228,7 +235,7 @@ def tokens(line):
 PAD = 14  # highlight box padding
 
 
-def text_block(text, shown, size=92, max_w=920):
+def text_block(text, shown, size=92, max_w=920, hi_fg=HILITE_FG, hi_bg=HILITE_BG):
     """Caption image with only the first `shown` tokens drawn (layout stays fixed)."""
     lines = [tokens(l) for l in text.split("\n")]
     while True:
@@ -247,8 +254,8 @@ def text_block(text, shown, size=92, max_w=920):
             pw = font.getlength(part) + (2 * PAD if hi else 0)
             if k < shown:
                 if hi:
-                    d.rounded_rectangle((x, y - 6, x + pw, y + size + 14), radius=18, fill=HILITE_BG)
-                    d.text((x + PAD, y), part, font=font, fill=HILITE_FG)
+                    d.rounded_rectangle((x, y - 6, x + pw, y + size + 14), radius=18, fill=hi_bg)
+                    d.text((x + PAD, y), part, font=font, fill=hi_fg)
                 else:
                     d.text((x, y), part, font=font, fill="white", stroke_width=10, stroke_fill="black")
             x += pw
@@ -293,6 +300,9 @@ def counter_text(target, u):
 
 
 def frame(story, i, u, dur, vdur, t, total):
+    if horror(story):
+        import horror as hz
+        return hz.frame(story, i, u, dur, vdur, t, total)
     if "cast" in story:
         import theater
         return theater.frame(story, i, u, dur, vdur, t, total)
@@ -380,7 +390,7 @@ def main():
     json.dump({"starts": starts, "total": total}, open(base + ".timing.json", "w"))
     ff = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24",
                            "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-i", base + ".wav",
-                           "-c:v", "libx264", "-preset", "medium", "-crf", "19", "-pix_fmt", "yuv420p",
+                           "-c:v", "libx264", "-preset", "medium", "-crf", "19", "-maxrate", "10M", "-bufsize", "20M", "-pix_fmt", "yuv420p",
                            "-af", "loudnorm=I=-14:TP=-1:LRA=11", "-ar", "48000", "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart",
                            base + ".mp4"], stdin=subprocess.PIPE)
     np.random.seed(1)

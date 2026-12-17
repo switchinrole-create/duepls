@@ -1,0 +1,135 @@
+{
+ "id": "hr01_elevator",
+ "exp": "규칙괴담 01",
+ "mode": "horror",
+ "voice": "M1",
+ "speed": 1.15,
+ "clock": "02:13:07",
+ "cam_label": "CAM 03 · 엘리베이터",
+ "title": "새벽 2시, 엘리베이터에 붙은 규칙 🛗 #shorts",
+ "description": "13층 버튼에 불이 켜지면, 절대 내리지 마세요.\n\n완전 창작 괴담(픽션)입니다. 실제 장소나 사건이 아닙니다. 화면, 목소리, 효과음은 모두 직접 만들었고 목소리는 AI입니다.\n\n#규칙괴담 #괴담 #공포 #엘리베이터 #확신실험실",
+ "pin": "당신이라면 13층에서 내리겠습니까? 🛗 (4번 규칙은 다음 편에)",
+ "rules": [
+  "새벽 2시에는 혼자 타지 마세요.",
+  "13층 버튼에 불이 켜지면 절대 내리지 마세요.",
+  "누가 이름을 불러도 대답하지 마세요.",
+  "이미 내렸다면, 절대 뒤를 돌아보지"
+ ],
+ "cast": {
+  "whisper": {
+   "voice": "F1",
+   "pitch": 0.9
+  }
+ },
+ "beats": [
+  {
+   "scene": "notice",
+   "rules": 0,
+   "text": "새벽 2시,\n엘리베이터에 *이 종이*가 있었다",
+   "say": "새벽 두 시. 엘리베이터에, 이 종이가 있었다.",
+   "sfx": "static"
+  },
+  {
+   "scene": "notice",
+   "rules": 1,
+   "text": "1. 새벽 2시에는\n*혼자 타지 마세요*",
+   "say": "규칙 하나. 새벽 두 시에는, 혼자 타지 마세요.",
+   "sfx": "static"
+  },
+  {
+   "scene": "elevator",
+   "floor": 1,
+   "text": "그런데 나는…\n*혼자였다*",
+   "say": "그런데 나는, 혼자였다.",
+   "sfx": "heartbeat"
+  },
+  {
+   "scene": "notice",
+   "rules": 2,
+   "text": "2. *13층* 버튼에 불이 켜지면\n절대 내리지 마세요",
+   "say": "규칙 둘. 십삼 층 버튼에 불이 켜지면, 절대 내리지 마세요.",
+   "hear": "규칙 둘. 13층 버튼에 불이 켜지면, 절대 내리지 마세요.",
+   "sfx": "static"
+  },
+  {
+   "scene": "elevator",
+   "floor": [
+    9,
+    13
+   ],
+   "lit13": true,
+   "glitch": true,
+   "text": "*13층*에\n불이 들어왔다",
+   "say": "십삼 층에, 불이 들어왔다.",
+   "hear": "13층에, 불이 들어왔다.",
+   "sfx": "elevator"
+  },
+  {
+   "scene": "elevator",
+   "floor": 13,
+   "lit13": true,
+   "jolt": true,
+   "text": "이 아파트는\n*12층*까지밖에 없는데",
+   "say": "이 아파트는, 십이 층까지밖에 없는데.",
+   "hear": "이 아파트는, 12층까지밖에 없는데.",
+   "sfx": "hit"
+  },
+  {
+   "scene": "notice",
+   "rules": 3,
+   "text": "3. 누가 이름을 불러도\n*대답하지 마세요*",
+   "say": "규칙 셋. 누가 이름을 불러도, 대답하지 마세요.",
+   "sfx": "suck",
+   "hear": "규칙 3. 누가 이름을 불러도, 대답하지 마세요."
+  },
+  {
+   "scene": "hallway",
+   "who": "whisper",
+   "speed": 1.0,
+   "text": "\"*지훈아…* 거기 있지?\"",
+   "say": "지훈아, 거기 있지?",
+   "sfx": [],
+   "pause": 0.3,
+   "post": [
+    "knock"
+   ]
+  },
+  {
+   "scene": "hallway",
+   "figure": "flicker",
+   "text": "문이 열렸다.\n복도엔 *아무도 없었다*",
+   "say": "문이 열렸다. 복도에는, 아무도 없었다.",
+   "sfx": "heartbeat"
+  },
+  {
+   "scene": "black",
+   "text": "규칙 넷.",
+   "say": "규칙 넷.",
+   "sfx": [],
+   "pause": 0.5
+  },
+  {
+   "scene": "notice",
+   "rules": 4,
+   "torn": true,
+   "jolt": true,
+   "text": "4번 규칙은\n*찢겨 있었다*",
+   "say": "네 번째 규칙은, 찢겨 있었다.",
+   "sfx": "hit"
+  },
+  {
+   "scene": "hallway",
+   "figure": "near",
+   "text": "당신이라면\n*내리겠습니까?*",
+   "say": "당신이라면, 내리겠습니까?",
+   "sfx": "suck"
+  },
+  {
+   "scene": "logo",
+   "text": "",
+   "say": "확신실험실, 규칙 괴담이었습니다.",
+   "speed": 0.95,
+   "sfx": "static"
+  }
+ ]
+}

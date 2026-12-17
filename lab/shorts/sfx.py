@@ -207,5 +207,71 @@ def beat(sec, bpm=118):
     return out * 0.35
 
 
+# ---------- horror ----------
+def heartbeat():
+    """Four slow lub-dubs, 2.6 s."""
+    thump = _sweep(70, 40, 0.14) * _env(int(0.14 * SR), 0.002, 22)
+    out = np.zeros(int(2.6 * SR))
+    for k in range(4):
+        for off, g in ((0.0, 1.0), (0.22, 0.7)):
+            s = int((k * 0.65 + off) * SR)
+            out[s:s + len(thump)] += thump[: len(out) - s] * g
+    return out * 0.9
+
+
+def static():
+    """Short burst of broken-TV static."""
+    n = int(0.35 * SR)
+    gate = (np.arange(n) // int(0.03 * SR)) % 3 != 1
+    return _band(_rng.standard_normal(n), 900, 9000) * gate * _env(n, 0.001, 4) * 0.35
+
+
+def knock():
+    """Three knocks on a door."""
+    hit = _band(_rng.standard_normal(int(0.12 * SR)), 90, 900) * _env(int(0.12 * SR), 0.0008, 45)
+    return _cat(hit, hit, hit * 1.2, gap=0.22) * 1.4
+
+
+def elevator():
+    """Elevator chime, detuned and slow, so it sounds wrong."""
+    a = _bell(587, 1.4, 2.2) + 0.7 * _bell(601, 1.4, 2.2)
+    b = _bell(466, 1.8, 1.8) + 0.7 * _bell(452, 1.8, 1.8)
+    return _cat(a[: int(0.45 * SR)], b) * 0.3
+
+
+def hit():
+    """Horror stinger: low impact plus a dissonant screech cluster."""
+    n = int(1.6 * SR)
+    t = _t(1.6)
+    screech = sum(np.sin(2 * np.pi * f * t + np.sin(2 * np.pi * 6 * t) * 3) for f in (1244, 1318, 1397, 1480))
+    return np.pad(boom(), (0, n - int(1.0 * SR))) * 0.9 + screech * _env(n, 0.004, 2.4) * 0.07
+
+
+def suck():
+    """Reverse swell into a cut: noise that grows and stops dead."""
+    n = int(1.1 * SR)
+    shape = np.linspace(0, 1, n) ** 3
+    return _band(_rng.standard_normal(n), 200, 6000) * shape * 0.45
+
+
+def drone(sec):
+    """Uneasy bed: two low tones beating against each other, wind, and a slow swell."""
+    t = _t(sec)
+    tone = np.sin(2 * np.pi * 55 * t) + np.sin(2 * np.pi * 58.3 * t) + 0.3 * np.sin(2 * np.pi * 110.7 * t)
+    wind = _band(_rng.standard_normal(len(t)), 150, 900) * (0.6 + 0.4 * np.sin(2 * np.pi * 0.13 * t))
+    swell = 0.7 + 0.3 * np.sin(2 * np.pi * t / 9.0)
+    return (tone * 0.09 + wind * 0.12) * swell
+
+
+def reverb(x):
+    """Small-room echo for a narrator in an empty hallway."""
+    out = x.copy()
+    for delay, g in ((0.047, 0.32), (0.089, 0.22), (0.141, 0.14), (0.23, 0.08)):
+        d = int(delay * SR)
+        out[d:] += x[:-d] * g
+    return out
+
+
 EFFECTS = {f.__name__: f for f in (slide_up, slide_down, honk, dun, crickets, gavel, snore, alarm, whoosh, pop, boom, ding, cash, typing, riser, scratch,
-                                   boing, doorbell, chime, party, sting)}
+                                   boing, doorbell, chime, party, sting,
+                                   heartbeat, static, knock, elevator, hit, suck)}
