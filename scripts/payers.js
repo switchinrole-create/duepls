@@ -7,6 +7,7 @@ export const ATTRIBUTION = 'Contains public sector information licensed under th
 import { parseCsv } from '../src/csv.js';
 import { filingDeadline, periodEndFrom } from '../src/reporting.js';
 
+const yesNo = (v) => ({ True: true, False: false })[v] ?? null;
 const int = (v) => (/^\d+$/.test(String(v).trim()) ? Number(v) : null);
 
 /** Averages outside this range are almost always filing errors (e.g. 3,812,861 days); never rank or headline them. */
@@ -36,6 +37,10 @@ export function loadCompanies(csvText, { today, since }) {
       lateVsTerms: int(r[col['% Invoices not paid within agreed terms']]),
       maxTerms: int(r[col['Maximum contractual payment period']]),
       url: r[col.URL],
+      // Construction questions exist only in reports under the 2025 regulations; null = not asked or not answered.
+      construction: yesNo(r[col['Qualifying construction contracts in reporting period']]),
+      retentions: yesNo(r[col['Construction contracts have retention clauses']]),
+      retentionRate: Number.parseFloat(r[col['Retention clauses standard rate percentage']]) || null,
     };
     const c = byNumber.get(number) ?? { number, name: r[col.Company].trim(), reports: [] };
     c.reports.push(report);
@@ -98,6 +103,7 @@ export function companyBody(c, esc, { calculatorHref, kitCard, reportingHref, to
     ${row('Invoices paid within 30 days', pct(r.within30))}
     ${row('Invoices paid after 60 days', pct(r.over60))}
     ${row('Invoices not paid within agreed terms', pct(r.lateVsTerms))}
+    ${r.construction && r.retentions !== null ? row('Retention clauses in construction contracts', r.retentions ? `Yes${r.retentionRate ? ` (standard rate ${r.retentionRate}%)` : ''}` : 'No') : ''}
     ${row('Longest contractual payment period', r.maxTerms === null ? '—' : `${r.maxTerms.toLocaleString('en')} days${r.maxTerms > 365 ? ' (as reported; unusually long)' : ''}`)}
   </section>
   <section class="card"><h2 style="margin-top:0">Owed money by ${name}?</h2>
@@ -185,6 +191,36 @@ export function reportBody(s, esc, month) {
   <h2>Biggest improvers</h2><p class="small">Change in average days between each company's two latest reports. Swings over ${MOVER_MAX_CHANGE} days or averages over ${MOVER_MAX_DAYS} days are left out as likely filing errors.</p>${moverList(s.improvers)}
   <h2>Biggest slowdowns</h2>${moverList(s.decliners)}
   <p class="small">${month} edition, refreshed weekly. Free to cite with a link to this page. Reported figures only, not verified; values outside 1–180 days are excluded as likely filing errors. ${ATTRIBUTION}</p>`;
+}
+
+/** Companies whose latest report covers construction contracts, split by whether those contracts include retention clauses. */
+export function retentionStats(companies) {
+  const construction = companies.filter((c) => c.reports[0].construction && c.reports[0].retentions !== null);
+  const using = construction.filter((c) => c.reports[0].retentions);
+  const rates = using.map((c) => c.reports[0].retentionRate).filter(Boolean);
+  const count = (rate) => rates.filter((r) => r === rate).length;
+  return { total: construction.length, using, notUsing: construction.filter((c) => !c.reports[0].retentions), rates: rates.length, fivePct: count(5), threePct: count(3) };
+}
+
+export function retentionBody(s, esc) {
+  const n = (x) => x.toLocaleString('en');
+  const list = (cs) => `<ul>${cs.map((c) => `<li><a href="../${c.number}/">${esc(displayName(c))}</a>${c.reports[0].retentionRate ? ` · ${c.reports[0].retentionRate}%` : ''}</li>`).join('')}</ul>`;
+  return `<section class="card">
+    <div class="row"><span>Large companies reporting on construction contracts</span><span>${n(s.total)}</span></div>
+    <div class="row"><span>Contracts include retention clauses</span><span><b>${n(s.using.length)} (${Math.round((s.using.length / s.total) * 100)}%)</b></span></div>
+    <div class="row"><span>Contracts do not include them</span><span>${n(s.notUsing.length)}</span></div>
+    <div class="row"><span>Of ${n(s.rates)} that gave a standard rate: 5%</span><span>${n(s.fivePct)}</span></div>
+    <div class="row"><span>Of ${n(s.rates)} that gave a standard rate: 3%</span><span>${n(s.threePct)}</span></div>
+  </section>
+  <h2>What is changing</h2>
+  <p>The <a href="https://bills.parliament.uk/bills/4128" rel="noopener">Commercial Payments Bill</a>, now in the House of Commons, would ban retention clauses in the construction sector. It is not law yet. Until it is, retentions remain allowed.</p>
+  <p>Large companies have had to report on retentions for financial years starting on or after 1 April 2025. This page counts each company's latest report.</p>
+  <h2>Reported retention clauses in at least some contracts</h2>
+  <p class="small">The percentage is the standard retention rate, where the company gave one.</p>
+  <details class="more"><summary>Show all ${n(s.using.length)} companies</summary>${list(s.using)}</details>
+  <h2>Reported no retention clauses</h2>
+  <details class="more"><summary>Show all ${n(s.notUsing.length)} companies</summary>${list(s.notUsing)}</details>
+  <p class="small">As reported by each company and not verified. The list includes any large company with construction contracts, such as property owners and retailers, not only builders. Free to cite with a link to this page. ${ATTRIBUTION} <a href="${SOURCE_URL}" rel="noopener">Source</a>.</p>`;
 }
 
 /** Directory bucket for a company: its first letter A–Z, or "0-9" for anything else. */

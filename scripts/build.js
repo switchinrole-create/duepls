@@ -6,7 +6,7 @@ import { JURISDICTIONS, rateFormula, RATES_CHECKED } from '../src/jurisdictions.
 import { statutoryRateOn, buildLetter, TONE_NAMES, calculate, formatMoney } from '../src/core.js';
 import { KIT_URL, KIT_PRICE, INDEXNOW_KEY } from '../src/config.js';
 import { ratesData, ratesTable, rateChangeTable, llmsTxt } from './rates.js';
-import { loadCompanies, companyBody, displayName, ATTRIBUTION, SOURCE_URL, earnsBadge, badgeSvg, badgeSection, reportStats, reportBody, BADGE_RULE, directoryKey, similarPayers } from './payers.js';
+import { loadCompanies, companyBody, displayName, ATTRIBUTION, SOURCE_URL, earnsBadge, badgeSvg, badgeSection, reportStats, reportBody, BADGE_RULE, directoryKey, similarPayers, retentionStats, retentionBody } from './payers.js';
 import { legalBody } from './legal.js';
 import { LOCAL_LETTERS } from './i18n.js';
 import { breadcrumbJsonLd, datasetJsonLd, faqJsonLd, webAppJsonLd } from './jsonld.js';
@@ -15,6 +15,7 @@ import { aboutBody } from './about.js';
 import { termsBody } from './terms-page.js';
 import { reportingBody, REPORTING_FAQ } from './reporting-page.js';
 import { guides } from './guides.js';
+import { filingDeadlineRows } from './deadlines.js';
 
 const SITE_URL = (process.env.SITE_URL || 'https://switchinrole-create.github.io/duepls/').replace(/\/?$/, '/');
 const OUT = new URL('../dist/', import.meta.url);
@@ -249,6 +250,20 @@ function buildPayers(csvText) {
     }),
   }));
   urls.push(`${SITE_URL}payers/report/`);
+  const retention = retentionStats(companies);
+  if (retention.total > 0) {
+    writePage('payers/retentions/index.html', fill(pageTemplate, {
+      title: 'Construction retentions: which large UK companies still use them | DuePls',
+      description: `${retention.using.length.toLocaleString('en')} of ${retention.total.toLocaleString('en')} large UK companies with construction contracts report using retention clauses, ahead of a proposed ban. Check a company by name.`,
+      h1: 'Construction retentions: who still uses them?',
+      intro: `${retention.using.length.toLocaleString('en')} of ${retention.total.toLocaleString('en')} large UK companies with construction contracts say those contracts include retention clauses, according to their latest reports to the government.`,
+      canonical: `${SITE_URL}payers/retentions/`, base: '../../',
+    }, {
+      crumb: '<a href="../">UK company payment times</a>', kit: '', cta: '', letters: retentionBody(retention, esc),
+      nav: '<a href="../">Search all companies</a> · <a href="../report/">Payment times report</a> · <a href="../../uk/">Work out interest on a late invoice</a>',
+    }));
+    urls.push(`${SITE_URL}payers/retentions/`);
+  }
   const list = (cs) => `<ol>${cs.map((c) => `<li><a href="${c.number}/">${esc(displayName(c))}</a> · ${c.reports[0].avgDays} days</li>`).join('')}</ol>`;
   writePage('payers/index.html', fill(pageTemplate, {
     title: `How long do UK companies take to pay suppliers? Search ${companies.length.toLocaleString('en')} | DuePls`,
@@ -257,7 +272,7 @@ function buildPayers(csvText) {
     intro: `Large UK companies must report how fast they pay suppliers. The median takes ${stats.median} days, and only ${stats.within30}% pay within 30 days on average. Search ${companies.length.toLocaleString('en')} of them before you take on work, or check what you can claim if one pays you late.`,
     canonical: `${SITE_URL}payers/`, base: '../', crumb: 'UK company payment times',
   }, {
-    letters: `<p><a class="btn primary" href="report/">Read the ${month} payment times report →</a></p>
+    letters: `<p><a class="btn primary" href="report/">Read the ${month} payment times report →</a>${retention.total > 0 ? ' <a class="btn" href="retentions/">Construction retentions: who uses them</a>' : ''}</p>
   <p class="small">Browse all companies: ${azNav('browse/')}</p>
   <section class="card"><label for="q">Company name</label><input id="q" type="search" placeholder="e.g. Tesco" autocomplete="off"><ul id="results"></ul></section>
   <p class="small">✓ ${stats.badges.toLocaleString('en')} companies meet the "pays on time" standard (${BADGE_RULE}).</p>
@@ -333,6 +348,7 @@ export function build({ payersCsv = process.env.PAYERS_CSV } = {}) {
   const guideList = guides({
     uk2026: pctOn('uk', OLD), uk2027: pctOn('uk', NEW), de2026: pctOn('de', OLD), de2027: pctOn('de', NEW),
     fr2027: pctOn('fr', NEW), eu2027: pctOn('eu', NEW), changeTable: rateChangeTable(OLD, NEW, esc),
+    deadlineRows: filingDeadlineRows(today),
     ukRate: pct(JURISDICTIONS.uk), deRate: pct(JURISDICTIONS.de), euRate: pct(JURISDICTIONS.eu),
     ukExample: hookExample(JURISDICTIONS.uk, 2000), deExample: hookExample(JURISDICTIONS.de, 2500),
   });

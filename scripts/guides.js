@@ -22,6 +22,23 @@ export function guides(f) {
       links: [['Calculate what you are owed', '../../'], ['Current rates in one table', '../../rates/'], ['Reminder letters', '../../uk/late-payment-letter/']],
     },
     {
+      slug: 'payment-practices-report-deadline',
+      title: 'Payment practices report deadlines: when to publish (UK)',
+      description: 'UK payment practices reports are due within 30 days of each six-month period. Deadlines by financial year end, including 30 January 2027 for periods ending 31 December 2026.',
+      intro: 'Large UK companies and LLPs must publish a payment practices report within 30 days of the end of each reporting period. For periods ending 31 December 2026, the last day is 30 January 2027, a Saturday.',
+      sections: [
+        ['Deadlines by financial year end', `<p>A 12-month financial year has two reporting periods of six months. Find your year end:</p><div class="card" style="overflow-x:auto"><table class="rates"><thead><tr><th>Year end</th><th>Period ends</th><th>Publish by</th></tr></thead><tbody>${f.deadlineRows}</tbody></table></div><p>A financial year of nine months or less has one report. A year longer than 15 months has three.</p>`],
+        ['How many companies miss it', '<p>We compared the end date and first filing date of every report in the government register for periods ending between 1 July 2025 and 30 June 2026. Of 12,464 reports, 3,129 (25%) were published more than 30 days after the period ended. For the period ending 31 December 2025, 1,117 of 3,755 reports were published on the last day.</p><p class="small">Register data as of 24 December 2026. If a company replaced an incorrect report and the first one was deleted, the register shows only the later date, so some of these may have been on time originally.</p>'],
+        ['What happens if you are late', '<p>Not publishing within the filing period is a criminal offence by the business and by every director, or every designated member of an LLP, punishable by a fine. A director who took all reasonable steps to get the report out on time has a defence. If you know you will be late, the guidance asks you to email paymentpracticesreporting@businessandtrade.gov.uk and publish through the usual service.</p>'],
+        ['What to do first', '<p>Check that you have a Companies House account and your company authentication code. A new code can take up to 5 working days to arrive by post. Then export the invoices paid and due in the period, work out the figures, and agree a time for a director to approve the report.</p>'],
+      ],
+      faq: [
+        ['Is the deadline extended if it falls on a weekend?', 'The guidance says 30 days and does not mention an extension for weekends or bank holidays. Publish before the weekend to be safe.'],
+        ['Can I correct a report after publishing it?', 'You cannot edit it. Publish a corrected report, then email the department to ask for the incorrect one to be deleted.'],
+      ],
+      links: [['Work out your figures from an invoice export', '../../payment-practices-report/'], ['Search published reports', '../../payers/']],
+    },
+    {
       slug: 'charge-interest-late-invoice-uk',
       title: 'How to charge interest on a late invoice in the UK (step by step)',
       description: `UK businesses can add statutory interest of ${f.ukRate} a year plus £40–£100 compensation to late B2B invoices. Exactly how to work it out and claim it.`,

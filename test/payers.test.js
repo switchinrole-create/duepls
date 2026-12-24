@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseCsv } from '../src/csv.js';
-import { loadCompanies, companyBody, filingCard, displayName, earnsBadge, badgeSvg, reportStats, directoryKey, similarPayers } from '../scripts/payers.js';
+import { loadCompanies, companyBody, filingCard, retentionStats, displayName, earnsBadge, badgeSvg, reportStats, directoryKey, similarPayers } from '../scripts/payers.js';
 
 const H = 'Report Id,Policy Regime,Financial period start date,Start date,End date,Filing date,Company,Company number,Average time to pay,% Invoices paid within 30 days,% Invoices paid later than 60 days,% Invoices not paid within agreed terms,Maximum contractual payment period,URL';
 const row = (id, start, end, name, num, avg, w30 = 50, o60 = 10, late = 20) =>
@@ -117,4 +117,10 @@ test('filing card names the next deadline only while it is still ahead', () => {
   const opts = { reportingHref: 'x/' };
   assert.match(filingCard(c, String, { ...opts, today: '2026-12-24' }), /ends on 31 December 2026 and the report is due by 30 January 2027/);
   assert.doesNotMatch(filingCard(c, String, { ...opts, today: '2027-02-01' }), /due by/);
+});
+
+test('retention figures count only companies that answered the construction questions', () => {
+  const c = (construction, retentions, retentionRate = null) => ({ reports: [{ construction, retentions, retentionRate }] });
+  const s = retentionStats([c(true, true, 5), c(true, true), c(true, false), c(false, null), c(null, null)]);
+  assert.deepEqual([s.total, s.using.length, s.notUsing.length, s.rates, s.fivePct], [3, 2, 1, 1, 1]);
 });

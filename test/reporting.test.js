@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { reportFigures, parseDate, parseAmount, guessColumns, percentagesTo100, filingDeadline, periodEndFrom, percentFaster } from '../src/reporting.js';
+import { nextPeriodEnd } from '../scripts/deadlines.js';
 
 const PERIOD = { start: '2026-07-01', end: '2026-12-31' };
 const add = (iso, n) => new Date(Date.parse(iso) + n * 86_400_000).toISOString().slice(0, 10);
@@ -97,3 +98,11 @@ test('GOV.UK period examples and the 30-day deadline', () => {
 });
 
 test('percentFaster', () => assert.equal(percentFaster([10, 20, 30, 40], 30), 50));
+
+test('deadline table: next deadline still ahead for each year end', () => {
+  assert.equal(nextPeriodEnd(12, '2026-12-24'), '2026-12-31');
+  assert.equal(nextPeriodEnd(6, '2027-01-30'), '2026-12-31');
+  assert.equal(nextPeriodEnd(6, '2027-01-31'), '2027-06-30');
+  assert.equal(nextPeriodEnd(5, '2026-12-24'), '2026-11-30');
+  assert.equal(nextPeriodEnd(8, '2027-02-01'), '2027-02-28');
+});
