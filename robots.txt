@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://switchinrole-create.github.io/duepls/sitemap.xml
