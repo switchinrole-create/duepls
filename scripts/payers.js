@@ -4,27 +4,8 @@
 export const SOURCE_URL = 'https://check-payment-practices.service.gov.uk/';
 export const ATTRIBUTION = 'Contains public sector information licensed under the Open Government Licence v3.0.';
 
-/** RFC 4180 CSV parser: quoted fields, escaped quotes, newlines inside quotes. Yields arrays. */
-export function* parseCsv(text) {
-  let row = [];
-  let field = '';
-  let inQuotes = false;
-  for (let i = text.charCodeAt(0) === 0xfeff ? 1 : 0; i < text.length; i++) {
-    const c = text[i];
-    if (inQuotes) {
-      if (c === '"' && text[i + 1] === '"') { field += '"'; i++; }
-      else if (c === '"') inQuotes = false;
-      else field += c;
-    } else if (c === '"') inQuotes = true;
-    else if (c === ',') { row.push(field); field = ''; }
-    else if (c === '\n' || c === '\r') {
-      if (c === '\r' && text[i + 1] === '\n') i++;
-      row.push(field); field = '';
-      yield row; row = [];
-    } else field += c;
-  }
-  if (field !== '' || row.length) { row.push(field); yield row; }
-}
+import { parseCsv } from '../src/csv.js';
+import { filingDeadline, periodEndFrom } from '../src/reporting.js';
 
 const int = (v) => (/^\d+$/.test(String(v).trim()) ? Number(v) : null);
 
@@ -86,8 +67,21 @@ const titleCase = (s) => s.toLowerCase().replace(/\b([a-z])/g, (m) => m.toUpperC
 /** Readable name; companies sharing a registered name also get their number so pages stay distinct. */
 export const displayName = (c) => (c.sharedName ? `${titleCase(c.name)} (${c.number})` : titleCase(c.name));
 
+const fmtDate = (iso) => new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+
+/** For staff of the company itself: the likely next deadline (only while it is still ahead) and the free calculator. */
+export function filingCard(c, esc, { reportingHref, today }) {
+  const nextStart = new Date(Date.parse(`${c.reports[0].end}T00:00:00Z`) + 86_400_000).toISOString().slice(0, 10);
+  const nextEnd = periodEndFrom(nextStart);
+  const deadline = filingDeadline(nextEnd);
+  const when = deadline >= today ? ` If its financial year is unchanged, the next period ends on ${fmtDate(nextEnd)} and the report is due by ${fmtDate(deadline)}.` : '';
+  return `<section class="card"><h2 style="margin-top:0">Preparing this company's next report?</h2>
+    <p>Work out the figures from an invoice export, free and in your browser.${when}</p>
+    <p><a class="btn" href="${reportingHref}">Payment practices report calculator →</a></p></section>`;
+}
+
 /** Body HTML for one company page; `esc` escapes text. */
-export function companyBody(c, esc, { calculatorHref, kitCard }) {
+export function companyBody(c, esc, { calculatorHref, kitCard, reportingHref, today }) {
   const r = c.reports[0];
   const name = esc(displayName(c));
   const pct = (v) => (v === null ? '—' : `${v}%`);
@@ -112,6 +106,7 @@ export function companyBody(c, esc, { calculatorHref, kitCard }) {
   ${kitCard}
   <h2>Report history</h2>
   <div class="card" style="overflow-x:auto"><table class="rates"><thead><tr><th>Period</th><th>Avg. days</th><th>≤30 days</th><th>&gt;60 days</th><th>Late vs terms</th><th>Source</th></tr></thead><tbody>${history}</tbody></table></div>
+  ${filingCard(c, esc, { reportingHref, today })}
   <p class="small">Figures as reported by the company (company number ${esc(c.number)}) to the UK payment practices register. ${ATTRIBUTION} <a href="${SOURCE_URL}" rel="noopener">Source</a>.</p>`;
 }
 

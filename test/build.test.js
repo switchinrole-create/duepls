@@ -6,7 +6,7 @@ import { JURISDICTIONS } from '../src/jurisdictions.js';
 
 test('build emits a page per jurisdiction with no unfilled placeholders', async () => {
   const { LOCAL_LETTERS } = await import('../scripts/i18n.js');
-  assert.equal(build(), Object.keys(JURISDICTIONS).length * 2 + 7 + 6 + Object.keys(LOCAL_LETTERS).length); // + home, rates, legal, next-steps, about, payment-terms, guides index + 6 guides + local letters
+  assert.equal(build(), Object.keys(JURISDICTIONS).length * 2 + 8 + 6 + Object.keys(LOCAL_LETTERS).length); // + home, rates, legal, next-steps, about, payment-terms, payment-practices-report, guides index + 6 guides + local letters
   for (const code of ['', ...Object.keys(JURISDICTIONS).map((c) => `${c}/`)]) {
     const html = readFileSync(new URL(`../dist/${code}index.html`, import.meta.url), 'utf8');
     assert.doesNotMatch(html, /\{\{\w+\}\}/, code);

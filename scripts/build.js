@@ -13,6 +13,7 @@ import { breadcrumbJsonLd, datasetJsonLd, faqJsonLd, webAppJsonLd } from './json
 import { nextStepsBody } from './next-steps-page.js';
 import { aboutBody } from './about.js';
 import { termsBody } from './terms-page.js';
+import { reportingBody, REPORTING_FAQ } from './reporting-page.js';
 import { guides } from './guides.js';
 
 const SITE_URL = (process.env.SITE_URL || 'https://switchinrole-create.github.io/duepls/').replace(/\/?$/, '/');
@@ -195,7 +196,7 @@ function buildPayers(csvText) {
       crumb: '<a href="../">UK company payment times</a>', kit: '', cta: '', nav: '<a href="../">Search all companies</a>',
       head: breadcrumbJsonLd([['DuePls', SITE_URL], ['UK company payment times', `${SITE_URL}payers/`], [name, `${SITE_URL}payers/${c.number}/`]]),
       letters: (earnsBadge(c) ? badgeSection(c, esc, `${SITE_URL}payers/${c.number}/`) : '')
-        + companyBody(c, esc, { calculatorHref: '../../uk/', kitCard: kitCard() }) + similarHtml(c),
+        + companyBody(c, esc, { calculatorHref: '../../uk/', kitCard: kitCard(), reportingHref: '../../payment-practices-report/', today }) + similarHtml(c),
     }));
     if (earnsBadge(c)) writePage(`payers/${c.number}/badge.svg`, badgeSvg(c));
     urls.push([`${SITE_URL}payers/${c.number}/`, c.reports[0].end]);
@@ -264,7 +265,7 @@ function buildPayers(csvText) {
   <h2>Fastest reported payers</h2>${list(byDays.slice(-25).reverse())}
   <p class="small">${ATTRIBUTION} <a href="${SOURCE_URL}" rel="noopener">Source</a>. Figures are as reported by each company for its latest period.</p>
   <script type="module" src="../src/payers-search.js"></script>`,
-    nav: '', kit: kitCard(), cta: '',
+    nav: '<a href="../payment-practices-report/">Preparing your own report? Free calculator</a>', kit: kitCard(), cta: '',
   }));
   return urls;
 }
@@ -366,6 +367,18 @@ export function build({ payersCsv = process.env.PAYERS_CSV } = {}) {
     canonical: `${SITE_URL}payment-terms/`, base: '../', crumb: 'payment terms',
   }, { letters: termsBody(esc), nav: '', kit: kitCard(), cta: '' }));
   urls.push(`${SITE_URL}payment-terms/`);
+  writePage('payment-practices-report/index.html', fill(pageTemplate, {
+    title: 'Payment practices report calculator (UK, free) | DuePls',
+    description: 'Work out the figures for your UK payment practices report from a CSV of invoices: average time to pay, 30/60-day bands, late payments and disputes. Nothing is uploaded.',
+    h1: 'Payment practices report calculator',
+    intro: 'Large UK companies must publish how they pay suppliers twice a year. Turn an invoice export into the figures the government service asks for.',
+    canonical: `${SITE_URL}payment-practices-report/`, base: '../', crumb: 'payment practices report',
+  }, {
+    letters: `${reportingBody(esc)}\n  ${faqHtml(REPORTING_FAQ)}`,
+    nav: '<a href="../payers/report/">How fast other large UK companies pay</a> · <a href="../payers/">Search published reports</a>',
+    kit: '', cta: '', head: faqJsonLd(REPORTING_FAQ),
+  }));
+  urls.push(`${SITE_URL}payment-practices-report/`);
   writePage('about/index.html', fill(pageTemplate, {
     title: 'About DuePls: who runs it and how the numbers are verified',
     description: 'DuePls is a small independent, open-source project. How statutory rates are verified against official sources, tested, and corrected.',
