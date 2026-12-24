@@ -34,7 +34,7 @@ h3{font-size:12pt;margin:14pt 0 4pt}pre{white-space:pre-wrap;font:9.5pt/1.45 Men
 <section class="cover"><h1>The Late Payment Kit</h1><p style="font-size:14pt">Get paid on time, and get paid interest when you're not.<br>${Object.values(JURISDICTIONS).map((j) => j.name.replace('Other EU country', 'rest of the EU')).join(' · ')}</p>
 <p class="small">By DuePls · current rates, always up to date: ${RATES_URL} · free calculator: https://switchinrole-create.github.io/duepls/</p></section>
 <section class="page"><h2>How to use this kit</h2><ol>
-<li><b>Before the work starts:</b> paste the contract clause for your country into your terms or proposal. Clients who agree to it up front pay faster, and you never have to argue that interest applies.</li>
+<li><b>Before the work starts:</b> paste the contract clause for your country into your terms or proposal. The client then knows from the start that late payment has a cost.</li>
 <li><b>Day 0 (due date):</b> nothing has arrived? Check your bank, then check the invoice went to the right person (accounts payable, not only your contact).</li>
 <li><b>Day 3:</b> send the <b>friendly</b> reminder. Most late payments are admin slips, not bad faith.</li>
 <li><b>Day 14:</b> send the <b>firm</b> reminder with exact interest and compensation. Work out the figures with the free calculator.</li>
@@ -42,7 +42,7 @@ h3{font-size:12pt;margin:14pt 0 4pt}pre{white-space:pre-wrap;font:9.5pt/1.45 Men
 <li><b>After the final notice:</b> use your country's small-claims or payment-order procedure (for example, UK Money Claim Online, the German Mahnverfahren, or the EU-wide European Payment Order for cross-border debts). Get local advice for large amounts.</li>
 </ol>
 <h3>Rules that make it work</h3><ol><li>Statutory interest applies to <b>business-to-business</b> debts only, not consumers.</li><li>Use the invoice total <b>including VAT</b>.</li><li>Keep every reminder in writing, by email. It's your evidence.</li><li>Stay polite and factual; cite the law, don't threaten.</li></ol>
-<p class="small">General information, not legal advice. A rate agreed in your contract can replace the statutory rate. For the [rate] and exact amounts, use the live rates table (${RATES_URL}) or the free calculator. They are updated every January and July, so this kit never goes out of date.</p></section>
+<p class="small">General information, not legal advice. A rate agreed in your contract can replace the statutory rate. For the [rate] and exact amounts, use the live rates table (${RATES_URL}) or the free calculator. They are updated every January and July. If the law itself changes, check the site before you use a letter.</p></section>
 ${country}</body></html>`;
 
 writeFileSync(`${out}.html`, html);

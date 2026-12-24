@@ -1,4 +1,4 @@
-# STATE (2026-12-24, after cycle 53)
+# STATE (2026-12-24, after cycle 54)
 **Business:** DuePls: free statutory late-payment tools for freelancers and small businesses (UK + 9 EU jurisdictions), plus "Does your client pay on time?" pages for 6,300+ large UK companies.
 **Live:** https://switchinrole-create.github.io/duepls/ (~6,345 URLs; CI deploys on push, refreshes the UK register weekly, pings IndexNow on push).
 **Revenue:** $0. Ways to take money: the $6 Late Payment Kit (https://switcheroo23.gumroad.com/l/dcbqar) and the Autopilot ($6/mo) waitlist on Tally.
@@ -40,6 +40,9 @@ Kill threshold: no Pack sale by 28 Feb 2027 (after the January peak) → stop wo
 - /guides/directors-report-payment-practices-wording/ (cycle 52): example wording for the new directors' report rule (SI 2025/1152). First applies to calendar-year companies for the year ending 31 Dec 2026.
 - Filing Pack corrected in cycle 52: the first version told buyers to repeat the directors' report wording per half-year. The law asks for full-year figures. Only the corrected file may be sold.
 - Filing Pack is still not on Gumroad (checked 2026-12-24).
+
+## Kit listing (cycle 54)
+A mobile buyer check found the $6 listing has no cover or preview, a seller name in Korean, and a PDF only, though buyers must edit the letters. Prepared for the owner: cover, thumbnail, 2 page previews, an editable Word version, a corrected PDF and new description. Until the Word file is on Gumroad, the site must keep saying "PDF".
 
 ## Next 3 actions (operating prompt in CLAUDE.md now governs every session)
 1. Research and score new opportunities; build only at ≥75/100. DuePls re-scored 70: maintenance only.

@@ -36,3 +36,4 @@
 - Look at who else is in the data. The register was built to help suppliers, but every row is also a company with a recurring legal deadline and a budget.
 - A repeated general brief is not approval for a specific email. Hard limit 6 means drafts, even when the brief says not to ask.
 - Read the regulation itself, not only the guidance, before selling a compliance product. The guidance says "reporting period"; the law says "financial year".
+- Walk the purchase path as a buyer, on a phone, before adding traffic. The listing had no image for weeks and nobody had looked.
