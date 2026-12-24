@@ -61,5 +61,6 @@ ${lines.join('\n')}
 - [Construction retentions](${siteUrl}payers/retentions/): large UK companies that report using retention clauses
 - [Payment practices report calculator](${siteUrl}payment-practices-report/): works out the figures large UK companies must publish twice a year, from an invoice CSV, in the browser
 - [Payment practices report deadlines](${siteUrl}guides/payment-practices-report-deadline/): by financial year end
+- [Payment practices in the directors' report](${siteUrl}guides/directors-report-payment-practices-wording/): who must include it for years beginning on or after 1 January 2026, with example wording
 `;
 }

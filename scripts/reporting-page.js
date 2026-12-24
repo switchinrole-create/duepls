@@ -41,7 +41,7 @@ export function reportingBody(esc) {
     <li><b>Already overdue</b> when the period began? It counts in the average when you pay it, but not in the late figures. The tool handles this if the due date is right.</li>
     <li><b>Construction retention figures</b> are not covered here. See the official guidance.</li>
   </ul>
-  <p><a href="../guides/payment-practices-report-deadline/">Deadlines by financial year end →</a></p>
+  <p><a href="../guides/payment-practices-report-deadline/">Deadlines by financial year end →</a><br><a href="../guides/directors-report-payment-practices-wording/">Example wording for the directors' report →</a></p>
   <p>Then publish the report on the government's service. You need a Companies House account and your company authentication code, which can take up to 5 working days to arrive by post, and a named director must approve the report.</p>
   <p class="small">Rules from the official <a href="${GUIDANCE}" rel="noopener">GOV.UK guidance</a>, checked 24 December 2026. The calculation is tested against the guidance's own examples. DuePls is independent and not a government service. You are responsible for what you file.</p>
   <script type="module" src="../src/reporting-page.js"></script>`;

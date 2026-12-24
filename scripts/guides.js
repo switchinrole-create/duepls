@@ -40,6 +40,38 @@ export function guides(f) {
       links: [['Work out your figures from an invoice export', '../../payment-practices-report/'], ['Search published reports', '../../payers/']],
     },
     {
+      slug: 'directors-report-payment-practices-wording',
+      audience: 'payer',
+      title: "Payment practices in the directors' report: example wording (UK)",
+      description: "Large UK companies must include supplier payment figures in the directors' report for financial years beginning on or after 1 January 2026. What to include, with example wording to copy.",
+      intro: "For financial years beginning on or after 1 January 2026, large UK companies must include supplier payment figures in their directors' report. For calendar-year companies, the year ending 31 December 2026 is the first one covered. Here is what to include, with wording to copy.",
+      sections: [
+        ['Who it applies to', "<p>Companies that are large under the Companies Act 2006, which generally means exceeding two of these three: £54 million turnover, £27 million balance sheet total, 250 employees. It does not apply to LLPs, to a company's first financial year, or to a subsidiary covered by its parent's group directors' report for a year ending on or before its own.</p>"],
+        ['Use full-year figures, not the half-year ones', "<p>The figures cover the whole <b>financial year</b>. The reports on the GOV.UK service each cover part of the year, usually six months. Averaging the two half-year reports can give the wrong answer, because each half usually has a different number of payments.</p><p>Example: 100 payments averaging 20 days in the first half and 300 averaging 40 days in the second half give a full-year average of 35 days, not 30.</p><p>To get the full-year figures, use every invoice paid or due in the year. In our free calculator, set the first and last day to your financial year and ignore the publishing date it shows.</p>"],
+        ['Example wording', `<section class="card"><pre style="white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;margin:0"><b>Supplier payment practices and performance</b>
+
+The payment period in the company's standard payment terms with its suppliers is [30] days from [receipt of a valid invoice].
+
+[The standard payment terms did not change during the year.]
+[or: On [date] the standard payment period changed from [x] to [y] days. Before the change, the company [describe how suppliers were notified or consulted].]
+
+In the financial year ended [date], the average time taken to make payments under qualifying contracts was [x] days.
+
+Payments made in the year, by time taken:
+Within 30 days: [x]%, £[amount]
+31 to 60 days: [x]%, £[amount]
+On or after day 61: [x]%, £[amount]
+
+Of the payments that fell due in the year, [x]% were not made within the payment period. The total sum of these payments was £[amount].</pre></section><p>This is our own example, not official wording. Agree the final text with your auditor, who must report on whether the directors' report is consistent with the accounts.</p>`],
+        ['Details that are easy to miss', '<ul><li>Day 1 is the day after you receive the invoice or other notice of the amount.</li><li>A payment is made when the supplier receives it, not when you send it. Delays you are not responsible for do not count.</li><li>Unpaid invoices stay out of the average, but count as late if they fell due in the year.</li><li>Contracts for financial services are left out.</li></ul>'],
+      ],
+      faq: [
+        ["Does this replace the reports on the GOV.UK service?", "No. The duty to publish reports on the government service continues, and the directors' report is an additional requirement."],
+        ['Where is the rule?', "Part 9 of Schedule 7 to the Large and Medium-sized Companies and Groups (Accounts and Reports) Regulations 2008, added by the Companies (Directors' Report) (Payment Reporting) Regulations 2025 (SI 2025/1152)."],
+      ],
+      links: [['Work out your figures from an invoice export', '../../payment-practices-report/'], ['Reporting deadlines by financial year end', '../payment-practices-report-deadline/'], ['Read the Regulations', 'https://www.legislation.gov.uk/uksi/2025/1152/made']],
+    },
+    {
       slug: 'unpaid-retention-letter-uk',
       title: 'Unpaid retention: how to get it released, with a letter (UK)',
       description: 'Free letter to claim unpaid construction retention in the UK, when each half is due, what to do if the main contractor blames the main contract, and the interest you can add.',
