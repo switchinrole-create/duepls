@@ -21,8 +21,8 @@ export function daysLate(dueDate, asOf) {
   return Math.max(0, Math.round((toUtcDay(asOf) - toUtcDay(dueDate)) / DAY_MS));
 }
 
-/** Reference rate in force on `day`; throws if the table doesn't cover it. */
-export function referenceRateOn(refKey, day) {
+/** Row of the reference-rate table in force on `day`; throws if the table doesn't cover it. */
+function referenceRowOn(refKey, day) {
   const { rows, name } = REFERENCE_RATES[refKey];
   const t = toUtcDay(day);
   const row = rows.findLast(([from]) => toUtcDay(from) <= t);
@@ -31,7 +31,18 @@ export function referenceRateOn(refKey, day) {
   if (!row || t >= coveredUntil) {
     throw new Error(`No ${name} on file for ${day}. Enter the rate manually.`);
   }
-  return row[1];
+  return row;
+}
+
+export const referenceRateOn = (refKey, day) => referenceRowOn(refKey, day)[1];
+
+/** Caveat for a rate that is not formally published yet, or '' if there is none. */
+export function rateNoteOn(jurisdiction, day) {
+  try {
+    return referenceRowOn(jurisdiction.ref, day)[2] ?? '';
+  } catch {
+    return '';
+  }
 }
 
 /** Statutory annual rate (%) for `jurisdiction` on `day`, or null if no verified reference rate is on file. */

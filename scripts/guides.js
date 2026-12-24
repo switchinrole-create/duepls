@@ -4,6 +4,24 @@
 export function guides(f) {
   return [
     {
+      slug: 'late-payment-interest-rates-2027',
+      title: 'Late payment interest rates from 1 January 2027: UK and EU',
+      description: `Statutory late payment interest from 1 January 2027: UK ${f.uk2027}, Germany ${f.de2027}, France ${f.fr2027}, most EU countries ${f.eu2027}. Old and new rates, and which one applies to your invoice.`,
+      intro: `The statutory interest you can charge business clients who pay late goes up on 1 January 2027 in every country listed below. The UK rate goes from ${f.uk2026} to ${f.uk2027}, and Germany from ${f.de2026} to ${f.de2027}.`,
+      sections: [
+        ['Old and new rates', f.changeTable],
+        ['Which rate applies to my invoice?', `<p><b>UK:</b> the rate is fixed for the whole debt on the day it becomes overdue. An invoice that became overdue on or before 31 December 2026 stays on the earlier rate (${f.uk2026} for the second half of 2026), even if it is still unpaid in 2027. One that becomes overdue from 1 January to 30 June 2027 carries ${f.uk2027}.</p><p><b>EU countries:</b> interest is worked out period by period. Days late up to 31 December 2026 use the old rate, and days from 1 January 2027 use the new one. The calculator splits this for you.</p>`],
+        ['Why the rates went up', '<p>Statutory rates follow central bank rates. The Bank of England raised Bank Rate from 3.75% to 4% on 5 November 2026. The European Central Bank raised its main refinancing rate from 2.40% to 2.65% in September and to 2.90% in December 2026.</p>'],
+        ['What to update', '<p>Check any reminder template, invoice footer or spreadsheet that has a percentage typed into it. A clause that refers to "the statutory rate" needs no change. The fixed compensation stays the same: £40, £70 or £100 in the UK, and at least €40 per invoice in the EU.</p>'],
+      ],
+      faq: [
+        ['What is the UK late payment interest rate for 2027?', `${f.uk2027} a year for business debts that become overdue between 1 January and 30 June 2027: Bank Rate of 4% plus 8 percentage points. The rate for July to December 2027 depends on Bank Rate on 30 June 2027.`],
+        ['What is the German B2B default interest rate (Verzugszinsen) from January 2027?', `${f.de2027} a year between businesses: the Bundesbank base rate of 2.02% plus 9 percentage points under § 288 BGB.`],
+        ['When will the rates change again?', 'On 1 July 2027, if the central bank rates have moved by then.'],
+      ],
+      links: [['Calculate what you are owed', '../../'], ['Current rates in one table', '../../rates/'], ['Reminder letters', '../../uk/late-payment-letter/']],
+    },
+    {
       slug: 'charge-interest-late-invoice-uk',
       title: 'How to charge interest on a late invoice in the UK (step by step)',
       description: `UK businesses can add statutory interest of ${f.ukRate} a year plus £40–£100 compensation to late B2B invoices. Exactly how to work it out and claim it.`,

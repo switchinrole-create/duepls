@@ -2,7 +2,7 @@ name: test-and-deploy
 on:
   push: { branches: [main] }
   schedule:
-    - cron: '17 6 2 1,7 *' # rebuild after each half-year rate change
+    - cron: '17 0 1 1,7 *' # rebuild on the day each half-year rate takes effect
     - cron: '41 5 * * 1' # weekly refresh of the UK payment-practices register
 permissions: { contents: write }
 # One deploy at a time: overlapping gh-pages pushes made GitHub reject Pages deployments

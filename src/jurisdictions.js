@@ -1,41 +1,46 @@
 // Statutory B2B late-payment rules + official reference-rate history.
 // MAINTENANCE: add a row to each REFERENCE_RATES series every 1 Jan and 1 Jul.
-export const RATES_CHECKED = '2026-11-28';
+export const RATES_CHECKED = '2026-12-24';
 
-/** Reference rate (%) in force from `from` until the next row. */
+/**
+ * Reference rate (%) in force from `from` until the next row.
+ * An optional third item is a caveat shown wherever that period's rate is listed (not yet formally published).
+ */
 export const REFERENCE_RATES = {
   // Rate of the last ECB main refinancing operation before each half-year
-  // (BOE-A-2026-14327: 2.40 % for H2 2026).
+  // (BOE-A-2026-14327: 2.40 % for H2 2026; Bundesbank press release of 22 Dec 2026: last operation at 2.90 %).
   ecb: {
     name: 'ECB main refinancing rate',
     source: 'https://www.ecb.europa.eu/stats/policy_and_exchange_rates/key_ecb_interest_rates/html/index.en.html',
-    rows: [['2025-07-01', 2.15], ['2026-01-01', 2.15], ['2026-07-01', 2.40]],
+    rows: [['2025-07-01', 2.15], ['2026-01-01', 2.15], ['2026-07-01', 2.40], ['2027-01-01', 2.90]],
   },
   // Bank of England base rate on 30 Jun / 31 Dec before each half-year
-  // (Law Gazette: 11.75 % late-payment rate for both halves of 2026).
+  // (Law Gazette: 11.75 % late-payment rate for both halves of 2026; Bank Rate 4 % since 5 Nov 2026).
   boe: {
     name: 'Bank of England base rate',
     source: 'https://www.bankofengland.co.uk/monetary-policy/the-interest-rate-bank-rate',
-    rows: [['2025-07-01', 4.25], ['2026-01-01', 3.75], ['2026-07-01', 3.75]],
+    rows: [['2025-07-01', 4.25], ['2026-01-01', 3.75], ['2026-07-01', 3.75],
+      ['2027-01-01', 4.00, 'Set by Bank Rate on 31 December 2026: 4% since 5 November 2026, with no further decision scheduled until 4 February 2027.']],
   },
-  // OeNB Basiszinssatz (Anknüpfungszinssätze page: 1.53 % on 1 Jul 2026). Earlier periods not yet verified.
+  // OeNB Basiszinssatz (Anknüpfungszinssätze page: 1.53 % on 1 Jul 2026; OeNB table 2.1: 2.03 % since 16 Sep 2026). Earlier periods not yet verified.
   oenb: {
     name: 'Basiszinssatz (Oesterreichische Nationalbank)',
     source: 'https://www.oenb.at/Service/Zins--und-Wechselkurse/Anknuepfungszinssaetze.html',
-    rows: [['2026-01-01', 1.53], ['2026-07-01', 1.53]],
+    rows: [['2026-01-01', 1.53], ['2026-07-01', 1.53], ['2027-01-01', 2.03]],
   },
   // Belgium publishes the full statutory rate (ECB + 8, rounded up to the next half point) in the Moniteur belge.
   // 10.5 % for H2 2025, H1 2026 and H2 2026 (embuild.be, huissier-dessouroux.be; matches the formula).
   be: {
     name: 'Belgian statutory commercial rate',
     source: 'https://e-justice.europa.eu/topics/taking-legal-action/where-and-how/interest-rates/be_fr',
-    rows: [['2025-07-01', 10.5], ['2026-01-01', 10.5], ['2026-07-01', 10.5]],
+    rows: [['2025-07-01', 10.5], ['2026-01-01', 10.5], ['2026-07-01', 10.5],
+      ['2027-01-01', 11, 'Worked out from the statutory formula (2.90% + 8 points, rounded up to the next half point). Check the notice in the Moniteur belge before relying on it.']],
   },
-  // Basiszinssatz under § 247 BGB (Bundesbank: 1.52 % from 1 Jul 2026).
+  // Basiszinssatz under § 247 BGB (Bundesbank: 1.52 % from 1 Jul 2026, 2.02 % from 1 Jan 2027).
   bbk: {
     name: 'Basiszinssatz (Bundesbank)',
     source: 'https://www.bundesbank.de/en/bundesbank/organisation/agb-and-regulations/basic-rate-of-interest-622820',
-    rows: [['2025-07-01', 1.27], ['2026-01-01', 1.27], ['2026-07-01', 1.52]],
+    rows: [['2025-07-01', 1.27], ['2026-01-01', 1.27], ['2026-07-01', 1.52], ['2027-01-01', 2.02]],
   },
 };
 

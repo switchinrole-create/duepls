@@ -20,10 +20,10 @@ test('skips past steps, and falls back to a final notice today when all are past
 });
 
 test('uses today\'s figures when the future period has no official rate yet', () => {
-  const s = buildSchedule({ ...base, dueDate: '2026-12-20', today: '2026-11-28' });
+  const s = buildSchedule({ ...base, dueDate: '2027-06-20', today: '2027-06-01' });
   const final = s.find((e) => e.tone === 'final');
-  assert.equal(final.date, '2027-01-19');
-  assert.equal(final.asOf, '2026-11-28');
+  assert.equal(final.date, '2027-07-20');
+  assert.equal(final.asOf, '2027-06-01');
 });
 
 test('ics escapes text, folds long lines and uses CRLF', () => {

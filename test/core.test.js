@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { calculate, daysLate, buildLetter, referenceRateOn, localIsoDate, statutoryRateOn } from '../src/core.js';
+import { calculate, daysLate, buildLetter, referenceRateOn, localIsoDate, statutoryRateOn, rateNoteOn } from '../src/core.js';
 import { JURISDICTIONS } from '../src/jurisdictions.js';
 
 const { uk, ie, de, es, fr } = JURISDICTIONS;
@@ -38,8 +38,25 @@ test('UK rate is fixed on the day the debt became overdue', () => {
   assert.equal(r.currentRate, 12.25); // 4.25 base (30 Jun 2025) + 8
 });
 
+test('rates from 1 January 2027 match the central bank announcements', () => {
+  const expected = { uk: 12, ie: 10.9, de: 11.02, fr: 12.9, at: 11.23, be: 11, nl: 10.9, es: 10.9, it: 10.9, eu: 10.9 };
+  for (const [code, rate] of Object.entries(expected)) assert.equal(statutoryRateOn(JURISDICTIONS[code], '2027-01-01'), rate, code);
+});
+
+test('across the new year the UK keeps the old rate, while EU interest is split by period', () => {
+  const args = { amount: 1000, dueDate: '2026-12-21', asOf: '2027-01-10' };
+  assert.deepEqual(calculate({ ...args, jurisdiction: uk }).segments.map((s) => s.annualRate), [11.75]);
+  assert.deepEqual(calculate({ ...args, jurisdiction: de }).segments.map((s) => [s.days, s.annualRate]), [[10, 10.52], [10, 11.02]]);
+  assert.equal(calculate({ ...args, dueDate: '2026-12-31', jurisdiction: uk }).currentRate, 12);
+});
+
+test('rates that are not formally published yet carry a note', () => {
+  assert.match(rateNoteOn(JURISDICTIONS.be, '2027-01-01'), /Moniteur belge/);
+  assert.equal(rateNoteOn(de, '2027-01-01'), '');
+});
+
 test('refuses to guess when no reference rate is on file', () => {
-  assert.throws(() => referenceRateOn('ecb', '2027-01-01'), /Enter the rate manually/);
+  assert.throws(() => referenceRateOn('ecb', '2027-07-01'), /Enter the rate manually/);
   assert.throws(() => referenceRateOn('ecb', '2024-01-01'), /Enter the rate manually/);
   assert.doesNotThrow(() => calculate({ amount: 1, dueDate: '2027-01-01', asOf: '2027-02-01', overrideRate: 2, jurisdiction: ie }));
 });

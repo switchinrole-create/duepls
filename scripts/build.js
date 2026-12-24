@@ -5,7 +5,7 @@ import { readFileSync, writeFileSync, mkdirSync, cpSync, rmSync, existsSync } fr
 import { JURISDICTIONS, rateFormula, RATES_CHECKED } from '../src/jurisdictions.js';
 import { statutoryRateOn, buildLetter, TONE_NAMES, calculate, formatMoney } from '../src/core.js';
 import { KIT_URL, KIT_PRICE, INDEXNOW_KEY } from '../src/config.js';
-import { ratesData, ratesTable, llmsTxt } from './rates.js';
+import { ratesData, ratesTable, rateChangeTable, llmsTxt } from './rates.js';
 import { loadCompanies, companyBody, displayName, ATTRIBUTION, SOURCE_URL, earnsBadge, badgeSvg, badgeSection, reportStats, reportBody, BADGE_RULE, directoryKey, similarPayers } from './payers.js';
 import { legalBody } from './legal.js';
 import { LOCAL_LETTERS } from './i18n.js';
@@ -275,9 +275,10 @@ function render(copy, { country, base, path, faq }) {
   const embed = `<iframe src="${SITE_URL}embed/?c=${country}" title="Late payment interest calculator" width="100%" height="230" style="border:1px solid #e4e4de;border-radius:8px" loading="lazy"></iframe>\n<p style="font-size:12px">Calculator by <a href="${SITE_URL}${path}">DuePls late payment interest calculator</a></p>`;
   const letterLink = path ? 'late-payment-letter/' : 'uk/late-payment-letter/';
   const { pending, caveat } = JURISDICTIONS[country] ?? {};
-  const notice = !path ? ''
+  const newRates = `<p class="card small"><a href="${base}guides/late-payment-interest-rates-2027/">New statutory rates from 1 January 2027: old and new by country →</a></p>`;
+  const notice = newRates + (!path ? ''
     : pending ? `<p class="card small">${esc(pending.text)} <a href="${esc(pending.source)}" rel="noopener">House of Lords Library</a></p>`
-    : caveat ? `<p class="card small">⚠️ ${esc(caveat)}</p>` : '';
+    : caveat ? `<p class="card small">⚠️ ${esc(caveat)}</p>` : '');
   const appld = webAppJsonLd({ name: copy.h1, url: SITE_URL + path, description: copy.description });
   const raw = { nav, letterLink, notice, appld, faq: faqHtml(faq), jsonld: faqJsonLd(faq), embed: esc(embed) };
   return fill(template, { ...copy, country, base, canonical: SITE_URL + path, checked: RATES_CHECKED }, raw);
@@ -326,7 +327,11 @@ export function build({ payersCsv = process.env.PAYERS_CSV } = {}) {
   }));
   urls.push(`${SITE_URL}next-steps/`);
   const pct = (j) => (rateToday(j) === null ? 'the current statutory rate' : `${rateToday(j).toFixed(2)}%`);
+  const pctOn = (code, day) => `${statutoryRateOn(JURISDICTIONS[code], day).toFixed(2)}%`;
+  const [OLD, NEW] = ['2026-12-31', '2027-01-01'];
   const guideList = guides({
+    uk2026: pctOn('uk', OLD), uk2027: pctOn('uk', NEW), de2026: pctOn('de', OLD), de2027: pctOn('de', NEW),
+    fr2027: pctOn('fr', NEW), eu2027: pctOn('eu', NEW), changeTable: rateChangeTable(OLD, NEW, esc),
     ukRate: pct(JURISDICTIONS.uk), deRate: pct(JURISDICTIONS.de), euRate: pct(JURISDICTIONS.eu),
     ukExample: hookExample(JURISDICTIONS.uk, 2000), deExample: hookExample(JURISDICTIONS.de, 2500),
   });
