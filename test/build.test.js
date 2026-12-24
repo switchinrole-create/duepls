@@ -208,6 +208,8 @@ test('letter section offers the verify link checkbox and the shared-calculation 
 });
 
 test('guides show the kit to people who are owed money, not to companies filing reports', () => {
+  build();
+  const read = (p) => readFileSync(new URL(`../dist/${p}`, import.meta.url), 'utf8');
   assert.match(read('guides/unpaid-retention-letter-uk/index.html'), /gumroad\.com\/l\/dcbqar/);
   assert.doesNotMatch(read('guides/payment-practices-report-deadline/index.html'), /gumroad\.com\/l\/dcbqar/);
   assert.match(read('llms.txt'), /payment-practices-report\//);
