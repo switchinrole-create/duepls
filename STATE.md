@@ -1,4 +1,4 @@
-# STATE (2026-12-24, after cycle 54)
+# STATE (2026-12-24, after cycle 55)
 **Business:** DuePls: free statutory late-payment tools for freelancers and small businesses (UK + 9 EU jurisdictions), plus "Does your client pay on time?" pages for 6,300+ large UK companies.
 **Live:** https://switchinrole-create.github.io/duepls/ (~6,345 URLs; CI deploys on push, refreshes the UK register weekly, pings IndexNow on push).
 **Revenue:** $0. Ways to take money: the $6 Late Payment Kit (https://switcheroo23.gumroad.com/l/dcbqar) and the Autopilot ($6/mo) waitlist on Tally.
@@ -43,6 +43,9 @@ Kill threshold: no Pack sale by 28 Feb 2027 (after the January peak) → stop wo
 
 ## Kit listing (cycle 54)
 A mobile buyer check found the $6 listing has no cover or preview, a seller name in Korean, and a PDF only, though buyers must edit the letters. Prepared for the owner: cover, thumbnail, 2 page previews, an editable Word version, a corrected PDF and new description. Until the Word file is on Gumroad, the site must keep saying "PDF".
+
+## Gumroad automation (cycle 55)
+Gumroad's API (checked in its open source code) can create products, replace files, add covers and rename the seller. A tested script waits in the owner's session. It needs one access token, saved as a network secret for api.gumroad.com. Listing images are in assets/listing/.
 
 ## Next 3 actions (operating prompt in CLAUDE.md now governs every session)
 1. Research and score new opportunities; build only at ≥75/100. DuePls re-scored 70: maintenance only.
