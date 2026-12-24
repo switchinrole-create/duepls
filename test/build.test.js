@@ -6,7 +6,7 @@ import { JURISDICTIONS } from '../src/jurisdictions.js';
 
 test('build emits a page per jurisdiction with no unfilled placeholders', async () => {
   const { LOCAL_LETTERS } = await import('../scripts/i18n.js');
-  assert.equal(build(), Object.keys(JURISDICTIONS).length * 2 + 8 + 7 + Object.keys(LOCAL_LETTERS).length); // + home, rates, legal, next-steps, about, payment-terms, payment-practices-report, guides index + 7 guides + local letters
+  assert.equal(build(), Object.keys(JURISDICTIONS).length * 2 + 8 + 8 + Object.keys(LOCAL_LETTERS).length); // + home, rates, legal, next-steps, about, payment-terms, payment-practices-report, guides index + 8 guides + local letters
   for (const code of ['', ...Object.keys(JURISDICTIONS).map((c) => `${c}/`)]) {
     const html = readFileSync(new URL(`../dist/${code}index.html`, import.meta.url), 'utf8');
     assert.doesNotMatch(html, /\{\{\w+\}\}/, code);
@@ -205,4 +205,10 @@ test('letter section offers the verify link checkbox and the shared-calculation 
   const html = readFileSync(new URL('../dist/de/index.html', import.meta.url), 'utf8');
   assert.match(html, /<input id="verify" type="checkbox" checked/);
   assert.match(html, /id="sharedNote" hidden/);
+});
+
+test('guides show the kit to people who are owed money, not to companies filing reports', () => {
+  assert.match(read('guides/unpaid-retention-letter-uk/index.html'), /gumroad\.com\/l\/dcbqar/);
+  assert.doesNotMatch(read('guides/payment-practices-report-deadline/index.html'), /gumroad\.com\/l\/dcbqar/);
+  assert.match(read('llms.txt'), /payment-practices-report\//);
 });

@@ -1,4 +1,4 @@
-# STATE (2026-12-24, after cycle 50)
+# STATE (2026-12-24, after cycle 51)
 **Business:** DuePls: free statutory late-payment tools for freelancers and small businesses (UK + 9 EU jurisdictions), plus "Does your client pay on time?" pages for 6,300+ large UK companies.
 **Live:** https://switchinrole-create.github.io/duepls/ (~6,345 URLs; CI deploys on push, refreshes the UK register weekly, pings IndexNow on push).
 **Revenue:** $0. Ways to take money: the $6 Late Payment Kit (https://switcheroo23.gumroad.com/l/dcbqar) and the Autopilot ($6/mo) waitlist on Tally.
@@ -36,6 +36,7 @@ Kill threshold: no Pack sale by 28 Feb 2027 (after the January peak) → stop wo
 ## Free traffic pages for the filing and retention topics (cycle 50)
 - /guides/payment-practices-report-deadline/: deadline by financial year end (recalculated on each build), share of reports published late.
 - /payers/retentions/: large companies that report retention clauses in construction contracts, ahead of the proposed ban. Rebuilt weekly.
+- /guides/unpaid-retention-letter-uk/ (cycle 51): retention claim letter for subcontractors, linked from the retentions page, with the kit offer. The kit offer was removed from the filing deadline guide (wrong audience). llms.txt now lists the newer pages.
 - Filing Pack is still not on Gumroad (checked 2026-12-24).
 
 ## Next 3 actions (operating prompt in CLAUDE.md now governs every session)

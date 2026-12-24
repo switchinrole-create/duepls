@@ -23,6 +23,7 @@ export function guides(f) {
     },
     {
       slug: 'payment-practices-report-deadline',
+      audience: 'payer', // read by companies that owe money, so no late-payment kit
       title: 'Payment practices report deadlines: when to publish (UK)',
       description: 'UK payment practices reports are due within 30 days of each six-month period. Deadlines by financial year end, including 30 January 2027 for periods ending 31 December 2026.',
       intro: 'Large UK companies and LLPs must publish a payment practices report within 30 days of the end of each reporting period. For periods ending 31 December 2026, the last day is 30 January 2027, a Saturday.',
@@ -37,6 +38,40 @@ export function guides(f) {
         ['Can I correct a report after publishing it?', 'You cannot edit it. Publish a corrected report, then email the department to ask for the incorrect one to be deleted.'],
       ],
       links: [['Work out your figures from an invoice export', '../../payment-practices-report/'], ['Search published reports', '../../payers/']],
+    },
+    {
+      slug: 'unpaid-retention-letter-uk',
+      title: 'Unpaid retention: how to get it released, with a letter (UK)',
+      description: 'Free letter to claim unpaid construction retention in the UK, when each half is due, what to do if the main contractor blames the main contract, and the interest you can add.',
+      intro: 'Retention is your money: the contractor holds part of it back until the work is finished and defects are fixed. It is often forgotten or paid late. Here is when it is due and a letter to ask for it.',
+      sections: [
+        ['1. Find your release dates', '<p>Look in your subcontract for two dates. Commonly, half of the retention is released at practical completion and the other half at the end of the defects liability period, often 6 to 12 months later. Your own contract decides, so note the exact clause.</p><p>Then check that you have fixed any defects you were told about, and put together proof of completion.</p>'],
+        ['2. Send this letter', `<section class="card"><pre style="white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;margin:0">Subject: Release of retention, [project name], subcontract [reference]
+
+Dear [name],
+
+We completed our work on [project] on [date]. Under clause [number] of our subcontract, [the first half / the second half / all] of the retention became due for release on [date].
+
+The amount outstanding is £[amount]. Our records show no outstanding defects notified to us.
+
+Please pay this amount by [date, for example 7 days from today] to:
+[account name, sort code, account number]
+
+If you believe any part is not due, please tell us in writing by the same date, with the amount, the reason and the clause you rely on.
+
+If the retention is not paid, we reserve the right to claim statutory interest and compensation under the Late Payment of Commercial Debts (Interest) Act 1998, and to refer the dispute to adjudication.
+
+Regards,
+[your name, company, phone]</pre></section><p>Delete the sentence about defects if any are still open.</p>`],
+        ['3. If they say they are waiting for someone else', '<p>Two common replies are worth checking against the <a href="https://www.legislation.gov.uk/ukpga/1996/53/part/II" rel="noopener">Construction Act 1996</a>, which covers most construction contracts in England, Wales and Scotland but not work on a home for the person who lives there:</p><ul><li><b>"We have not been paid yet."</b> Under section 113, a term that makes your payment depend on them being paid by someone else has no effect, unless that someone else is insolvent.</li><li><b>"The main contract is not signed off."</b> Under section 110(1A), making your payment depend on obligations under another contract being performed does not count as an adequate payment mechanism. In that case standard rules from the government\'s Scheme can apply instead. There are exceptions, so get advice if the sum is large.</li></ul>'],
+        ['4. Add interest if it stays unpaid', `<p>Retention under a business-to-business contract can earn statutory interest once it is overdue, unless the contract sets its own substantial remedy for late payment. The rate for debts becoming overdue now is <b>${f.ukRate}</b> a year, plus £40, £70 or £100 in fixed compensation. ${f.ukRetentionExample}</p><p><a class="btn primary" href="../../uk/">Work out the interest and get a letter →</a></p>`],
+        ['5. If they still do not pay', '<p>Under section 108 you can refer a dispute under a construction contract to adjudication, which is usually much faster than court. For smaller sums, compare the adjudicator\'s fees with a money claim in the county court. In England and Wales you normally have six years from the date the money was due to start a claim. Scotland has a shorter limit.</p>'],
+      ],
+      faq: [
+        ['Is retention being banned in the UK?', 'The Commercial Payments Bill, now in the House of Commons, would ban retention clauses in the construction sector. It is not law yet, so existing clauses still apply.'],
+        ['What if the contractor has gone out of business?', 'You are normally an unsecured creditor for the retention. Contact the administrator or liquidator quickly and submit a claim with your contract and invoices.'],
+      ],
+      links: [['See which large companies still use retentions', '../../payers/retentions/'], ['Calculate late payment interest (UK)', '../../uk/'], ['Your options if a client will not pay', '../../next-steps/']],
     },
     {
       slug: 'charge-interest-late-invoice-uk',

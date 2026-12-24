@@ -56,5 +56,10 @@ ${lines.join('\n')}
 - [Calculator](${siteUrl}): interest, compensation and reminder letters
 - [Rates table](${siteUrl}rates/): all countries on one page
 - [Open data](${siteUrl}rates.json): the same rates as JSON
+- [Guides](${siteUrl}guides/): how to charge interest, 2027 rates, unpaid construction retention and more
+- [UK company payment times](${siteUrl}payers/): how fast 6,000+ large UK companies say they pay suppliers
+- [Construction retentions](${siteUrl}payers/retentions/): large UK companies that report using retention clauses
+- [Payment practices report calculator](${siteUrl}payment-practices-report/): works out the figures large UK companies must publish twice a year, from an invoice CSV, in the browser
+- [Payment practices report deadlines](${siteUrl}guides/payment-practices-report-deadline/): by financial year end
 `;
 }

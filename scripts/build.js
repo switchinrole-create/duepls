@@ -259,7 +259,7 @@ function buildPayers(csvText) {
       intro: `${retention.using.length.toLocaleString('en')} of ${retention.total.toLocaleString('en')} large UK companies with construction contracts say those contracts include retention clauses, according to their latest reports to the government.`,
       canonical: `${SITE_URL}payers/retentions/`, base: '../../',
     }, {
-      crumb: '<a href="../">UK company payment times</a>', kit: '', cta: '', letters: retentionBody(retention, esc),
+      crumb: '<a href="../">UK company payment times</a>', kit: kitCard(), cta: '<p><a class="btn primary" href="../../guides/unpaid-retention-letter-uk/">Owed retention? Get the letter →</a></p>', letters: retentionBody(retention, esc),
       nav: '<a href="../">Search all companies</a> · <a href="../report/">Payment times report</a> · <a href="../../uk/">Work out interest on a late invoice</a>',
     }));
     urls.push(`${SITE_URL}payers/retentions/`);
@@ -350,6 +350,7 @@ export function build({ payersCsv = process.env.PAYERS_CSV } = {}) {
     fr2027: pctOn('fr', NEW), eu2027: pctOn('eu', NEW), changeTable: rateChangeTable(OLD, NEW, esc),
     deadlineRows: filingDeadlineRows(today),
     ukRate: pct(JURISDICTIONS.uk), deRate: pct(JURISDICTIONS.de), euRate: pct(JURISDICTIONS.eu),
+    ukRetentionExample: hookExample(JURISDICTIONS.uk, 5000),
     ukExample: hookExample(JURISDICTIONS.uk, 2000), deExample: hookExample(JURISDICTIONS.de, 2500),
   });
   for (const g of guideList) {
@@ -360,7 +361,7 @@ export function build({ payersCsv = process.env.PAYERS_CSV } = {}) {
       title: `${g.title} | DuePls`, description: g.description, h1: g.title, intro: g.intro,
       canonical: `${SITE_URL}guides/${g.slug}/`, base: '../../',
     }, {
-      crumb: '<a href="../">guides</a>', letters: body, nav: '<a href="../">All guides</a>', kit: kitCard(), cta: '',
+      crumb: '<a href="../">guides</a>', letters: body, nav: '<a href="../">All guides</a>', kit: g.audience === 'payer' ? '' : kitCard(), cta: '',
       head: faqJsonLd(g.faq) + breadcrumbJsonLd([['DuePls', SITE_URL], ['Guides', `${SITE_URL}guides/`], [g.title, `${SITE_URL}guides/${g.slug}/`]]),
     }));
     urls.push(`${SITE_URL}guides/${g.slug}/`);

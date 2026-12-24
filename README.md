@@ -9,6 +9,7 @@ When a business client pays late, UK and EU law gives you statutory interest plu
 - **Official rate history:** ECB, Bank of England, Bundesbank, OeNB and Belgian rates, applied per half-year. The UK uses one rate for the whole debt, fixed on the day it became overdue.
 - **Refuses to guess:** if a period's official rate isn't on file yet, you're asked to enter it.
 - **Does your client pay on time?** [/payers/](https://switchinrole-create.github.io/duepls/payers/): payment times for 6,000+ large UK companies from the government's payment-practices register (Open Government Licence v3.0), refreshed weekly.
+- **Payment practices report calculator:** [/payment-practices-report/](https://switchinrole-create.github.io/duepls/payment-practices-report/) turns an invoice CSV into the figures large UK companies must publish.
 - **No tracking, no sign-up:** everything runs in your browser.
 
 ## Develop
