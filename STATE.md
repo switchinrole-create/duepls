@@ -1,4 +1,4 @@
-# STATE (2026-12-24, after cycle 48)
+# STATE (2026-12-24, after cycle 49)
 **Business:** DuePls: free statutory late-payment tools for freelancers and small businesses (UK + 9 EU jurisdictions), plus "Does your client pay on time?" pages for 6,300+ large UK companies.
 **Live:** https://switchinrole-create.github.io/duepls/ (~6,345 URLs; CI deploys on push, refreshes the UK register weekly, pings IndexNow on push).
 **Revenue:** $0. Ways to take money: the $6 Late Payment Kit (https://switcheroo23.gumroad.com/l/dcbqar) and the Autopilot ($6/mo) waitlist on Tally.
@@ -27,6 +27,11 @@ Letter loop: firm and final letters carry a "check this calculation" link that o
 ## 2027 rates (cycle 48)
 H1 2027 rows added early for all 10 jurisdictions, plus /guides/late-payment-interest-rates-2027/ (old vs new, linked from every calculator page). UK and Belgium carry a visible note until formally published. The half-year rebuild now runs on day 1, not day 2.
 Google has indexed at least the homepage (site: search, 24 Dec). Gumroad shows 0 ratings; sales unknown.
+
+## Companies that must file (cycle 49)
+/payment-practices-report/: free browser calculator for the UK statutory report, linked from every company page and the footer. Paid product: Payment Practices Filing Pack ($49 Excel workbook), delivered to the owner to list on Gumroad. The workbook is not in this public repo. When the listing exists, set PACK_URL in src/config.js and the offer appears.
+Evidence (register, Dec 2026): about 3,900 reports cover periods ending in December 2025, and 3,342 were filed in January 2026. Of 14,799 reports for periods ending Jul 2025 to Oct 2026, 24% have a filing date more than 30 days after the period end.
+Kill threshold: no Pack sale by 28 Feb 2027 (after the January peak) → stop work on it, keep the free page.
 
 ## Next 3 actions (operating prompt in CLAUDE.md now governs every session)
 1. Research and score new opportunities; build only at ≥75/100. DuePls re-scored 70: maintenance only.
