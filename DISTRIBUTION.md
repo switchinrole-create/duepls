@@ -12,6 +12,9 @@ Rule: answer the question first, link only where allowed, disclose "I built this
 
 ## Outreach (cycle 50): draft only, not sent
 - cnedit@emap.com (Construction News, address published for press releases): retention clause data. Saved as a Gmail draft for the owner to send.
+- Credit Connect (credit industry news, contact address on its site): late filing data and the new directors' report rule. Draft, cycle 53.
+- H&V News (editor's address under "Editorial" on its site): retentions list and release letter. Draft, cycle 53.
+- No address found on the pages fetched, or the page was blocked: Accountancy Today, The Construction Index, Building, AccountingWEB, PBC Today, Construction Enquirer, Construction Management.
 Hard limit 6 applies to email: prepare it, log it, and let the owner send it.
 
 ## Outreach (cycle 48): 3 press emails sent 2026-12-24, signed "DuePls"
