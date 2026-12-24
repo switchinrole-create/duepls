@@ -10,10 +10,11 @@ Rule: answer the question first, link only where allowed, disclose "I built this
 ## Draft reply (Reddit)
 > In the UK/EU you can legally add interest + fixed compensation to late B2B invoices even if your contract is silent (UK: base rate + 8% and £40–£100; most EU: ECB rate + 8 pts and €40). Mentioning it in a firm-but-polite email usually gets things moving. I built a free calculator that also drafts the letter: <link>. Not legal advice; check your contract first.
 
-## Outreach (cycle 48, 2026-12-24): two Gmail drafts, waiting for the owner to send
-- editor@bytestart.co.uk (address the site gives for press releases): 2027 rate change.
-- pressoffice@ipse.co.uk (listed on IPSE's site): payment times data and the Commercial Payments Bill.
-Best sent before 1 Jan 2027. No replies or follow-ups yet.
+## Outreach (cycle 48): 3 press emails sent 2026-12-24 with the owner's go-ahead, signed "DuePls"
+- editor@bytestart.co.uk: 2027 rate change.
+- pressoffice@ipse.co.uk: payment times data and the Commercial Payments Bill.
+- hello@startups.co.uk: payment times data story.
+Rule: only addresses the site publishes for press or releases, one tailored email each, no bulk sending, at most one follow-up. Skipped: personal addresses and sites without a press address.
 
 ## Outreach (cycle 26): no verified email addresses found, so no Gmail drafts were created
 Targets (contact via their sites): IPSE press office (ipse.co.uk, campaigning on late payment), ByteStart (late-payment guide), Simply Business knowledge base.
